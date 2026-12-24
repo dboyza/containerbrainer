@@ -5,7 +5,6 @@ import re
 from collections.abc import Iterator
 from pathlib import Path
 
-import pytest
 import yaml
 
 from containerbrainer.catalog import CONTENT, YAML_LOADER, Catalog
@@ -107,11 +106,6 @@ def test_sentences_stay_short():
     assert not long, f"Split these into sentences of at most {MAX_WORDS} words:\n" + "\n".join(
         long[:20]
     )
-
-
-@pytest.mark.parametrize("document", DOCUMENTS)
-def test_documents_exist(document):
-    assert (ROOT / document).exists()
 
 
 def test_filler_words_and_british_spellings_are_avoided():

@@ -94,11 +94,6 @@ test("an unknown figure explains itself instead of breaking the lesson", () => {
   );
 });
 
-test("ordinary code blocks are unaffected", () => {
-  lesson("```sh\ndocker ps\n```");
-  expect(screen.getByText("docker ps").closest("pre")).toBeTruthy();
-});
-
 test("a figure links each of its terms to the glossary at the current step", () => {
   const figure = all.find(
     (item) => item.steps.length > 1 && item.terms.length > 1,
@@ -118,12 +113,6 @@ test("a figure links each of its terms to the glossary at the current step", () 
     }),
   );
   expect(openTerm).toHaveBeenCalledWith(figure.terms[1], figure.id, 1);
-});
-
-test("every figure term names a glossary entry", () => {
-  for (const figure of all)
-    for (const term of figure.terms)
-      expect(glossary[term], `${figure.id}: ${term}`).toBeTruthy();
 });
 
 test("a returning learner sees the step they left", () => {

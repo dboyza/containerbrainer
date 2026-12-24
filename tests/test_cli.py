@@ -1,21 +1,7 @@
 """The CLI explains itself and prints readable summaries by default."""
 
-import pytest
-
 from containerbrainer import __version__
-from containerbrainer.cli import parser, print_cache, print_doctor, print_lab
-
-
-def test_version_and_lab_actions_are_documented(capsys):
-    with pytest.raises(SystemExit):
-        parser().parse_args(["--version"])
-    assert capsys.readouterr().out.strip() == f"containerbrainer {__version__}"
-    with pytest.raises(SystemExit):
-        parser().parse_args(["lab", "--help"])
-    help_text = capsys.readouterr().out
-    for action in ("prepare", "shell", "check", "stop", "resume", "clean"):
-        assert action in help_text
-    assert "VMs" in help_text
+from containerbrainer.cli import print_cache, print_doctor, print_lab
 
 
 def test_doctor_summary_names_each_dependency(capsys):

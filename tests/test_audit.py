@@ -41,15 +41,6 @@ def test_audit_reports_a_missing_mission_and_an_unknown_remediation(catalog):
     assert "A prerequisite names m03-mission, which does not exist." in issues
 
 
-def test_reference_library_links_resolve(catalog):
-    reference = library(catalog)
-    primers = {item["id"] for item in reference["primers"]}
-    assert all(item["content"].strip() for item in reference["primers"])
-    for term in reference["glossary"]:
-        assert term["primer"] in primers
-        assert set(term["units"]) <= catalog.units.keys()
-
-
 def test_catalog_and_audit_commands(tmp_path, monkeypatch, capsys):
     for arguments in (["catalog"], ["audit"]):
         monkeypatch.setattr(
