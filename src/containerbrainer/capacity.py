@@ -96,6 +96,9 @@ def preflight(service: Service, lab: Lab) -> None:
 def contenders(service: Service, root: Path) -> list[dict[str, str]]:
     active = []
     for path in root.glob("*.json"):
+        if path.name.startswith("images-"):
+            # The cache publishes each profile's image needs here; they hold no cluster.
+            continue
         if path.is_symlink() or path.stat().st_size > 4096:
             raise ValueError("The host capacity registry contains an invalid entry; preserved.")
         record = json.loads(path.read_text())

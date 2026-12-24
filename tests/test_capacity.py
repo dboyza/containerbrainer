@@ -2,6 +2,7 @@ import threading
 
 import pytest
 
+from containerbrainer.cache import publish_needs
 from containerbrainer.capacity import cluster_lease
 from containerbrainer.models import Lab, Runtime
 from containerbrainer.service import LabError, Service
@@ -30,6 +31,8 @@ def test_host_budget_is_exclusive_across_profiles_until_recorded_lab_stops(tmp_p
     )
     first, second = Service(tmp_path / "first"), Service(tmp_path / "second")
     active, waiting = lab(first, "one"), lab(second, "two", state="absent")
+    # Image needs share this registry, and must not be read as cluster records.
+    publish_needs(first, {"python"})
     with cluster_lease(first, active), pytest.raises(BusyError), cluster_lease(second, waiting):
         pytest.fail("A simultaneous second cluster acquired the host lock")
     with (
