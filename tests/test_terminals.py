@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from dockyard import terminals
-from dockyard.process import ProcessResult
+from containerbrainer import terminals
+from containerbrainer.process import ProcessResult
 
 
 @pytest.mark.parametrize("name", [entry[0] for entry in terminals.POSIX])
@@ -18,7 +18,7 @@ def test_posix_adapters_preserve_literal_arguments(name, tmp_path):
     command = [
         "/path with spaces/python",
         "-m",
-        "dockyard",
+        "containerbrainer",
         "--data-dir",
         '/profile with $dollar and "quotes"',
         "lab",
@@ -40,13 +40,13 @@ def test_windows_terminal_targets_exact_distribution_and_rejects_separators(monk
     terminal = terminals.Terminal("windows-terminal", "Windows Terminal", "/mnt/c/wt.exe")
     args = terminals.launch_argv(
         terminal,
-        ["/home/test/python", "-m", "dockyard"],
+        ["/home/test/python", "-m", "containerbrainer"],
         "/home/test/lab with spaces",
         tmp_path / "entry",
     )
     assert args[args.index("--distribution") + 1] == "Ubuntu Test"
     assert args[args.index("--cd") + 1] == "/home/test/lab with spaces"
-    assert args[-3:] == ["/home/test/python", "-m", "dockyard"]
+    assert args[-3:] == ["/home/test/python", "-m", "containerbrainer"]
     with pytest.raises(ValueError, match="copied lab command"):
         terminals.launch_argv(terminal, ["/tmp/unsafe;argument"], "/tmp", tmp_path / "entry")
 

@@ -23,7 +23,7 @@ function size(bytes: number) {
 const total = (items: Download[]) =>
   items.reduce((sum, item) => sum + item.bytes, 0);
 
-/** What Dockyard has downloaded, where it lives, and how long it stays. */
+/** What ContainerBrainer has downloaded, where it lives, and how long it stays. */
 export function StoragePanel({ model }: { model: Workbench }) {
   const { setError, setNotice, setDialog } = model;
   const [storage, setStorage] = useState<Storage | null>(null);
@@ -82,8 +82,8 @@ export function StoragePanel({ model }: { model: Workbench }) {
         )}
       </div>
       <p className="muted">
-        Dockyard downloads an image the first time a lab needs it. It removes
-        the image again once no lab, the module you are studying, or a
+        ContainerBrainer downloads an image the first time a lab needs it. It
+        removes the image again once no lab, the module you are studying, or a
         prefetched topic needs it.
       </p>
       {!storage ? (
@@ -123,7 +123,7 @@ export function StoragePanel({ model }: { model: Workbench }) {
           </div>
           <p className="small muted">
             Tools such as kubectl and VM images use another{" "}
-            {size(storage.tools_bytes)} in Dockyard’s own folder.
+            {size(storage.tools_bytes)} in ContainerBrainer’s own folder.
             {storage.legacy_aliases > 0 &&
               ` ${storage.legacy_aliases} image names from an earlier version are removed the next time a lab is cleaned up.`}
           </p>
@@ -145,8 +145,8 @@ export function StoragePanel({ model }: { model: Workbench }) {
               disabled={working || images === 0}
               onClick={() =>
                 setDialog({
-                  title: "Remove Dockyard’s downloaded images?",
-                  body: "This removes the images Dockyard downloaded, in Docker and in its own folder, and forgets prefetched topics. Images a container still uses stay. Labs download what they need again when you prepare them.",
+                  title: "Remove ContainerBrainer’s downloaded images?",
+                  body: "This removes the images ContainerBrainer downloaded, in Docker and in its own folder, and forgets prefetched topics. Images a container still uses stay. Labs download what they need again when you prepare them.",
                   confirmLabel: "Free the space",
                   danger: true,
                   action: () => {

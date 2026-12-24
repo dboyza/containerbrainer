@@ -1357,8 +1357,8 @@ export const docker = {
         y={10}
         w={300}
         lines={[
-          { text: "DOCKYARD_DB_PASSWORD=s3cr…", tone: "focus" },
-          { text: "DOCKYARD_PORT=51234" },
+          { text: "BRAINER_DB_PASSWORD=s3cr…", tone: "focus" },
+          { text: "BRAINER_PORT=51234" },
           { text: "HOME=/home/you", tone: "muted" },
         ]}
       />
@@ -1381,7 +1381,7 @@ export const docker = {
         lines={[
           { text: "environment:" },
           { text: "  DB_HOST: db" },
-          { text: "  DB_PASSWORD: ${DOCKYARD_DB_PASSWORD}", tone: "focus" },
+          { text: "  DB_PASSWORD: ${BRAINER_DB_PASSWORD}", tone: "focus" },
         ]}
       />
       <Label x={330} y={184}>
@@ -1409,7 +1409,7 @@ export const docker = {
         Inside the api container
       </Label>
       <Label x={330} y={330} size="small" tone="muted">
-        HOME and DOCKYARD_PORT are not passed in.
+        HOME and BRAINER_PORT are not passed in.
       </Label>
     </Diagram>
   ),

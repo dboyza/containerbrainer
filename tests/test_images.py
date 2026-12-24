@@ -5,12 +5,12 @@ import threading
 
 import pytest
 
-from dockyard import cache, images
-from dockyard.catalog import Catalog
-from dockyard.images import PINNED, ImageStore, alias, cluster_images, host_images
-from dockyard.process import ProcessResult
-from dockyard.service import Service
-from dockyard.toolchain import platform_manifest
+from containerbrainer import cache, images
+from containerbrainer.catalog import Catalog
+from containerbrainer.images import PINNED, ImageStore, alias, cluster_images, host_images
+from containerbrainer.process import ProcessResult
+from containerbrainer.service import Service
+from containerbrainer.toolchain import platform_manifest
 
 
 def result(code=0, stdout="", stderr=""):
@@ -110,7 +110,7 @@ def test_downloads_are_kept_for_labs_the_current_module_and_prefetched_scopes(tm
 @pytest.fixture(autouse=True)
 def private_registry(tmp_path, monkeypatch):
     """Profiles publish their Docker needs here instead of the real per-user registry."""
-    from dockyard import capacity
+    from containerbrainer import capacity
 
     root = tmp_path / "registry"
     root.mkdir(mode=0o700)

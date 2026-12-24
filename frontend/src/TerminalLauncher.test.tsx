@@ -15,7 +15,7 @@ test("terminal controls become available when workspace preparation finishes", a
       options: [{ id: "terminal", label: "Terminal" }],
       selected: "auto",
       automatic: "Terminal",
-      command: "dockyard lab shell m01-mission",
+      command: "containerbrainer lab shell m01-mission",
       wsl: false,
     };
   });

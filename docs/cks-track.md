@@ -67,7 +67,7 @@ Two original timed practice exams, `exam-cks-a` and `exam-cks-b`, follow module 
 | Kubernetes audit logs to monitor access | m30-audit |
 
 The curriculum names Cilium and Istio as examples of Pod-to-Pod encryption.
-Dockyard's clusters run Calico, which encrypts Pod traffic with WireGuard, so the lesson teaches the concept with Calico and explains how Cilium and Istio differ.
+ContainerBrainer's clusters run Calico, which encrypts Pod traffic with WireGuard, so the lesson teaches the concept with Calico and explains how Cilium and Istio differ.
 
 ## Tools
 

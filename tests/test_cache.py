@@ -1,9 +1,9 @@
 import pytest
 
-from dockyard.cache import dependencies, select
-from dockyard.catalog import Catalog
-from dockyard.service import Service
-from dockyard.versions import KUBERNETES, KUBERNETES_PREVIOUS
+from containerbrainer.cache import dependencies, select
+from containerbrainer.catalog import Catalog
+from containerbrainer.service import Service
+from containerbrainer.versions import KUBERNETES, KUBERNETES_PREVIOUS
 
 
 def test_prefetch_scopes_cover_the_course_and_reject_ambiguous_input(tmp_path):

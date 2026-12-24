@@ -9,14 +9,14 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from dockyard.runtimes.metrics import valid_serving_request
+from containerbrainer.runtimes.metrics import valid_serving_request
 
 
 def request(
     *,
-    common_name="system:node:dockyard-owned-worker",
+    common_name="system:node:brainer-owned-worker",
     ip="172.20.0.3",
-    dns="dockyard-owned-worker",
+    dns="brainer-owned-worker",
     organization="system:nodes",
 ):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -43,7 +43,7 @@ def request(
     )
     return {
         "spec": {
-            "username": "system:node:dockyard-owned-worker",
+            "username": "system:node:brainer-owned-worker",
             "signerName": "kubernetes.io/kubelet-serving",
             "usages": ["digital signature", "key encipherment", "server auth"],
             "request": base64.b64encode(csr.public_bytes(serialization.Encoding.PEM)).decode(),
@@ -52,11 +52,11 @@ def request(
 
 
 NODES = {
-    "dockyard-owned-worker": {
+    "brainer-owned-worker": {
         "status": {
             "addresses": [
                 {"type": "InternalIP", "address": "172.20.0.3"},
-                {"type": "Hostname", "address": "dockyard-owned-worker"},
+                {"type": "Hostname", "address": "brainer-owned-worker"},
             ]
         }
     }

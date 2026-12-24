@@ -1,17 +1,17 @@
-# Maintaining Dockyard
+# Maintaining ContainerBrainer
 
 ## Installation and ownership
 
 The source installer builds the React assets and a Python wheel, then installs the wheel into `.runtime/installed`.
-The `dockyard` launcher executes that installed package without changing the caller's working directory.
+The `containerbrainer` launcher executes that installed package without changing the caller's working directory.
 Source development uses `.venv`; installed profiles keep their own private runtime tools.
 Application dependencies are recorded in `uv.lock` and `frontend/package-lock.json`.
-Runtime tools and images use the separate pinned manifests in `src/dockyard/content`.
+Runtime tools and images use the separate pinned manifests in `src/containerbrainer/content`.
 Source distributions include explicit application directories; private tools, dependency caches, and virtual environments must remain outside the archive.
 
-Learner data lives in the selected profile, normally `~/Library/Application Support/Dockyard` on macOS or `~/.local/share/dockyard` on Linux/WSL.
+Learner data lives in the selected profile, normally `~/.containerbrainer` on macOS or `~/.local/share/containerbrainer` on Linux/WSL.
 Keep release verification in explicit disposable profiles.
-Do not run broad Docker prune commands or operate on a resource merely because its name resembles Dockyard.
+Do not run broad Docker prune commands or operate on a resource merely because its name resembles ContainerBrainer.
 The cleanup adapters require recorded ownership and matching identities.
 
 ## Source setup
@@ -21,7 +21,7 @@ uv sync --locked --cache-dir .tools/uv-cache
 npm --prefix frontend ci
 ```
 
-The browser assets under `src/dockyard/static` and TypeScript contracts under `frontend/src/contracts.gen.ts` are generated.
+The browser assets under `src/containerbrainer/static` and TypeScript contracts under `frontend/src/contracts.gen.ts` are generated.
 Change their canonical source and regenerate them instead of editing generated output.
 Generate API contracts with `.venv/bin/python scripts/generate_types.py`.
 Build browser assets with `npm --prefix frontend run build`.
@@ -57,14 +57,14 @@ They create disposable owned environments through the `lab_profile` fixture, whi
 Native test profiles use short paths under `/private/tmp` on macOS and `/tmp` on Linux to stay inside Lima's Unix socket length limit.
 
 ```sh
-DOCKYARD_INTEGRATION=1 .venv/bin/pytest -x -q tests/test_curriculum_integration.py
-DOCKYARD_INTEGRATION=1 .venv/bin/pytest -q tests/test_lifecycle_integration.py tests/test_retake_integration.py
-DOCKYARD_INTEGRATION=1 .venv/bin/pytest -q tests/test_kubernetes_integration.py
-DOCKYARD_VM_INTEGRATION=1 .venv/bin/pytest -q tests/test_linux_integration.py
+BRAINER_INTEGRATION=1 .venv/bin/pytest -x -q tests/test_curriculum_integration.py
+BRAINER_INTEGRATION=1 .venv/bin/pytest -q tests/test_lifecycle_integration.py tests/test_retake_integration.py
+BRAINER_INTEGRATION=1 .venv/bin/pytest -q tests/test_kubernetes_integration.py
+BRAINER_VM_INTEGRATION=1 .venv/bin/pytest -q tests/test_linux_integration.py
 ```
 
 The curriculum suite also records what a learner would see if they checked once, straight after the reference's last command.
-Set `DOCKYARD_FIRST_CHECK_LOG` to a file path to collect one JSON line per unit, with the observations of any criterion that did not pass.
+Set `BRAINER_FIRST_CHECK_LOG` to a file path to collect one JSON line per unit, with the observations of any criterion that did not pass.
 A first check that fails or reports stale, while a later one passes, means a learner who checks promptly would be failed for timing alone.
 Fix the check rather than the reference.
 Request checks retry briefly, checks re-observe while the runtime settles, and probes give a short grace period after a repair.
@@ -75,7 +75,7 @@ Additional suites test valid alternatives, ownership preservation, Stop/Resume, 
 A file-only curriculum audit does not replace runtime evidence.
 Every suite cleans the labs it creates, including their images and anonymous volumes.
 A source checkout shares `.tools` between every profile that runs from it, so those profiles never remove downloads automatically.
-Afterwards, `.venv/bin/python -m dockyard cache clean --yes` removes the pinned images and private image archives the suites downloaded.
+Afterwards, `.venv/bin/python -m containerbrainer cache clean --yes` removes the pinned images and private image archives the suites downloaded.
 
 ## Installed browser checks
 
@@ -85,8 +85,8 @@ Chrome must be available.
 
 ```sh
 ./scripts/install.sh
-DOCKYARD_INTEGRATION=1 npm --prefix frontend run test:e2e -- e2e/journey.spec.ts e2e/lab-lifecycle.spec.ts e2e/portability.spec.ts e2e/recovery.spec.ts e2e/reset.spec.ts
-DOCKYARD_PROJECT_INTEGRATION=1 npm --prefix frontend run test:e2e -- e2e/project.spec.ts
+BRAINER_INTEGRATION=1 npm --prefix frontend run test:e2e -- e2e/journey.spec.ts e2e/lab-lifecycle.spec.ts e2e/portability.spec.ts e2e/recovery.spec.ts e2e/reset.spec.ts
+BRAINER_PROJECT_INTEGRATION=1 npm --prefix frontend run test:e2e -- e2e/project.spec.ts
 npm --prefix frontend run test:e2e -- e2e/accessibility.spec.ts e2e/terminal-layout.spec.ts e2e/history.spec.ts
 ```
 
@@ -102,7 +102,7 @@ The preparation script builds the CKAD release exam, applies its reference so a 
 
 ```sh
 .runtime/installed/bin/python frontend/e2e/prepare_exam_profile.py .runtime/exam-check
-DOCKYARD_EXAM_PROFILE=$PWD/.runtime/exam-check npm --prefix frontend run test:e2e -- e2e/exam.spec.ts
+BRAINER_EXAM_PROFILE=$PWD/.runtime/exam-check npm --prefix frontend run test:e2e -- e2e/exam.spec.ts
 .runtime/installed/bin/python tests/release_profile.py .runtime/exam-check
 ```
 
@@ -140,7 +140,7 @@ Split a long sentence into several short ones, one per line, rather than raising
 ### Lesson and primer figures
 
 Lesson and primer Markdown embed a figure with a fenced block whose language is `figure` and whose only line is the figure ID.
-`src/dockyard/content/figures.json` holds each figure's title, caption, screen-reader description, and optional steps.
+`src/containerbrainer/content/figures.json` holds each figure's title, caption, screen-reader description, and optional steps.
 The catalog and the reference library reject unknown or malformed references.
 Every figure must be used somewhere.
 The drawings live in `frontend/src/figures`, built from the shared SVG kit so they follow both themes; primer drawings are in `reference.tsx`.

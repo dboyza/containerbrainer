@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from dockyard.runtimes import node_packages
-from dockyard.runtimes.docker import RuntimeErrorBase
+from containerbrainer.runtimes import node_packages
+from containerbrainer.runtimes.docker import RuntimeErrorBase
 
 
 def test_changed_cached_bundle_is_rebuilt_from_verified_packages(tmp_path, monkeypatch):

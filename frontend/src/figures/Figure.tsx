@@ -22,7 +22,7 @@ export function LessonFigure({ id }: { id: string }) {
   if (!isFigureId(id) || !text) {
     return (
       <p className="figure-missing" role="note">
-        This figure is not available in this version of Dockyard.
+        This figure is not available in this version of ContainerBrainer.
       </p>
     );
   }

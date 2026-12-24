@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dockyard import host
-from dockyard.models import Lab, Runtime
-from dockyard.runtimes.docker import RuntimeErrorBase
-from dockyard.runtimes.linux import LinuxRuntime
-from dockyard.store import timestamp
+from containerbrainer import host
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.runtimes.docker import RuntimeErrorBase
+from containerbrainer.runtimes.linux import LinuxRuntime
+from containerbrainer.store import timestamp
 
 
 def fixture(tmp_path: Path):
@@ -54,7 +54,7 @@ def test_vm_identity_preserves_replaced_disk_and_changed_mounts(tmp_path, monkey
     replacement = directory / "replacement"
     replacement.write_bytes(b"different VM")
     replacement.replace(directory / "disk")
-    with pytest.raises(RuntimeErrorBase, match="changed outside Dockyard"):
+    with pytest.raises(RuntimeErrorBase, match="changed outside ContainerBrainer"):
         runtime.verify(entry)
     assert (directory / "disk").read_bytes() == b"different VM"
     (directory / "lima.yaml").write_text(

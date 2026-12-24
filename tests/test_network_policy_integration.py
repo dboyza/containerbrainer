@@ -9,13 +9,13 @@ import time
 import pytest
 import yaml
 
-from dockyard.process import run
-from dockyard.service import Service
+from containerbrainer.process import run
+from containerbrainer.service import Service
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real Kubernetes"
+        os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real Kubernetes"
     ),
 ]
 NAMESPACE = "policy-proof"
@@ -28,7 +28,7 @@ def test_policies_isolate_allow_by_label_and_survive_a_restart(lab_profile):
     lab = service.store.lab(unit_id)
     assert lab is not None
     env = service.environment(lab)
-    image = env["DOCKYARD_BUSYBOX_LOCAL_IMAGE"]
+    image = env["BRAINER_BUSYBOX_LOCAL_IMAGE"]
 
     def kubectl(*args, payload=None):
         return run(["kubectl", *args], env=env, timeout=120, input_text=payload)

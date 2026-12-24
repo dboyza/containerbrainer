@@ -99,7 +99,7 @@ export function ExamsPage({ model }: { model: Workbench }) {
         : "Submit your final work?",
       body: abandon
         ? "This attempt will be retained without a score. A new timed attempt requires a fresh fixture; your workspace is backed up during Independent retake."
-        : "Dockyard will capture the final runtime evidence and produce your weighted task report. Leave the files and lab unchanged while grading runs.",
+        : "ContainerBrainer will capture the final runtime evidence and produce your weighted task report. Leave the files and lab unchanged while grading runs.",
       action: () => {
         setDialog(null);
         void action(
@@ -133,9 +133,9 @@ export function ExamsPage({ model }: { model: Workbench }) {
               terminal. Reloading the browser does not pause it.
             </li>
             <li>
-              <strong>Submit, or let time run out.</strong> Dockyard checks the
-              final state of each task and scores it. Keep Dockyard running
-              until then.
+              <strong>Submit, or let time run out.</strong> ContainerBrainer
+              checks the final state of each task and scores it. Keep
+              ContainerBrainer running until then.
             </li>
           </ol>
           <p className="small muted">

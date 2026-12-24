@@ -8,20 +8,20 @@ import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const cli = path.join(root, '.runtime/installed/bin/dockyard');
+const cli = path.join(root, '.runtime/installed/bin/containerbrainer');
 const python = path.join(root, '.runtime/installed/bin/python');
 let temporary: string;
 let server: ChildProcess;
 let url: string;
-test.skip(!process.env.DOCKYARD_PROJECT_INTEGRATION, 'Requires real Docker mission fixtures and the installed candidate.');
+test.skip(!process.env.BRAINER_PROJECT_INTEGRATION, 'Requires real Docker mission fixtures and the installed candidate.');
 test.beforeAll(async () => {
   test.setTimeout(180000);
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-project-'));
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-project-'));
   execFileSync(python, ['-c', `from pathlib import Path
 import sys,time
-from dockyard.service import Service
-from dockyard.workspace import write_files
-from dockyard.process import run
+from containerbrainer.service import Service
+from containerbrainer.workspace import write_files
+from containerbrainer.process import run
 s=Service(Path(sys.argv[1]));u='m01-mission'
 s.perform(u,'prepare');l=s.store.lab(u);w=Path(l.workspace)
 write_files(w,{**s.catalog.get(u).reference,'RUNBOOK.md':'My Dispatch process and recovery handoff.\\n'},overwrite=True)
@@ -75,9 +75,9 @@ test('a real mission checkpoint continues into an intact later scaffold and expo
   await expect(page.getByRole('heading', { name: 'Mission: a portable Dispatch release', exact: true })).toBeVisible();
   execFileSync(python, ['-c', `from pathlib import Path
 import sys,time
-from dockyard.service import Service
-from dockyard.workspace import write_files
-from dockyard.process import run
+from containerbrainer.service import Service
+from containerbrainer.workspace import write_files
+from containerbrainer.process import run
 s=Service(Path(sys.argv[1]));u='m02-mission';l=s.store.lab(u);w=Path(l.workspace)
 assert l.state=='absent'
 assert (w/'RUNBOOK.md').read_text()=='My Dispatch process and recovery handoff.\\n'

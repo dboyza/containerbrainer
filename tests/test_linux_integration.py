@@ -10,18 +10,18 @@ from pathlib import Path
 
 import pytest
 
-from dockyard import host
-from dockyard.catalog import CONTENT
-from dockyard.process import run
-from dockyard.runtimes.docker import RuntimeErrorBase
-from dockyard.runtimes.linux import LinuxRuntime
-from dockyard.service import Service
-from dockyard.versions import KUBERNETES, KUBERNETES_PREVIOUS
+from containerbrainer import host
+from containerbrainer.catalog import CONTENT
+from containerbrainer.process import run
+from containerbrainer.runtimes.docker import RuntimeErrorBase
+from containerbrainer.runtimes.linux import LinuxRuntime
+from containerbrainer.service import Service
+from containerbrainer.versions import KUBERNETES, KUBERNETES_PREVIOUS
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.environ.get("DOCKYARD_VM_INTEGRATION") != "1", reason="opt-in real Linux VMs"
+        os.environ.get("BRAINER_VM_INTEGRATION") != "1", reason="opt-in real Linux VMs"
     ),
 ]
 
@@ -66,7 +66,7 @@ while True:
             [
                 "sudo",
                 "systemd-run",
-                "--unit=dockyard-network-proof",
+                "--unit=brainer-network-proof",
                 "/usr/bin/python3",
                 "-c",
                 server,
@@ -119,7 +119,7 @@ while True:
         runtime.require(runtime.guest(names[0], ["sudo", "kill", "-STOP", initial.stdout.strip()]))
         recovered = runtime.guest(
             names[0],
-            ["sudo", "env", "DOCKYARD_GUEST=lima-" + names[0], "bash", "-s"],
+            ["sudo", "env", "BRAINER_GUEST=lima-" + names[0], "bash", "-s"],
             input_text=(CONTENT / "runtime/linux/session-ready.sh").read_text(),
             timeout=30,
         )
@@ -149,8 +149,8 @@ while True:
         configuration = runtime.home / names[0] / "lima.yaml"
         original = configuration.read_bytes()
         try:
-            configuration.write_bytes(original + b"\n# changed outside Dockyard\n")
-            with pytest.raises(RuntimeErrorBase, match="changed outside Dockyard"):
+            configuration.write_bytes(original + b"\n# changed outside ContainerBrainer\n")
+            with pytest.raises(RuntimeErrorBase, match="changed outside ContainerBrainer"):
                 runtime.change("stop", cancel)
         finally:
             configuration.write_bytes(original)
@@ -180,7 +180,7 @@ def test_native_prerequisites_install_with_unusable_package_proxies(
         for entry in entries:
             disabled = runtime.guest(
                 entry["name"],
-                ["sudo", "tee", "/etc/apt/apt.conf.d/99dockyard-offline"],
+                ["sudo", "tee", "/etc/apt/apt.conf.d/99containerbrainer-offline"],
                 input_text='Acquire::http::Proxy "http://127.0.0.1:9";\nAcquire::https::Proxy "http://127.0.0.1:9";\n',
             )
             assert disabled.ok, disabled.stderr

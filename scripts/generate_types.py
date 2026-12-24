@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from dockyard.catalog import CONTENT
-from dockyard.models import Assessment, Exam, ExamAttempt, Figure, Lab, LabObservation, Unit
+from containerbrainer.catalog import CONTENT
+from containerbrainer.models import Assessment, Exam, ExamAttempt, Figure, Lab, LabObservation, Unit
 
 
 def render(schema: dict) -> str:

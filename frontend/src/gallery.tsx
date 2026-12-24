@@ -1,8 +1,8 @@
 // Development-only review page: `npm run dev`, then open /gallery.html.
 // It shows every lesson figure, and every step of stepped figures, in one theme.
 import { createRoot } from "react-dom/client";
-import figures from "../../src/dockyard/content/figures.json";
-import terms from "../../src/dockyard/content/reference/glossary.json";
+import figures from "../../src/containerbrainer/content/figures.json";
+import terms from "../../src/containerbrainer/content/reference/glossary.json";
 import type { Figure } from "./contracts.gen";
 import { FigureLinks, FigureText, LessonFigure } from "./figures/Figure";
 import { drawings, isFigureId } from "./figures/registry";

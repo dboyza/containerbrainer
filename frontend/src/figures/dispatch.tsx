@@ -273,7 +273,7 @@ export const dispatch = {
         mono
       />
       <Label x={26} y={186} mono>
-        $DOCKYARD_WORKSPACE/
+        $BRAINER_WORKSPACE/
       </Label>
       <File x={40} y={198} name="app.py" />
       <Label x={428} y={172} mono>

@@ -2,14 +2,14 @@
 
 import pytest
 
-from dockyard import __version__
-from dockyard.cli import parser, print_cache, print_doctor, print_lab
+from containerbrainer import __version__
+from containerbrainer.cli import parser, print_cache, print_doctor, print_lab
 
 
 def test_version_and_lab_actions_are_documented(capsys):
     with pytest.raises(SystemExit):
         parser().parse_args(["--version"])
-    assert capsys.readouterr().out.strip() == f"dockyard {__version__}"
+    assert capsys.readouterr().out.strip() == f"containerbrainer {__version__}"
     with pytest.raises(SystemExit):
         parser().parse_args(["lab", "--help"])
     help_text = capsys.readouterr().out
@@ -63,8 +63,8 @@ def test_lab_and_cache_summaries(capsys):
         }
     )
     out = capsys.readouterr().out
-    assert "not prepared. Run: dockyard lab prepare m01-processes" in out
-    assert "dockyard lab shell m01-processes" in out
+    assert "not prepared. Run: containerbrainer lab prepare m01-processes" in out
+    assert "containerbrainer lab shell m01-processes" in out
     assert "1 of 2 activities" in out and "missing: kind" in out
 
 
@@ -79,10 +79,10 @@ def test_frontend_and_python_versions_match():
 def test_clean_all_needs_confirmation_and_reports_nothing_to_clean(tmp_path, monkeypatch, capsys):
     import sys
 
-    from dockyard import cli
+    from containerbrainer import cli
 
     monkeypatch.setattr(
-        sys, "argv", ["dockyard", "--data-dir", str(tmp_path), "lab", "clean", "--all"]
+        sys, "argv", ["containerbrainer", "--data-dir", str(tmp_path), "lab", "clean", "--all"]
     )
     cli.main()
     assert capsys.readouterr().out.strip() == "No labs to clean."
@@ -91,10 +91,12 @@ def test_clean_all_needs_confirmation_and_reports_nothing_to_clean(tmp_path, mon
 def test_lab_status_without_a_unit_lists_labs(tmp_path, monkeypatch, capsys):
     import sys
 
-    from dockyard import cli
+    from containerbrainer import cli
 
-    monkeypatch.delenv("DOCKYARD_UNIT", raising=False)
-    monkeypatch.setattr(sys, "argv", ["dockyard", "--data-dir", str(tmp_path), "lab", "status"])
+    monkeypatch.delenv("BRAINER_UNIT", raising=False)
+    monkeypatch.setattr(
+        sys, "argv", ["containerbrainer", "--data-dir", str(tmp_path), "lab", "status"]
+    )
     cli.main()
     assert capsys.readouterr().out.startswith("No prepared labs.")
 
@@ -102,13 +104,13 @@ def test_lab_status_without_a_unit_lists_labs(tmp_path, monkeypatch, capsys):
 def test_progress_import_previews_readably_then_merges(tmp_path, monkeypatch, capsys):
     import sys
 
-    from dockyard import cli
+    from containerbrainer import cli
 
     archive = tmp_path / "backup.zip"
     source, target = tmp_path / "source", tmp_path / "target"
 
     def run(*args: str) -> str:
-        monkeypatch.setattr(sys, "argv", ["dockyard", "--data-dir", *args])
+        monkeypatch.setattr(sys, "argv", ["containerbrainer", "--data-dir", *args])
         cli.main()
         return capsys.readouterr().out
 
@@ -124,16 +126,18 @@ def test_progress_import_previews_readably_then_merges(tmp_path, monkeypatch, ca
 def test_reset_previews_before_erasing(tmp_path, monkeypatch, capsys):
     import sys
 
-    from dockyard import cli
-    from dockyard.service import Service
+    from containerbrainer import cli
+    from containerbrainer.service import Service
 
     Service(tmp_path).store.save_note("m01-processes", "keep until confirmed")
-    monkeypatch.setattr(sys, "argv", ["dockyard", "--data-dir", str(tmp_path), "reset"])
+    monkeypatch.setattr(sys, "argv", ["containerbrainer", "--data-dir", str(tmp_path), "reset"])
     cli.main()
     preview = capsys.readouterr().out
     assert "Notes          1" in preview and "repeat this command with --yes" in preview
     assert Service(tmp_path).store.note("m01-processes") == "keep until confirmed"
-    monkeypatch.setattr(sys, "argv", ["dockyard", "--data-dir", str(tmp_path), "reset", "--yes"])
+    monkeypatch.setattr(
+        sys, "argv", ["containerbrainer", "--data-dir", str(tmp_path), "reset", "--yes"]
+    )
     cli.main()
-    assert capsys.readouterr().out.startswith("Dockyard was reset. Cleaned up 0 labs.")
+    assert capsys.readouterr().out.startswith("ContainerBrainer was reset. Cleaned up 0 labs.")
     assert Service(tmp_path).store.note("m01-processes") == ""

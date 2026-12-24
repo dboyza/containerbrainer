@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from dockyard import cli
-from dockyard.audit import curriculum
-from dockyard.catalog import CONTENT, Catalog, figure_references
-from dockyard.models import Figure
-from dockyard.reference import library
+from containerbrainer import cli
+from containerbrainer.audit import curriculum
+from containerbrainer.catalog import CONTENT, Catalog, figure_references
+from containerbrainer.models import Figure
+from containerbrainer.reference import library
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,7 +52,9 @@ def test_reference_library_links_resolve(catalog):
 
 def test_catalog_and_audit_commands(tmp_path, monkeypatch, capsys):
     for arguments in (["catalog"], ["audit"]):
-        monkeypatch.setattr(sys, "argv", ["dockyard", "--data-dir", str(tmp_path), *arguments])
+        monkeypatch.setattr(
+            sys, "argv", ["containerbrainer", "--data-dir", str(tmp_path), *arguments]
+        )
         cli.main()
     out = capsys.readouterr().out
     assert "Module 24 · Operational handoff" in out

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dockyard.catalog import CONTENT, YAML_LOADER, Catalog
+from containerbrainer.catalog import CONTENT, YAML_LOADER, Catalog
 
 ROOT = CONTENT.parents[2]
 MAX_WORDS = 30

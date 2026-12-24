@@ -2,7 +2,7 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$Distribution = 'Ubuntu',
-    [string]$LinuxProjectPath = '~/code/dockyard'
+    [string]$LinuxProjectPath = '~/code/containerbrainer'
 )
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
@@ -14,7 +14,7 @@ if ($LinuxProjectPath.StartsWith('~/')) {
     $LinuxProjectPath = $LinuxHome.TrimEnd() + '/' + $LinuxProjectPath.Substring(2)
 }
 if (-not $LinuxProjectPath.StartsWith('/') -or $LinuxProjectPath.StartsWith('/mnt/')) {
-    throw 'Use a project path in the Linux filesystem, for example ~/code/dockyard.'
+    throw 'Use a project path in the Linux filesystem, for example ~/code/containerbrainer.'
 }
 # WSL receives individual arguments and a working directory; no shell source is interpolated.
 & wsl.exe --distribution $Distribution --cd $LinuxProjectPath --exec bash scripts/install.sh

@@ -4,11 +4,11 @@ import threading
 
 import pytest
 
-from dockyard.catalog import Catalog
-from dockyard.models import CheckStatus, Command, Criterion, DiagnosticCase, Lab, Runtime
-from dockyard.probes import kubernetes
-from dockyard.process import ProcessResult
-from dockyard.service import Service
+from containerbrainer.catalog import Catalog
+from containerbrainer.models import CheckStatus, Command, Criterion, DiagnosticCase, Lab, Runtime
+from containerbrainer.probes import kubernetes
+from containerbrainer.process import ProcessResult
+from containerbrainer.service import Service
 
 
 def lab(tmp_path) -> Lab:
@@ -61,7 +61,7 @@ def inspect_check(**overrides) -> Criterion:
 
 def test_the_first_matching_case_replaces_the_general_diagnostic(tmp_path):
     evidence = evaluate(
-        tmp_path, inspect_check(), 1, "[]", "error: no such object: dockyard-0123456789ab"
+        tmp_path, inspect_check(), 1, "[]", "error: no such object: brainer-0123456789ab"
     )
     assert evidence.status == CheckStatus.FAIL
     assert evidence.diagnostic == "missing"
@@ -70,7 +70,7 @@ def test_the_first_matching_case_replaces_the_general_diagnostic(tmp_path):
 def test_placeholders_in_a_case_match_literally(tmp_path):
     # Another lab's container, or a name that merely starts with this one, is not this lab's.
     evidence = evaluate(
-        tmp_path, inspect_check(), 1, "[]", "error: no such object: dockyard-0123456789ab-registry"
+        tmp_path, inspect_check(), 1, "[]", "error: no such object: brainer-0123456789ab-registry"
     )
     assert evidence.diagnostic == "general advice"
 
@@ -87,11 +87,11 @@ def test_an_absent_field_is_named_and_the_document_kept_as_details(tmp_path):
 def test_diagnostics_name_real_values_but_keep_shell_variables_in_commands(tmp_path):
     case = DiagnosticCase(
         observed="no such object",
-        diagnostic='No container named {{container}}; run docker logs "$DOCKYARD_CONTAINER".',
+        diagnostic='No container named {{container}}; run docker logs "$BRAINER_CONTAINER".',
     )
     evidence = evaluate(tmp_path, inspect_check(cases=[case]), 1, "[]", "no such object: x")
     assert evidence.diagnostic == (
-        'No container named dockyard-0123456789ab; run docker logs "$DOCKYARD_CONTAINER".'
+        'No container named brainer-0123456789ab; run docker logs "$BRAINER_CONTAINER".'
     )
 
 
@@ -101,10 +101,8 @@ def test_the_shared_missing_container_advice_names_the_real_container(tmp_path):
         for item in Catalog().get("m01-processes").checks
         if any("no such" in case.observed for case in item.cases)
     )
-    evidence = evaluate(
-        tmp_path, criterion, 1, "[]", "Error: No such object: dockyard-0123456789ab"
-    )
-    assert "named dockyard-0123456789ab, the name in $DOCKYARD_CONTAINER" in evidence.diagnostic
+    evidence = evaluate(tmp_path, criterion, 1, "[]", "Error: No such object: brainer-0123456789ab")
+    assert "named brainer-0123456789ab, the name in $BRAINER_CONTAINER" in evidence.diagnostic
     assert "{{" not in evidence.diagnostic
 
 

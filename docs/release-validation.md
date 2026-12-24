@@ -1,5 +1,7 @@
 # Dockyard 0.1.0 release validation
 
+ContainerBrainer was named Dockyard until 2026-12-24, and records from before then keep the old names.
+
 Validation date: 2026-09-27 UTC, on the intended Apple Silicon Mac.
 The application candidate is local commit `c4f1d0c`; subsequent handoff commits update verification harnesses and documentation without changing the application source.
 Nothing was pushed or published.

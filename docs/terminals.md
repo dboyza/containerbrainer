@@ -14,7 +14,7 @@ The terminal uses the bundled JetBrains Mono Nerd Font, so prompt icons work wit
 
 Shells keep running on the backend when you change pages or reload the browser.
 When you return, each shell reconnects and replays its recent output.
-Stopping Dockyard closes every built-in shell, as closing a terminal window would.
+Stopping ContainerBrainer closes every built-in shell, as closing a terminal window would.
 Reset, Independent retake, and cleanup close that lab's shells, because its old workspace moves to a backup.
 A fresh shell then opens in the restored workspace.
 
@@ -37,7 +37,7 @@ The browser connects to the shell through the same one-time sign-in as the rest 
 ## Open your own terminal
 
 Open the terminal menu, expand **Use your own terminal**, choose **Terminal application**, and select **Open terminal**.
-Dockyard remembers your successful selection in the current profile.
+ContainerBrainer remembers your successful selection in the current profile.
 **Automatic** prefers a recognized terminal running the backend, then the first available platform option.
 Detection happens on the backend computer, so a browser on another computer cannot open its own local terminal for that lab.
 
@@ -51,17 +51,17 @@ Linux launchers must be installed and discoverable on `PATH`, with a working gra
 macOS detects standard application bundles as well as command-line launchers.
 Ghostty on macOS requires version 1.3 or newer for its AppleScript interface.
 iTerm2 and Ghostty may require macOS Automation permission on first use.
-Dockyard does not change terminal preferences, default applications, or global shell configuration.
+ContainerBrainer does not change terminal preferences, default applications, or global shell configuration.
 
-Windows launchers use `wsl.exe` to enter the exact distribution running Dockyard.
+Windows launchers use `wsl.exe` to enter the exact distribution running ContainerBrainer.
 Keep Windows interoperability enabled and the chosen application's executable available to WSL.
-Windows Terminal treats semicolons as command separators, so Dockyard directs profiles with semicolons in their paths to the copy-command workflow.
+Windows Terminal treats semicolons as command separators, so ContainerBrainer directs profiles with semicolons in their paths to the copy-command workflow.
 Native Windows PowerShell and Command Prompt are not lab shells; open a WSL session first.
 
 ## Use an existing session
 
 In the same **Use your own terminal** section, expand **Use an existing terminal**, then select **Copy lab command**.
-Paste the command into a shell on the computer running Dockyard.
+Paste the command into a shell on the computer running ContainerBrainer.
 It includes the installed Python executable, profile, and activity, so it works outside the repository directory.
 It opens the prepared workspace with the lab's tool paths and environment.
 Run `exit` to return to the original shell.
@@ -70,7 +70,7 @@ This works in integrated editor terminals such as VS Code, other terminal applic
 It also works over SSH into the backend computer.
 On Windows, paste it inside the correct WSL distribution.
 The copied command uses POSIX shell quoting; paste it into Bash, Zsh, or a compatible shell rather than PowerShell.
-Dockyard runs the lab itself in Zsh on macOS or Bash on Linux/WSL.
+ContainerBrainer runs the lab itself in Zsh on macOS or Bash on Linux/WSL.
 
 When no graphical terminal is detected, the copyable command appears directly.
 If clipboard access is unavailable, select the displayed command and copy it manually.

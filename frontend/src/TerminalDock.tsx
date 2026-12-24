@@ -55,7 +55,7 @@ function paneSize(body: HTMLElement | null, fontSize: number) {
 
 function storedSize() {
   try {
-    const size = Number(localStorage.getItem("dockyard-terminal-size"));
+    const size = Number(localStorage.getItem("brainer-terminal-size"));
     return SIZES.includes(size) ? size : 13;
   } catch {
     return 13;
@@ -121,7 +121,7 @@ export function TerminalDock({
     if (opening.current) return null;
     opening.current = true;
     try {
-      // Shells Dockyard ended for a reset or cleanup are replaced, not kept as tabs.
+      // Shells ContainerBrainer ended for a reset or cleanup are replaced, not kept as tabs.
       await Promise.all(
         sessions
           .filter((item) => !item.alive && item.ended_by)
@@ -181,7 +181,7 @@ export function TerminalDock({
   }, [current?.id]);
   useEffect(() => {
     try {
-      localStorage.setItem("dockyard-terminal-size", String(fontSize));
+      localStorage.setItem("brainer-terminal-size", String(fontSize));
     } catch {
       // The size simply resets next time.
     }

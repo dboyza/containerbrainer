@@ -12,7 +12,7 @@ test("bootstrap removes the sign-in token before making the request", async () =
     expect(location.hash).toBe("");
     expect(url).toBe("/api/session");
     expect(JSON.parse(init.body)).toEqual({ token: "one-time-test-token" });
-    expect(init.headers["X-Dockyard"]).toBe("1");
+    expect(init.headers["X-ContainerBrainer"]).toBe("1");
     return new Response(JSON.stringify({ connected: true }));
   });
   vi.stubGlobal("fetch", fetch);

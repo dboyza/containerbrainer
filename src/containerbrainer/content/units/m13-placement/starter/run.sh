@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+kubectl label nodes -l '!node-role.kubernetes.io/control-plane' brainer.pool=apps --overwrite
+kubectl taint nodes -l brainer.pool=apps brainer.pool=apps:NoSchedule --overwrite
+kubectl apply -f capacity.yaml
+for file in settings.yaml identity.yaml platform.yaml worker.yaml agent.yaml maintenance.yaml; do
+  python render.py "$file" | kubectl apply -f -
+done

@@ -1,6 +1,6 @@
 """An external shell must not inherit another Git or Helm workspace identity."""
 
-from dockyard.service import Service
+from containerbrainer.service import Service
 
 
 def test_git_and_helm_override_environment_is_isolated(tmp_path, monkeypatch):
@@ -59,8 +59,8 @@ def test_docker_cli_suggestions_are_off_in_lab_commands(tmp_path, monkeypatch):
 
 
 def test_linux_shell_is_scoped_to_its_own_guest_home(tmp_path, monkeypatch):
-    from dockyard.models import Lab, Runtime
-    from dockyard.store import timestamp
+    from containerbrainer.models import Lab, Runtime
+    from containerbrainer.store import timestamp
 
     monkeypatch.setenv("LIMA_HOME", "/unrelated/lima")
     monkeypatch.setenv("LIMA_INSTANCE", "important-machine")
@@ -87,6 +87,6 @@ def test_linux_shell_is_scoped_to_its_own_guest_home(tmp_path, monkeypatch):
     assert env["SSH"] == "/usr/bin/ssh"
     assert "LIMA_INSTANCE" not in env
     assert "LIMA_SHELLENV_ALLOW" not in env
-    assert env["DOCKYARD_CONTROL_PLANE"] == "deeeeeeeeee-cp1"
-    assert env["DOCKYARD_API_PORT"] == "32124"
+    assert env["BRAINER_CONTROL_PLANE"] == "deeeeeeeeee-cp1"
+    assert env["BRAINER_API_PORT"] == "32124"
     assert __import__("os").environ["LIMA_HOME"] == "/unrelated/lima"

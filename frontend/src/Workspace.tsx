@@ -56,13 +56,13 @@ export function Workspace({
   children: ReactNode;
 }) {
   const [split, setSplit] = useState(() =>
-    stored("dockyard-split", DEFAULT_SPLIT, fraction(0.25, 0.75)),
+    stored("brainer-split", DEFAULT_SPLIT, fraction(0.25, 0.75)),
   );
   const [panelSize, setPanelSize] = useState(() =>
-    stored("dockyard-task-panel", DEFAULT_PANEL, fraction(0.2, 0.75)),
+    stored("brainer-task-panel", DEFAULT_PANEL, fraction(0.2, 0.75)),
   );
   const [layout, setLayout] = useState<Layout>(() =>
-    stored<Layout>("dockyard-terminal-layout", "split", (value) =>
+    stored<Layout>("brainer-terminal-layout", "split", (value) =>
       ["split", "maximized", "collapsed"].includes(value as string),
     ),
   );
@@ -82,7 +82,7 @@ export function Workspace({
       delete document.body.dataset.workspace;
     };
   }, []);
-  useEffect(() => store("dockyard-terminal-layout", layout), [layout]);
+  useEffect(() => store("brainer-terminal-layout", layout), [layout]);
   useEffect(() => {
     // Ctrl+` moves between the lesson and the terminal, as in many editors.
     const toggle = (event: KeyboardEvent) => {
@@ -160,7 +160,7 @@ export function Workspace({
             onCommit={(value) => {
               setPanelSize(value);
               setDragging(false);
-              store("dockyard-task-panel", value);
+              store("brainer-task-panel", value);
             }}
           />
         )}
@@ -190,7 +190,7 @@ export function Workspace({
         onCommit={(value) => {
           setSplit(value);
           setDragging(false);
-          store("dockyard-split", value);
+          store("brainer-split", value);
         }}
       />
       {layout === "collapsed" ? (

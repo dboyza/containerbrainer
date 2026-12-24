@@ -70,7 +70,10 @@ export function SettingsPage({ model }: { model: Workbench }) {
     try {
       const response = await fetch("/api/progress/preview", {
         method: "POST",
-        headers: { "Content-Type": "application/zip", "X-Dockyard": "1" },
+        headers: {
+          "Content-Type": "application/zip",
+          "X-ContainerBrainer": "1",
+        },
         body: file,
       });
       const result = await response.json();
@@ -115,7 +118,7 @@ export function SettingsPage({ model }: { model: Workbench }) {
       });
       await refresh();
       navigate("home");
-      setNotice("Dockyard was reset. You’re starting fresh.");
+      setNotice("ContainerBrainer was reset. You’re starting fresh.");
       if (result.remaining.length)
         setError(
           `Some files could not be deleted. Remove them yourself: ${result.remaining.join(", ")}`,
@@ -191,7 +194,7 @@ export function SettingsPage({ model }: { model: Workbench }) {
           <a
             className="button-link"
             href="/api/progress/export"
-            download="dockyard-progress.zip"
+            download="containerbrainer-progress.zip"
           >
             <Download size={16} /> Download a backup
           </a>
@@ -226,8 +229,8 @@ export function SettingsPage({ model }: { model: Workbench }) {
         <RotateCcw className="settings-icon" size={24} />
         <h2>Start fresh</h2>
         <p className="muted">
-          Erase everything Dockyard has saved about your learning and begin
-          again, as on your first launch.
+          Erase everything ContainerBrainer has saved about your learning and
+          begin again, as on your first launch.
         </p>
         <ul className="muted">
           <li>
@@ -237,8 +240,8 @@ export function SettingsPage({ model }: { model: Workbench }) {
             containers, clusters, and VMs.
           </li>
           <li>
-            <strong>Kept:</strong> your theme, and the tools and images Dockyard
-            downloaded, so labs start quickly again.
+            <strong>Kept:</strong> your theme, and the tools and images
+            ContainerBrainer downloaded, so labs start quickly again.
           </li>
         </ul>
         <p className="muted">
@@ -253,8 +256,9 @@ export function SettingsPage({ model }: { model: Workbench }) {
         </button>
       </section>
       <p className="small muted settings-version">
-        Dockyard {model.catalog?.version}. Include this version and the output
-        of <code>./dockyard doctor</code> when you report a problem.
+        ContainerBrainer {model.catalog?.version}. Include this version and the
+        output of <code>./containerbrainer doctor</code> when you report a
+        problem.
       </p>
       {preview && (
         <section
@@ -312,7 +316,7 @@ export function SettingsPage({ model }: { model: Workbench }) {
             onClick={() =>
               setDialog({
                 title: "Merge this learning archive?",
-                body: `Import ${preview.assessments} historical assessments and ${preview.checkpoints} checkpoints. Dockyard backs up the progress database first and preserves your current workspaces and existing notes.`,
+                body: `Import ${preview.assessments} historical assessments and ${preview.checkpoints} checkpoints. ContainerBrainer backs up the progress database first and preserves your current workspaces and existing notes.`,
                 action: () => void merge(),
               })
             }

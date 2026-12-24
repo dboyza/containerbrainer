@@ -1,6 +1,6 @@
 """Release a disposable test profile without ever orphaning its lab resources.
 
-Every lab this profile created is cleaned through Dockyard's own ownership records.
+Every lab this profile created is cleaned through ContainerBrainer's own ownership records.
 The profile is deleted only once its runtimes report nothing left; otherwise it is
 kept, because its records are the only safe way to find and remove what remains.
 
@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from dockyard.service import Service
+from containerbrainer.service import Service
 
 ATTEMPTS = 3
 
@@ -66,7 +66,7 @@ def release(directory: Path, *, remove: bool = True) -> None:
         details = "\n  ".join(failures + left)
         raise RuntimeError(
             f"Kept the test profile {directory} because lab resources may remain:\n  {details}\n"
-            f"Remove them with: dockyard --data-dir {directory} lab clean --all --yes"
+            f"Remove them with: containerbrainer --data-dir {directory} lab clean --all --yes"
         )
     if remove:
         shutil.rmtree(directory, ignore_errors=True)

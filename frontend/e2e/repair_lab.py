@@ -4,9 +4,9 @@ import sys
 import time
 from pathlib import Path
 
-from dockyard.process import run
-from dockyard.service import Service
-from dockyard.workspace import write_files
+from containerbrainer.process import run
+from containerbrainer.service import Service
+from containerbrainer.workspace import write_files
 
 service = Service(Path(sys.argv[1]))
 unit = service.catalog.get(sys.argv[2])

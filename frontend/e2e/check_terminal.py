@@ -11,7 +11,7 @@ import time
 from contextlib import suppress
 from pathlib import Path
 
-from dockyard.service import Service
+from containerbrainer.service import Service
 
 profile, command = sys.argv[1:]
 service = Service(Path(profile))
@@ -26,7 +26,7 @@ try:
     code = (
         "import os,json; from pathlib import Path; "
         f"Path({str(marker)!r}).write_text(json.dumps("
-        "{'cwd':os.getcwd(),'tty':os.isatty(0),'unit':os.environ.get('DOCKYARD_UNIT')}))"
+        "{'cwd':os.getcwd(),'tty':os.isatty(0),'unit':os.environ.get('BRAINER_UNIT')}))"
     )
     os.write(descriptor, (shlex.join([sys.executable, "-c", code]) + "\nexit\n").encode())
     deadline = time.monotonic() + 15

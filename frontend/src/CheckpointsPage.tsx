@@ -10,9 +10,9 @@ export function CheckpointsPage({ model }: { model: Workbench }) {
         <div className="eyebrow">YOUR SAVED WORK</div>
         <h1>Your saved Dispatch projects.</h1>
         <p className="intro">
-          When you pass a mission, Dockyard saves a copy of your files and check
-          results. This saved copy is called a checkpoint. You can download it
-          or carry selected files into a later mission.
+          When you pass a mission, ContainerBrainer saves a copy of your files
+          and check results. This saved copy is called a checkpoint. You can
+          download it or carry selected files into a later mission.
         </p>
       </div>
       {state.checkpoints.length > 0 && (

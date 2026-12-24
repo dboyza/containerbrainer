@@ -13,8 +13,8 @@ let temporary: string;
 let server: ChildProcess;
 let url: string;
 test.beforeAll(async () => {
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-terminal-layout-'));
-  server = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-terminal-layout-'));
+  server = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
   url = await new Promise<string>((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('Terminal launcher did not become ready')), 15000);
@@ -37,7 +37,7 @@ test('an active exam keeps its tasks beside the lab terminal in both themes and 
     const response = await route.fetch();
     const state = await response.json();
     state.exams = [{ id: 'terminal-layout', exam_id: 'ckad-release', unit_id: 'exam-ckad-a', lab_id: 'layout', revision: 1, state: 'active', started_at: now, deadline: new Date(Date.now() + 3600000).toISOString(), selected_task: '', flagged: [], assessment_id: null, score: null, task_scores: {} }];
-    state.labs = [{ id: 'f'.repeat(32), unit_id: 'exam-ckad-a', revision: 1, runtime: 'kubernetes', state: 'preparing', workspace: '/home/learner/long profile directory/dockyard/labs/exam-ckad-a/workspace', created_at: now, updated_at: now, error: null, resources: { stage: 'Starting the exam cluster' } }];
+    state.labs = [{ id: 'f'.repeat(32), unit_id: 'exam-ckad-a', revision: 1, runtime: 'kubernetes', state: 'preparing', workspace: '/home/learner/long profile directory/containerbrainer/labs/exam-ckad-a/workspace', created_at: now, updated_at: now, error: null, resources: { stage: 'Starting the exam cluster' } }];
     state.consoles = [];
     await route.fulfill({ json: state });
   });

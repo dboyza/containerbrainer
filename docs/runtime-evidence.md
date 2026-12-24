@@ -1,5 +1,7 @@
 # Runtime feasibility evidence
 
+ContainerBrainer was named Dockyard until 2026-12-24, and records from before then keep the old names.
+
 This is a chronological record of development probes and corrections from 2026-09-26 through 2026-09-27 UTC.
 Earlier statements about work still in progress describe those historical stages.
 See [release validation](release-validation.md) for the final candidate and its evidence boundaries.

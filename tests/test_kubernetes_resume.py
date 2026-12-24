@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from dockyard.process import ProcessResult
-from dockyard.runtimes.kubernetes import KubernetesRuntime, parse_time, stale_pods
+from containerbrainer.process import ProcessResult
+from containerbrainer.runtimes.kubernetes import KubernetesRuntime, parse_time, stale_pods
 
-NODE = "dockyard-example-control-plane"
+NODE = "brainer-example-control-plane"
 STARTS = {NODE: parse_time("2026-09-28T02:58:10.123456789Z")}
 
 
@@ -51,7 +51,7 @@ def test_finished_pods_are_ignored():
 
 
 def test_pod_subnet_avoids_docker_default_pool_networks():
-    from dockyard.runtimes.kubernetes import choose_pod_subnet
+    from containerbrainer.runtimes.kubernetes import choose_pod_subnet
 
     assert choose_pod_subnet(["192.168.96.0/20"]) == "10.244.0.0/16"
     assert choose_pod_subnet(["172.19.0.0/16"]) == "10.244.0.0/16"
@@ -61,8 +61,8 @@ def test_pod_subnet_avoids_docker_default_pool_networks():
 def test_pod_subnet_reports_when_every_range_overlaps():
     import pytest
 
-    from dockyard.runtimes.docker import RuntimeErrorBase
-    from dockyard.runtimes.kubernetes import choose_pod_subnet
+    from containerbrainer.runtimes.docker import RuntimeErrorBase
+    from containerbrainer.runtimes.kubernetes import choose_pod_subnet
 
     with pytest.raises(RuntimeErrorBase, match="overlaps"):
         choose_pod_subnet(["10.0.0.0/8", "100.64.0.0/10"])

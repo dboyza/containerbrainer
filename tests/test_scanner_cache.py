@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from dockyard.runtimes import scanner
-from dockyard.runtimes.docker import RuntimeErrorBase
+from containerbrainer.runtimes import scanner
+from containerbrainer.runtimes.docker import RuntimeErrorBase
 
 
 def test_scanner_cache_checks_bytes_schema_and_publication_time(tmp_path, monkeypatch):

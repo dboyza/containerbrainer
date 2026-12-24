@@ -1,0 +1,163 @@
+id: m01-processes
+revision: 3
+module: 1
+order: 1
+title: 'Meet Dispatch: run its first version'
+summary: Meet the application you’ll work on for the rest of the course, then start its first version
+  and send it a request.
+kind: lesson
+runtime: docker
+minutes: 30
+outcomes:
+- Describe what Dispatch does and name the parts it will grow into.
+- Run Dispatch’s API in a container with its port published on 127.0.0.1, and check its health response.
+- Explain why a stopped container cannot answer requests even though its image is still available.
+prerequisites:
+- m00-mission
+objectives:
+- docker.lifecycle
+- docker.ports
+concept: concept.md
+brief: brief.md
+debrief: debrief.md
+prediction:
+  question: Dispatch is answering requests. You stop its container and request /healthz again. What happens?
+  options:
+  - The request fails, because no process is listening any more.
+  - The request still succeeds, because the image is still on your computer.
+  - Dispatch answers with a status saying it has stopped.
+  correct: 0
+  explanation: Only a running process can answer a request. Stopping the container ended Dispatch’s main
+    process, so nothing is listening behind the published port. The image is still there, ready to start
+    a container again, but an image cannot answer anything by itself.
+hints:
+- 'Start with docker ps -a: is there a container with this lab’s name, and is it running?'
+- The command in Understand needs every line, including the label, port mapping, and folder mount.
+- If the name is already taken, run docker start "$BRAINER_CONTAINER" instead of docker run, then request
+  /healthz with curl.
+sources:
+- https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
+- https://docs.docker.com/engine/containers/run/
+starter: {}
+reference: {}
+prepare: []
+capabilities:
+- docker
+- python-image
+checks:
+- id: process-running
+  title: Dispatch's container is running
+  explanation: ContainerBrainer can only test the application while its container is running.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - State
+  - Running
+  expected: 'true'
+  diagnostic: The assigned container is not running. Run docker ps -a to see its status, then docker logs
+    "$BRAINER_CONTAINER" to read why it stopped. A container stops when its main command finishes or
+    crashes, so the last lines of the log usually explain it.
+- id: lab-identity
+  title: The container belongs to this lab
+  explanation: The io.brainer.lab label marks the container as part of this lab, so ContainerBrainer can inspect
+    and clean it up without touching your other containers.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - Config
+  - Labels
+  - io.brainer.lab
+  expected: '{{lab_id}}'
+  diagnostic: The container is missing this lab's label, or has a different value. Labels cannot be added
+    to an existing container, so remove the assigned container and run it again with --label "io.brainer.lab=$BRAINER_LAB".
+- id: application-response
+  title: A request reaches the real API
+  explanation: A running container is not enough; Dispatch must answer a real HTTP request sent to your
+    assigned port.
+  command:
+    args:
+    - curl
+    - --fail
+    - --silent
+    - --show-error
+    - --max-time
+    - '3'
+    - --retry
+    - '5'
+    - --retry-delay
+    - '1'
+    - --retry-all-errors
+    - http://127.0.0.1:{{port}}/healthz
+  expectation: json
+  json_path:
+  - service
+  expected: dispatch
+  diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
+    curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
+    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
+    logs are empty, the app may still be starting.
+- id: published-port
+  title: The assigned endpoint belongs to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
+    host port.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostPort
+  expected: '{{port}}'
+  diagnostic: This container does not publish container port 8080 on $BRAINER_PORT. Run docker port "$BRAINER_CONTAINER"
+    to see what it publishes. Port mappings are fixed when a container is created, so replace the container
+    with -p "127.0.0.1:$BRAINER_PORT:8080".
+- id: loopback-binding
+  title: Only the local host computer can reach the published port
+  explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
+    from other machines on your network.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  expected: 127.0.0.1
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostIp
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
+    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+checkpoint: dispatch-process-v1
+alternatives:
+- docker run or docker create followed by docker start are both accepted.
+- Any host-side shell syntax that meets the observed process, identity, and endpoint contract is accepted.
+failure_modes:
+- A one-shot command exits immediately.
+- Publishing the wrong container port makes the process unreachable.
+- Omitting the loopback address exposes the service more widely than intended.
+starter_failure_checks:
+- process-running
+- lab-identity
+- application-response
+- published-port
+- loopback-binding

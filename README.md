@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="docs/assets/dockyard.svg" width="88" height="88" alt="Dockyard container workbench logo">
+  <img src="docs/assets/containerbrainer.svg" width="88" height="88" alt="ContainerBrainer container workbench logo">
 </p>
-<h1 align="center">Dockyard</h1>
+<h1 align="center">ContainerBrainer</h1>
 <p align="center"><strong>Learn Docker and Kubernetes by operating a real system.</strong></p>
 <p align="center">A personal learning workbench for macOS, Linux, and Windows through WSL 2, with browser lessons beside a real terminal and an evolving Dispatch application.</p>
 <p align="center"><a href="#start-learning">Start learning</a> · <a href="docs/user-guide.md">User guide</a> · <a href="docs/curriculum.md">Curriculum</a> · <a href="docs/runtime-evidence.md">Runtime evidence</a></p>
@@ -16,8 +16,8 @@ It does not alter shell configuration or Docker Desktop settings.
 
 ```sh
 ./scripts/install.sh
-./dockyard doctor
-./dockyard
+./containerbrainer doctor
+./containerbrainer
 ```
 
 The browser opens a local workbench with a one-time sign-in.
@@ -26,10 +26,10 @@ Prepare a lab, and its terminal opens beside the lesson; then check the behavior
 Prefer your own terminal, an editor terminal, or tmux?
 The terminal menu opens the same lab shell there; see [terminal compatibility](docs/terminals.md) for details.
 Tools, container images, and native VM packages download as required; Lab Manager can prefetch a module or track.
-Each lab says how much it still has to download, and Dockyard removes downloads once nothing needs them.
+Each lab says how much it still has to download, and ContainerBrainer removes downloads once nothing needs them.
 Images that only clusters use stay out of your own `docker images` list.
 
-[![A passing Dockyard lesson beside its real lab terminal, in the dark theme](docs/assets/workbench.png)](docs/assets/workbench.png)
+[![A passing ContainerBrainer lesson beside its real lab terminal, in the dark theme](docs/assets/workbench.png)](docs/assets/workbench.png)
 
 ## The learning loop
 
@@ -55,7 +55,7 @@ Local labs and original practice exams do not reproduce production failure domai
 
 The browser and CLI share one assessment service.
 The ordinary external shell has your user privileges; resource ownership checks are not an operating-system sandbox.
-Dockyard scopes cleanup to recorded, verified resources and keeps native VM labs and application clusters mutually exclusive.
+ContainerBrainer scopes cleanup to recorded, verified resources and keeps native VM labs and application clusters mutually exclusive.
 
 Lessons and saved progress work offline.
 Lab Manager reports pinned cache availability and identifies remaining network-dependent build or bootstrap steps.
@@ -64,9 +64,9 @@ See [operation and recovery](docs/user-guide.md#operate-your-labs) before resett
 ## Development
 
 ```text
-dockyard/
+containerbrainer/
 ├── frontend/                 React workbench and installed-browser journeys
-├── src/dockyard/
+├── src/containerbrainer/
 │   ├── content/              Canonical lessons, checkpoints, objectives, and pins
 │   ├── probes/               Observations used by behavior checks
 │   ├── runtimes/             Owned Docker, kind, and Lima lifecycle adapters
@@ -84,11 +84,11 @@ The [platform validation](docs/platform-validation.md) records cross-platform ch
 The [original release validation](docs/release-validation.md) preserves the macOS baseline.
 The [runtime evidence log](docs/runtime-evidence.md) records the underlying staged observations.
 
-For help, include the activity ID, the action you took, the diagnostic shown, and the output of `./dockyard doctor`, which includes the app version.
+For help, include the activity ID, the action you took, the diagnostic shown, and the output of `./containerbrainer doctor`, which includes the app version.
 Exclude kubeconfigs, credentials, private keys, and raw lab databases.
 
 ## License
 
-Dockyard is available under the [MIT License](LICENSE).
+ContainerBrainer is available under the [MIT License](LICENSE).
 The bundled fonts use the SIL Open Font License: [JetBrains Mono Nerd Font](frontend/src/fonts/OFL-JetBrainsMono.txt) and [Bricolage Grotesque](frontend/src/fonts/OFL-BricolageGrotesque.txt).
-The CSI teaching manifests keep their [Apache 2.0 license](src/dockyard/content/runtime/csi/LICENSE).
+The CSI teaching manifests keep their [Apache 2.0 license](src/containerbrainer/content/runtime/csi/LICENSE).

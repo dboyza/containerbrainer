@@ -6,15 +6,15 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from dockyard import consoles
-from dockyard.consoles import ConsoleError, Consoles, trim
-from dockyard.models import Lab, Runtime
-from dockyard.service import Service
-from dockyard.store import timestamp
-from dockyard.web import CONSOLE_ENDED, create_app
+from containerbrainer import consoles
+from containerbrainer.consoles import ConsoleError, Consoles, trim
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
+from containerbrainer.web import CONSOLE_ENDED, create_app
 
 ORIGIN = "http://127.0.0.1:8768"
-HEADERS = {"Origin": ORIGIN, "X-Dockyard": "1"}
+HEADERS = {"Origin": ORIGIN, "X-ContainerBrainer": "1"}
 
 
 def wait_for(predicate, timeout=10.0):
@@ -107,7 +107,7 @@ def test_the_shell_sees_a_modern_terminal_not_the_backend_terminal():
         {"TERM": "dumb", "ITERM_SESSION_ID": "x", "TMUX": "/tmp/t", "LANG": "", "HOME": "/h"}
     )
     assert env["TERM"] == "xterm-256color" and env["COLORTERM"] == "truecolor"
-    assert env["DOCKYARD_TERMINAL"] == "embedded" and env["HOME"] == "/h"
+    assert env["BRAINER_TERMINAL"] == "embedded" and env["HOME"] == "/h"
     assert "ITERM_SESSION_ID" not in env and "TMUX" not in env
     assert "UTF-8" in env["LC_CTYPE"]
 
@@ -160,7 +160,7 @@ def test_the_browser_streams_a_real_lab_shell(lab_client):
         f"/api/consoles/{console['id']}/stream", headers={"Origin": ORIGIN}
     ) as socket:
         socket.send_text('{"cols": 132, "rows": 41}')
-        socket.send_bytes(b"echo unit=$DOCKYARD_UNIT; stty size; pwd; exit\n")
+        socket.send_bytes(b"echo unit=$BRAINER_UNIT; stty size; pwd; exit\n")
         output = b""
         with pytest.raises(WebSocketDisconnect) as closed:
             while True:

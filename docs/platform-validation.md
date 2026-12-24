@@ -1,5 +1,7 @@
 # Cross-platform validation
 
+ContainerBrainer was named Dockyard until 2026-12-24, and records from before then keep the old names.
+
 Candidate: Dockyard 0.2.0, local changes following the published 0.1.0 baseline.
 Validation performed on September 26-27, 2026.
 The original [release validation](release-validation.md) remains the historical macOS baseline.

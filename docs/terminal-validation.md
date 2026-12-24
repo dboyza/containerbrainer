@@ -1,5 +1,7 @@
 # Terminal compatibility validation
 
+ContainerBrainer was named Dockyard until 2026-12-24, and records from before then keep the old names.
+
 ## Built-in terminal, 2026-10-19
 
 Candidate: Dockyard 0.4.0 with the embedded lab terminal.

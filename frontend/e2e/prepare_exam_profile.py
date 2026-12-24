@@ -13,8 +13,8 @@ import sys
 import uuid
 from pathlib import Path
 
-from dockyard.models import ExamAttempt
-from dockyard.service import Service
+from containerbrainer.models import ExamAttempt
+from containerbrainer.service import Service
 
 UNIT = "exam-ckad-a"
 
@@ -48,4 +48,4 @@ with service.store.connection() as connection:
     connection.execute(
         "INSERT INTO exams(id,body) VALUES(?,?)", (earlier.id, earlier.model_dump_json())
     )
-print(f"Prepared {profile}. Run the exam suite with DOCKYARD_EXAM_PROFILE={profile}")
+print(f"Prepared {profile}. Run the exam suite with BRAINER_EXAM_PROFILE={profile}")

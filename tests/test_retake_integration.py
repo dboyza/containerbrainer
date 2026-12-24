@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from dockyard.process import run
-from dockyard.service import Service
-from dockyard.workspace import write_files
+from containerbrainer.process import run
+from containerbrainer.service import Service
+from containerbrainer.workspace import write_files
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real Docker"),
+    pytest.mark.skipif(os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real Docker"),
 ]
 
 

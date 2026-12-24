@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import figures from "../../../src/dockyard/content/figures.json";
-import terms from "../../../src/dockyard/content/reference/glossary.json";
+import figures from "../../../src/containerbrainer/content/figures.json";
+import terms from "../../../src/containerbrainer/content/reference/glossary.json";
 import type { Figure } from "../contracts.gen";
 import { Markdown } from "../teaching";
 import { FigureLinks, type FigureLinkOptions, FigureText } from "./Figure";

@@ -142,7 +142,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     headers:
       body === undefined
         ? {}
-        : { "Content-Type": "application/json", "X-Dockyard": "1" },
+        : { "Content-Type": "application/json", "X-ContainerBrainer": "1" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {

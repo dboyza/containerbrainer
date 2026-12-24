@@ -1,7 +1,7 @@
 # Official objective source and coverage contract
 
-Dockyard's objective text is attributed to the Cloud Native Computing Foundation (CNCF) and reused under [CC BY 4.0+](https://creativecommons.org/licenses/by/4.0/).
-The canonical machine-readable map is `src/dockyard/content/objectives.json`.
+ContainerBrainer's objective text is attributed to the Cloud Native Computing Foundation (CNCF) and reused under [CC BY 4.0+](https://creativecommons.org/licenses/by/4.0/).
+The canonical machine-readable map is `src/containerbrainer/content/objectives.json`.
 It pins CNCF curriculum repository revision `f6c7667265fef850daaf93b4e19e919552c67d8c`, the CKA and CKAD v1.35 PDF URLs, file hashes, domain weights, and the checked date of 2026-09-26.
 The complete objective pages were extracted and visually inspected against the source PDFs.
 Whitespace and line wrapping are normalized; the CKAD source's wording "API depreciations" is interpreted as API deprecations.

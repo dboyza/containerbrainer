@@ -2,8 +2,8 @@ import multiprocessing
 
 import pytest
 
-from dockyard.locking import operation_lock
-from dockyard.store import BusyError, Store
+from containerbrainer.locking import operation_lock
+from containerbrainer.store import BusyError, Store
 
 
 def hold_lock(directory, started):

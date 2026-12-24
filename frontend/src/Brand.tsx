@@ -1,4 +1,4 @@
-/** The Dockyard mark: one shipping container, drawn as an open box. */
+/** The ContainerBrainer mark: one shipping container, drawn as an open box. */
 export function BrandMark({ size = 26 }: { size?: number }) {
   return (
     <svg

@@ -1,0 +1,219 @@
+id: m02-dockerfile
+revision: 1
+module: 2
+order: 1
+title: Build an image that carries its application
+summary: Put Dispatch’s files into an image so it can run without your source folder.
+kind: lesson
+runtime: docker
+minutes: 35
+outcomes:
+- Explain which files a build can use and which instructions run later.
+- Write a Dockerfile that selects a working directory and starts the application.
+- Run your image without mounting the source folder from your computer.
+prerequisites:
+- m01-mission
+objectives:
+- docker.dockerfile
+concept: concept.md
+brief: brief.md
+debrief: debrief.md
+prediction:
+  question: A Dockerfile contains EXPOSE 8080. Can you reach the app from your computer without -p?
+  options:
+  - No. EXPOSE only documents the port; -p is still needed.
+  - Yes. Docker publishes port 8080 automatically.
+  - Only if the container runs as root.
+  correct: 0
+  explanation: EXPOSE is a note about which port the app uses. Only a -p mapping at run time makes it
+    reachable from your computer.
+hints:
+- 'You need three kinds of instruction: FROM to choose the base, COPY to add files, and CMD to say how
+  to start.'
+- Follow the worked example, but use WORKDIR /app, copy both app.py and VERSION, and start with python
+  app.py.
+- Build with the --build-arg shown in the lesson, then run $BRAINER_IMAGE with the label and -p mapping
+  from module 1, but without -v.
+sources:
+- https://docs.docker.com/reference/dockerfile/
+- https://docs.docker.com/build/building/context/
+starter: {}
+reference: {}
+prepare: []
+checks:
+- id: process-running
+  title: Dispatch's container is running
+  explanation: ContainerBrainer can only test the application while its container is running.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - State
+  - Running
+  expected: 'true'
+  diagnostic: The assigned container is not running. Run docker ps -a to see its status, then docker logs
+    "$BRAINER_CONTAINER" to read why it stopped. A container stops when its main command finishes or
+    crashes, so the last lines of the log usually explain it.
+  cases:
+  - observed: ^false$
+    diagnostic: The container exists but its program has stopped. Run docker logs "$BRAINER_CONTAINER".
+      "can't open file '/app/app.py'" means the image has no app.py where CMD looks. Check that WORKDIR
+      is /app and that COPY brings app.py into it, then rebuild and replace the container. An empty log
+      usually means CMD is missing, so the base image's default command ran and finished.
+- id: lab-identity
+  title: The container belongs to this lab
+  explanation: The io.brainer.lab label marks the container as part of this lab, so ContainerBrainer can inspect
+    and clean it up without touching your other containers.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - Config
+  - Labels
+  - io.brainer.lab
+  expected: '{{lab_id}}'
+  diagnostic: The container is missing this lab's label, or has a different value. Labels cannot be added
+    to an existing container, so remove the assigned container and run it again with --label "io.brainer.lab=$BRAINER_LAB".
+- id: application-response
+  title: A request reaches the real API
+  explanation: A running container is not enough; Dispatch must answer a real HTTP request sent to your
+    assigned port.
+  command:
+    args:
+    - curl
+    - --fail
+    - --silent
+    - --show-error
+    - --max-time
+    - '3'
+    - --retry
+    - '5'
+    - --retry-delay
+    - '1'
+    - --retry-all-errors
+    - http://127.0.0.1:{{port}}/healthz
+  expectation: json
+  json_path:
+  - service
+  expected: dispatch
+  diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
+    curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
+    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
+    logs are empty, the app may still be starting.
+  cases:
+  - observed: Empty reply from server
+    diagnostic: 'Dispatch accepted the request but failed before answering. Run docker logs "$BRAINER_CONTAINER"
+      and read the traceback. FileNotFoundError for VERSION means the image contains app.py but not VERSION:
+      COPY both files, rebuild, and replace the container.'
+- id: published-port
+  title: The assigned endpoint belongs to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
+    host port.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostPort
+  expected: '{{port}}'
+  diagnostic: This container does not publish container port 8080 on $BRAINER_PORT. Run docker port "$BRAINER_CONTAINER"
+    to see what it publishes. Port mappings are fixed when a container is created, so replace the container
+    with -p "127.0.0.1:$BRAINER_PORT:8080".
+- id: loopback-binding
+  title: Only the local host computer can reach the published port
+  explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
+    from other machines on your network.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  expected: 127.0.0.1
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostIp
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
+    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+- id: self-contained
+  title: The application runs without workspace mounts
+  explanation: The image must carry its own application files, so the container should work without mounting
+    your workspace.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  expected: '[]'
+  json_path:
+  - '0'
+  - Mounts
+  diagnostic: The container still has a mount from your computer. Run docker inspect --format '{{json
+    .Mounts}}' "$BRAINER_CONTAINER" to see it. Make sure the Dockerfile COPYs app.py and VERSION into
+    the image, rebuild, then recreate the container without -v or --mount.
+- id: release
+  title: The image serves the expected application release
+  explanation: The release field in /healthz comes from the VERSION file inside the image, so it shows
+    which build is actually serving requests.
+  command:
+    args:
+    - curl
+    - --fail
+    - --silent
+    - --show-error
+    - --max-time
+    - '3'
+    - --retry
+    - '5'
+    - --retry-delay
+    - '1'
+    - --retry-all-errors
+    - http://127.0.0.1:{{port}}/healthz
+  expectation: json
+  expected: dispatch-1
+  json_path:
+  - release
+  diagnostic: 'The API reported a different release than this task expects. Compare the release in curl
+    "http://127.0.0.1:$BRAINER_PORT/healthz" with the task. If you changed files, remember that a container
+    keeps running the image it started from: rebuild the image, then replace the container.'
+  cases:
+  - observed: Empty reply from server
+    diagnostic: 'Dispatch accepted the request but failed before answering. Run docker logs "$BRAINER_CONTAINER"
+      and read the traceback. FileNotFoundError for VERSION means the image contains app.py but not VERSION:
+      COPY both files, rebuild, and replace the container.'
+capabilities:
+- docker
+- python-image
+checkpoint: dispatch-image-v1
+alternatives:
+- Equivalent Docker commands are accepted when the resulting behavior meets every criterion.
+failure_modes:
+- A running container with the wrong application or endpoint does not satisfy the contract.
+starter_failure_checks:
+- process-running
+- lab-identity
+- application-response
+- published-port
+- loopback-binding
+- self-contained
+- release

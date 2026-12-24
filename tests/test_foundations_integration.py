@@ -6,78 +6,76 @@ from pathlib import Path
 
 import pytest
 
-from dockyard.process import run
-from dockyard.service import Service
+from containerbrainer.process import run
+from containerbrainer.service import Service
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(
-        os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real runtimes"
-    ),
+    pytest.mark.skipif(os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real runtimes"),
 ]
 
-REPLACE = 'docker rm -f "$DOCKYARD_CONTAINER" >/dev/null 2>&1 || true\n'
-LABEL = '--name "$DOCKYARD_CONTAINER" --label "io.dockyard.lab=$DOCKYARD_LAB"'
+REPLACE = 'docker rm -f "$BRAINER_CONTAINER" >/dev/null 2>&1 || true\n'
+LABEL = '--name "$BRAINER_CONTAINER" --label "io.brainer.lab=$BRAINER_LAB"'
 
 # Each case is (unit, shell script, criteria expected to fail; empty means a pass).
 CASES = {
     "first-container-create-and-start": (
         "m00-first-container",
-        f'docker create {LABEL} "$DOCKYARD_PYTHON_IMAGE" '
+        f'docker create {LABEL} "$BRAINER_PYTHON_IMAGE" '
         "python -c \"print('Hello from inside a container')\"\n"
-        'docker start -a "$DOCKYARD_CONTAINER"\n',
+        'docker start -a "$BRAINER_CONTAINER"\n',
         set(),
     ),
     "first-container-removed-by-rm": (
         "m00-first-container",
-        f'docker run --rm {LABEL} "$DOCKYARD_PYTHON_IMAGE" '
+        f'docker run --rm {LABEL} "$BRAINER_PYTHON_IMAGE" '
         "python -c \"print('Hello from inside a container')\"\n",
         {"lab-identity", "python-image", "program-finished", "clean-exit", "program-output"},
     ),
     "first-container-python-error": (
         "m00-first-container",
-        f'docker run {LABEL} "$DOCKYARD_PYTHON_IMAGE" '
+        f'docker run {LABEL} "$BRAINER_PYTHON_IMAGE" '
         "python -c \"print('Hello from inside a container'\" || true\n",
         {"clean-exit"},
     ),
     "layers-other-process-and-copy": (
         "m00-layers",
-        f'docker run -d {LABEL} "$DOCKYARD_PYTHON_IMAGE" tail -f /dev/null\n'
+        f'docker run -d {LABEL} "$BRAINER_PYTHON_IMAGE" tail -f /dev/null\n'
         'printf "copied in\\n" > note.txt\n'
-        'docker cp note.txt "$DOCKYARD_CONTAINER":/tmp/note.txt\n',
+        'docker cp note.txt "$BRAINER_CONTAINER":/tmp/note.txt\n',
         set(),
     ),
     "layers-default-command-exits": (
         "m00-layers",
-        f'docker run -d {LABEL} "$DOCKYARD_PYTHON_IMAGE"\n',
+        f'docker run -d {LABEL} "$BRAINER_PYTHON_IMAGE"\n',
         {"still-running", "note-in-writable-layer"},
     ),
     "web-server-mount-flag-and-directory": (
         "m00-web-server",
-        f'docker run -d {LABEL} -p "127.0.0.1:$DOCKYARD_PORT:8000" '
-        '--mount "type=bind,src=$DOCKYARD_WORKSPACE/site,dst=/srv/page,readonly" '
-        '"$DOCKYARD_PYTHON_IMAGE" python -m http.server 8000 --directory /srv/page\n',
+        f'docker run -d {LABEL} -p "127.0.0.1:$BRAINER_PORT:8000" '
+        '--mount "type=bind,src=$BRAINER_WORKSPACE/site,dst=/srv/page,readonly" '
+        '"$BRAINER_PYTHON_IMAGE" python -m http.server 8000 --directory /srv/page\n',
         set(),
     ),
     "web-server-every-network": (
         "m00-web-server",
-        f'docker run -d {LABEL} -p "$DOCKYARD_PORT:8000" '
-        '-v "$DOCKYARD_WORKSPACE/site:/site:ro" -w /site '
-        '"$DOCKYARD_PYTHON_IMAGE" python -m http.server 8000\n',
+        f'docker run -d {LABEL} -p "$BRAINER_PORT:8000" '
+        '-v "$BRAINER_WORKSPACE/site:/site:ro" -w /site '
+        '"$BRAINER_PYTHON_IMAGE" python -m http.server 8000\n',
         {"loopback-binding"},
     ),
     "web-server-writable-mount": (
         "m00-web-server",
-        f'docker run -d {LABEL} -p "127.0.0.1:$DOCKYARD_PORT:8000" '
-        '-v "$DOCKYARD_WORKSPACE/site:/site" -w /site '
-        '"$DOCKYARD_PYTHON_IMAGE" python -m http.server 8000\n',
+        f'docker run -d {LABEL} -p "127.0.0.1:$BRAINER_PORT:8000" '
+        '-v "$BRAINER_WORKSPACE/site:/site" -w /site '
+        '"$BRAINER_PYTHON_IMAGE" python -m http.server 8000\n',
         {"read-only-mount"},
     ),
     "mission-server-on-port-80": (
         "m00-mission",
-        f'docker run -d {LABEL} -p "127.0.0.1:$DOCKYARD_PORT:80" '
-        '-v "$DOCKYARD_WORKSPACE/welcome:/usr/share/welcome:ro" '
-        '"$DOCKYARD_PYTHON_IMAGE" python -m http.server 80 --directory /usr/share/welcome\n',
+        f'docker run -d {LABEL} -p "127.0.0.1:$BRAINER_PORT:80" '
+        '-v "$BRAINER_WORKSPACE/welcome:/usr/share/welcome:ro" '
+        '"$BRAINER_PYTHON_IMAGE" python -m http.server 80 --directory /usr/share/welcome\n',
         set(),
     ),
     "mission-restart-keeps-the-fault": (
@@ -87,9 +85,9 @@ CASES = {
     ),
     "mission-every-network": (
         "m00-mission",
-        f'docker run -d {LABEL} -p "$DOCKYARD_PORT:8000" '
-        '-v "$DOCKYARD_WORKSPACE/welcome:/srv:ro" -w /srv '
-        '"$DOCKYARD_PYTHON_IMAGE" python -m http.server 8000\n',
+        f'docker run -d {LABEL} -p "$BRAINER_PORT:8000" '
+        '-v "$BRAINER_WORKSPACE/welcome:/srv:ro" -w /srv '
+        '"$BRAINER_PYTHON_IMAGE" python -m http.server 8000\n',
         {"assigned-port", "loopback-only"},
     ),
 }
@@ -114,7 +112,7 @@ def test_foundations_check_contract(lab_profile, case):
         assert lab is not None
         env = service.environment(lab)
         if script is None:
-            restart = run(["docker", "restart", env["DOCKYARD_CONTAINER"]], env=env)
+            restart = run(["docker", "restart", env["BRAINER_CONTAINER"]], env=env)
             assert restart.ok, restart.stderr
         else:
             result = run(

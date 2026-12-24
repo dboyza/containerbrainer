@@ -1,8 +1,8 @@
-# Dockyard implementation plan
+# ContainerBrainer implementation plan
 
 Status: approved for autonomous implementation through the planning review, 2026-09-26.
 This document describes the intended complete first release, not implemented capabilities.
-Dockyard is the working product name; Dispatch is the application the learner evolves.
+ContainerBrainer is the working product name; Dispatch is the application the learner evolves.
 
 ## 1. Agreed outcome
 
@@ -56,7 +56,7 @@ The progress screen shows evidence and gaps rather than an unsupported exam-pass
 ## 4. Real terminal workflow
 
 The learner opens a unit in the browser, reviews the outcome and lab requirements, and chooses Prepare lab.
-Dockyard provisions only the environment and fixtures appropriate to that exercise and displays readiness, download progress, and actionable errors.
+ContainerBrainer provisions only the environment and fixtures appropriate to that exercise and displays readiness, download progress, and actionable errors.
 For a cluster-installation lesson, it prepares clean Linux machines and package prerequisites while leaving the taught installation steps to the learner.
 For an incident, it provisions a deliberately broken environment.
 For an application task, it supplies application source while leaving the Dockerfile, Compose configuration, or Kubernetes manifests to the learner as appropriate.
@@ -78,7 +78,7 @@ The app never auto-types a solution into the terminal.
 Keep a session's terminal identity immutable; switching the browser to a different lab does not silently retarget an existing shell.
 Reset, retake, and cleanup end that lab's embedded shells, because the old workspace moves to a backup.
 Detect stale sessions and show which lab a check will inspect.
-Changes outside Dockyard are reflected on refresh and Check.
+Changes outside ContainerBrainer are reflected on refresh and Check.
 Reset makes a complete workspace backup before replacement and requires a learner confirmation during normal app use.
 Implementation and test harnesses can use explicit noninteractive options for owned disposable fixtures.
 Closing the browser leaves the lab usable; Quit shows running lab resources, and Stop explicitly suspends the appropriate environment.
@@ -111,7 +111,7 @@ The detailed module map is in curriculum.md.
 Every published CKA and CKAD objective must map to explanation, hands-on work, and an independent assessment, with explicit environment requirements.
 Record the source URL, source revision, checked date, curriculum version, and validated runtime versions.
 The objective map was built from the CKA and CKAD v1.35 curricula; on 2026-10-03 the CKAD v1.37 curriculum was confirmed to list the same objectives.
-Practice environments follow the newest exam environment: Kubernetes 1.37, with upgrade lessons starting from 1.36, set in `compatibility.json` and read through `dockyard.versions`.
+Practice environments follow the newest exam environment: Kubernetes 1.37, with upgrade lessons starting from 1.36, set in `compatibility.json` and read through `containerbrainer.versions`.
 Re-pin native packages with `scripts/pin_node_packages.py`, which verifies the signed pkgs.k8s.io repository before trusting any package.
 Do not assume the newest Kubernetes release is the exam environment.
 Use a tested supported version matrix, pin tool versions and image digests, and record an explicit adjacent-version upgrade pair for administration labs.
@@ -141,7 +141,7 @@ Use one control-plane guest and one worker for ordinary administration, with a s
 Validate HA endpoint failover and quorum behavior in that profile rather than grading a diagram as operational evidence.
 Do not claim that deleting a kind cluster demonstrates a kubeadm upgrade or an etcd restore.
 Keep application clusters and VM labs mutually exclusive by default to respect the available memory.
-Stop only Dockyard-owned environments when switching profiles.
+Stop only ContainerBrainer-owned environments when switching profiles.
 
 Initial targets are a 4 GiB workload budget within Docker, a 6-8 GiB aggregate VM profile, and a 40 GiB soft cache budget.
 Measure actual consumption and revise these defaults autonomously while keeping adequate host headroom and preserving unrelated workloads.
@@ -154,7 +154,7 @@ The app displays cache readiness rather than silently claiming universal offline
 Resource ownership requires an inventory entry and matching resource identity, not merely a similar name.
 Cleanup refuses unknown resources, presents its exact scope, preserves persistent learner files, and never runs global docker prune or resets Kubernetes globally.
 Ordinary external shells retain the user's privileges; these conveniences do not constitute an OS security sandbox.
-Administrative operations issued by Dockyard always use explicit endpoints, contexts, and ownership checks.
+Administrative operations issued by ContainerBrainer always use explicit endpoints, contexts, and ownership checks.
 
 ## 8. Application architecture
 

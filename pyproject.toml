@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "dockyard-learn"
+name = "containerbrainer"
 dynamic = ["version"]
 description = "A local Docker and Kubernetes learning workbench with real terminal labs."
 license = "MIT"
@@ -11,7 +11,7 @@ license-files = [
   "LICENSE",
   "frontend/src/fonts/OFL-JetBrainsMono.txt",
   "frontend/src/fonts/OFL-BricolageGrotesque.txt",
-  "src/dockyard/content/runtime/csi/LICENSE",
+  "src/containerbrainer/content/runtime/csi/LICENSE",
 ]
 requires-python = ">=3.12,<3.15"
 dependencies = [
@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dockyard = "dockyard.cli:main"
+containerbrainer = "containerbrainer.cli:main"
 
 [dependency-groups]
 dev = [
@@ -36,21 +36,21 @@ dev = [
 ]
 
 [tool.hatch.version]
-path = "src/dockyard/__init__.py"
+path = "src/containerbrainer/__init__.py"
 
 [tool.hatch.build]
-artifacts = ["src/dockyard/static/**"]
+artifacts = ["src/containerbrainer/static/**"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "/src/dockyard", "/frontend", "/scripts", "/tests", "/docs",
-  "/AGENTS.md", "/dockyard", "/dockyard.ps1", "/pyproject.toml",
+  "/src/containerbrainer", "/frontend", "/scripts", "/tests", "/docs",
+  "/AGENTS.md", "/containerbrainer", "/containerbrainer.ps1", "/pyproject.toml",
   "/uv.lock", "/README.md", "/.gitignore", "/.gitattributes",
 ]
 exclude = ["/frontend/node_modules", "/frontend/*.tsbuildinfo", "**/__pycache__"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/dockyard"]
+packages = ["src/containerbrainer"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -60,7 +60,7 @@ markers = ["integration: requires owned Docker or Kubernetes resources"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = ["src/dockyard/content"]
+extend-exclude = ["src/containerbrainer/content"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -68,5 +68,5 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["dockyard"]
-exclude = ["src/dockyard/content/"]
+packages = ["containerbrainer"]
+exclude = ["src/containerbrainer/content/"]

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Run inside a disposable Dockyard Linux guest, as root.
+# Run inside a disposable ContainerBrainer Linux guest, as root.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 swapoff -a
 modprobe overlay
 modprobe br_netfilter
-cat >/etc/modules-load.d/dockyard-kubernetes.conf <<'EOF'
+cat >/etc/modules-load.d/brainer-kubernetes.conf <<'EOF'
 overlay
 br_netfilter
 EOF
-cat >/etc/sysctl.d/90-dockyard-kubernetes.conf <<'EOF'
+cat >/etc/sysctl.d/90-brainer-kubernetes.conf <<'EOF'
 net.bridge.bridge-nf-call-iptables = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward = 1
@@ -22,8 +22,8 @@ containerd config default >/etc/containerd/config.toml
 sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
 systemctl enable --now containerd
 systemctl restart containerd
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key -o /tmp/dockyard-kubernetes-release.key
-gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/dockyard-kubernetes-release.key
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key -o /tmp/brainer-kubernetes-release.key
+gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/brainer-kubernetes-release.key
 printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /' >/etc/apt/sources.list.d/kubernetes.list
 apt-get update -qq
 apt-get install -y -qq kubelet=1.35.8-1.1 kubeadm=1.35.8-1.1 kubectl=1.35.8-1.1

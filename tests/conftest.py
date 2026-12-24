@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from release_profile import release
 
-from dockyard import host
+from containerbrainer import host
 
 
 @pytest.fixture

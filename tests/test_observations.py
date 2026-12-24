@@ -1,7 +1,7 @@
 """Resource maps expose bounded relationships without workload credentials or configuration."""
 
-from dockyard.models import LabObservation, Runtime
-from dockyard.observations import docker_resources, kubernetes_resources
+from containerbrainer.models import LabObservation, Runtime
+from containerbrainer.observations import docker_resources, kubernetes_resources
 
 
 def snapshot(runtime=Runtime.KUBERNETES):

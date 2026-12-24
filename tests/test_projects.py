@@ -6,12 +6,12 @@ from zipfile import ZipFile
 
 import pytest
 
-from dockyard.models import Assessment, CheckStatus, Lab, Runtime
-from dockyard.portfolio import checkpoint
-from dockyard.projects import continuation_preview, continue_project, export_portfolio
-from dockyard.service import Service
-from dockyard.store import timestamp
-from dockyard.workspace import snapshot, write_files
+from containerbrainer.models import Assessment, CheckStatus, Lab, Runtime
+from containerbrainer.portfolio import checkpoint
+from containerbrainer.projects import continuation_preview, continue_project, export_portfolio
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
+from containerbrainer.workspace import snapshot, write_files
 
 
 def saved_project(root, *, independent=True):

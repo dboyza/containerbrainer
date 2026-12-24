@@ -2,10 +2,10 @@ import threading
 
 import pytest
 
-from dockyard.capacity import cluster_lease
-from dockyard.models import Lab, Runtime
-from dockyard.service import LabError, Service
-from dockyard.store import BusyError, timestamp
+from containerbrainer.capacity import cluster_lease
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.service import LabError, Service
+from containerbrainer.store import BusyError, timestamp
 
 
 def lab(service, identity, unit="m07-declarative", state="ready"):
@@ -25,13 +25,15 @@ def lab(service, identity, unit="m07-declarative", state="ready"):
 
 
 def test_host_budget_is_exclusive_across_profiles_until_recorded_lab_stops(tmp_path, monkeypatch):
-    monkeypatch.setattr("dockyard.capacity.registry_directory", lambda: tmp_path / "registry")
+    monkeypatch.setattr(
+        "containerbrainer.capacity.registry_directory", lambda: tmp_path / "registry"
+    )
     first, second = Service(tmp_path / "first"), Service(tmp_path / "second")
     active, waiting = lab(first, "one"), lab(second, "two", state="absent")
     with cluster_lease(first, active), pytest.raises(BusyError), cluster_lease(second, waiting):
         pytest.fail("A simultaneous second cluster acquired the host lock")
     with (
-        pytest.raises(BusyError, match="Another Dockyard profile"),
+        pytest.raises(BusyError, match="Another ContainerBrainer profile"),
         cluster_lease(second, waiting),
     ):
         pytest.fail("A running cluster lost its lease after preparation completed")
@@ -41,7 +43,7 @@ def test_host_budget_is_exclusive_across_profiles_until_recorded_lab_stops(tmp_p
         waiting.state = "ready"
         second.store.save_lab(waiting)
     with (
-        pytest.raises(BusyError, match="Another Dockyard profile"),
+        pytest.raises(BusyError, match="Another ContainerBrainer profile"),
         cluster_lease(first, active),
     ):
         pytest.fail("Resume bypassed the active cluster budget")

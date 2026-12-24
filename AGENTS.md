@@ -1,4 +1,4 @@
-# Dockyard agent guide
+# ContainerBrainer agent guide
 
 This is a living document: keep it accurate, concise, durable, and deduplicated as the project evolves, with implementation details in docs.
 
@@ -7,6 +7,8 @@ This is a living document: keep it accurate, concise, durable, and deduplicated 
 - Build a personal, local-first Docker and Kubernetes learning workbench for Apple Silicon macOS, ARM64/x86-64 Linux, and Windows through WSL 2.
 - Pair each browser lesson with an embedded terminal that runs the lab's real shell on this computer, and keep external terminals as an alternative.
 - The embedded terminal became the default at the user's request on 2026-10-19; [terminal compatibility](docs/terminals.md) describes both paths.
+- The project was renamed from Dockyard to ContainerBrainer at the user's request on 2026-12-24; dated validation records keep the old name.
+- Use `containerbrainer` for the package and command, and the short forms `BRAINER_`, `brainer-`, and `io.brainer.lab` for names that learners type or that labs create.
 - Teach beginners through advanced practice; offer an intermediate placement path.
 - Follow [the implementation plan](docs/implementation-plan.md) and [the curriculum](docs/curriculum.md).
 - Include Docker, practical platform engineering, and CKA, CKAD, and CKS preparation.
@@ -16,7 +18,7 @@ This is a living document: keep it accurate, concise, durable, and deduplicated 
 - Keep a lesson's explanation and its task in view together beside the terminal; do not split them into tabs (user decision, 2026-11-14).
 - Show the learner's place on every page: the course path in the top bar, the next lesson in the sidebar, and the labs that exist on this computer.
 - A lesson becomes the place to continue when the learner stays on it, writes a note, or prepares its lab, not when they glance at it.
-- Show a check in the lesson's results however it was run, including `dockyard lab check` in a terminal.
+- Show a check in the lesson's results however it was run, including `containerbrainer lab check` in a terminal.
 - A lesson is in progress once its lab exists or it has been checked; opening it starts nothing (2026-11-15).
 - While an activity's latest check passes, its footer makes the next lesson, mission, or incident the main action; otherwise Check work stays primary (2026-11-15).
 
@@ -62,7 +64,7 @@ This is a living document: keep it accurate, concise, durable, and deduplicated 
 - kind clusters use kind's own network plugin, kindnet, and native clusters use Calico; rerun the NetworkPolicy enforcement suite whenever the kind pin changes.
 - Keep node and Pod networks disjoint, and verify that native TCP/UDP forwarding exposes only the declared loopback ports.
 - Keep runtime observations read-only and project explicit safe fields; never expose raw workload environment or Secret bodies.
-- Keep in Docker only the pinned images a learner or a host step runs with `docker`; load cluster-only images from private archives (`dockyard.images`), and add no alias tags to Docker (user decision, 2026-11-14).
+- Keep in Docker only the pinned images a learner or a host step runs with `docker`; load cluster-only images from private archives (`containerbrainer.images`), and add no alias tags to Docker (user decision, 2026-11-14).
 - Remove downloads that no lab, current module, or prefetched scope needs; the learner can keep everything from Lab Manager.
 - Docker's images are shared by every profile: remove one automatically only if this profile pulled it and no other profile's published needs include it.
 - Pin only downloads whose addresses stay valid, such as image digests and release assets; distribution mirrors delete superseded packages.

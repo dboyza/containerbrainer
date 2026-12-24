@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: '../src/dockyard/static', emptyOutDir: true },
+  build: { outDir: '../src/containerbrainer/static', emptyOutDir: true },
 });

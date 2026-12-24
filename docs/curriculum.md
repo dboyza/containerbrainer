@@ -1,4 +1,4 @@
-# Dockyard curriculum contract
+# ContainerBrainer curriculum contract
 
 Status: approved for autonomous implementation through the planning review, 2026-09-26.
 The module outcomes below are a scope contract, not claims of completed content.

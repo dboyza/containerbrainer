@@ -1,0 +1,140 @@
+id: m11-statefulsets
+revision: 1
+module: 11
+order: 2
+title: 'StatefulSets: stable names and storage'
+summary: Bring back a StatefulSet database and make sure scaling or deleting it keeps its claims.
+kind: lesson
+runtime: kubernetes
+minutes: 40
+outcomes:
+- Explain the stable names and per-Pod claims a StatefulSet provides.
+- Tell a StatefulSet’s claim retention apart from a PV’s reclaim policy.
+- Show a replaced Pod keeps its name and data but gets a new UID.
+prerequisites:
+- m11-claims
+objectives:
+- kubernetes.storage
+- kubernetes.statefulsets
+concept: concept.md
+brief: brief.md
+debrief: debrief.md
+prediction:
+  question: db-0 is replaced and gets a new UID. What keeps its data available?
+  options:
+  - Its own claim, data-db-0, and the volume bound to it.
+  - The old Pod’s UID.
+  - An emptyDir in the new Pod.
+  correct: 0
+  explanation: The Pod is replaceable; the claim and volume live on independently and are reattached to
+    the new db-0.
+hints:
+- Look at replicas and persistentVolumeClaimRetentionPolicy in the StatefulSet.
+- 'Set replicas: 1 and Retain for both whenDeleted and whenScaled.'
+- Run sh run.sh, wait for statefulset/db, then run python storage-proof.py and compare the UID before
+  and after.
+sources:
+- https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+- https://kubernetes.io/docs/concepts/storage/storage-classes/
+- https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+- https://www.postgresql.org/docs/17/backup-dump.html
+starter: {}
+reference: {}
+prepare:
+- args:
+  - docker
+  - build
+  - --build-arg
+  - BASE_IMAGE={{python_image}}
+  - -t
+  - '{{image}}'
+  - .
+  timeout: 300
+- args:
+  - kind
+  - load
+  - docker-image
+  - '{{image}}'
+  - --name
+  - '{{cluster}}'
+  timeout: 180
+- args:
+  - /bin/sh
+  - run.sh
+  timeout: 240
+checks:
+- id: storage-claim
+  title: The database is using a bound claim
+  explanation: PostgreSQL’s data directory must be mounted from a PersistentVolumeClaim that is Bound
+    to a real PersistentVolume.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.kubernetes
+    - storage
+    timeout: 75
+  expectation: json
+  json_path:
+  - claim
+  expected: 'true'
+  diagnostic: 'The database is not using a bound claim yet. Check the database Pod’s volumes (kubectl
+    get pod -l app=db -o yaml): the data volume must use persistentVolumeClaim, not emptyDir. Then run
+    kubectl get pvc and kubectl describe pvc for its events.'
+- id: storage-persistence
+  title: A new database Pod reads the original marker
+  explanation: After storage-proof.py replaces the database Pod, the new Pod must read the marker the
+    old one wrote, and the API must be ready.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.kubernetes
+    - storage
+    timeout: 75
+  expectation: json
+  json_path:
+  - persistence
+  expected: 'true'
+  diagnostic: The marker is missing, or it was not written by an earlier Pod. Run python storage-proof.py
+    after the database is ready and read its output. If the marker disappears after replacement, the data
+    is not on persistent storage.
+- id: storage-identity
+  title: The StatefulSet keeps its name, Service, and claims
+  explanation: The database must run as db-0 from the db StatefulSet with one replica, a headless Service,
+    a data-db-0 claim, and Retain for both claim retention settings.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.kubernetes
+    - storage
+    timeout: 75
+  expectation: json
+  json_path:
+  - identity
+  expected: 'true'
+  diagnostic: 'The StatefulSet is not in the expected shape. Check kubectl get statefulset db -o yaml:
+    replicas 1, persistentVolumeClaimRetentionPolicy with whenDeleted and whenScaled both Retain, and
+    a volumeClaimTemplates entry named data. Its serviceName must be a Service with clusterIP: None.'
+capabilities:
+- docker
+- kind
+- kubectl
+- local-path-storage
+checkpoint: dispatch-stateful-v1
+images:
+- python
+- postgres
+- redis
+- busybox
+alternatives:
+- Equivalent manifests and logical backup commands are accepted when the named workload preserves its
+  marker across Pod replacement and the recovery target uses a distinct bound claim.
+failure_modes:
+- A Bound claim that is not mounted by PostgreSQL does not protect database data.
+- A schema-only dump cannot restore application records.
+- Local node storage does not survive deletion of the entire practice cluster.
+starter_failure_checks:
+- storage-persistence
+- storage-identity

@@ -7,7 +7,7 @@ read from the signed pkgs.k8s.io repository for VERSION's minor release: the
 repository key verifies InRelease, InRelease verifies the package index, and the
 index verifies every downloaded package. The Ubuntu packages are copied from
 BASE_MANIFEST, which must target the same guest image. The manifest is written
-next to the others in src/dockyard/content/runtime/linux.
+next to the others in src/containerbrainer/content/runtime/linux.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATION = ROOT / "src/dockyard/content/runtime/linux"
+DESTINATION = ROOT / "src/containerbrainer/content/runtime/linux"
 KUBERNETES_PACKAGES = ("kubeadm", "kubelet", "kubectl", "cri-tools", "kubernetes-cni")
 
 

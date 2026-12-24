@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from dockyard import host
-from dockyard.runtimes import guest_tools
-from dockyard.runtimes.docker import RuntimeErrorBase
+from containerbrainer import host
+from containerbrainer.runtimes import guest_tools
+from containerbrainer.runtimes.docker import RuntimeErrorBase
 
 
 def archive(path, members):

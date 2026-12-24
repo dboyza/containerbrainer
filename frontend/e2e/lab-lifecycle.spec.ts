@@ -9,7 +9,7 @@ import path from 'node:path';
 // A learner's whole lab lifecycle through the embedded terminal, on the installed app and real runtimes.
 // Terminal text is drawn on a canvas, so each shell proves its work by writing files and changing Docker.
 const root = path.resolve(import.meta.dirname, '../..');
-test.skip(process.env.DOCKYARD_INTEGRATION !== '1', 'Requires the installed app and local Docker.');
+test.skip(process.env.BRAINER_INTEGRATION !== '1', 'Requires the installed app and local Docker.');
 test.describe.configure({ mode: 'serial' });
 let server: ChildProcess;
 let url: string;
@@ -24,7 +24,7 @@ test.beforeAll(async ({ browser }) => {
   profile = mkdtempSync(path.join(root, '.runtime/e2e/lifecycle-'));
   proof = path.join(profile, 'proof');
   mkdirSync(proof);
-  server = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', profile, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  server = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', profile, 'launch', '--port', '0', '--no-open'], { cwd: root });
   url = await new Promise<string>((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('Launcher did not announce its sign-in URL')), 15_000);
@@ -52,7 +52,7 @@ const state = async (page: Page) =>
   (await (await page.request.get(new URL('/api/state', url).toString())).json()) as { consoles: Console[]; labs: Lab[] };
 const live = async (page: Page, unit: string) => (await state(page)).consoles.filter(item => item.unit_id === unit && item.alive);
 const read = (name: string) => { try { return readFileSync(path.join(proof, name), 'utf8').trim(); } catch { return ''; } };
-const owned = (lab: string) => execFileSync('docker', ['ps', '-aq', '--filter', `label=io.dockyard.lab=${lab}`], { encoding: 'utf8' }).trim();
+const owned = (lab: string) => execFileSync('docker', ['ps', '-aq', '--filter', `label=io.brainer.lab=${lab}`], { encoding: 'utf8' }).trim();
 
 function workbench(page: Page) {
   const dock = page.getByRole('region', { name: 'Lab terminal' });
@@ -97,10 +97,10 @@ test('a Docker lab starts beside its task, survives everything in between, and c
   });
 
   await test.step('complete the task by typing in the terminal', async () => {
-    await lab.type(`printf '%s|%s' "$DOCKYARD_UNIT" "$PWD" > ${proof}/where`);
+    await lab.type(`printf '%s|%s' "$BRAINER_UNIT" "$PWD" > ${proof}/where`);
     await expect.poll(() => read('where')).toMatch(/^m00-first-container\|.*\/workspace$/);
-    await lab.type(`docker run --name "$DOCKYARD_CONTAINER" --label "io.dockyard.lab=$DOCKYARD_LAB" "$DOCKYARD_PYTHON_IMAGE" python -c "print('Hello from inside a container')"`);
-    await lab.type(`docker ps -a --filter "name=$DOCKYARD_CONTAINER" --format '{{.Status}}' > ${proof}/status`);
+    await lab.type(`docker run --name "$BRAINER_CONTAINER" --label "io.brainer.lab=$BRAINER_LAB" "$BRAINER_PYTHON_IMAGE" python -c "print('Hello from inside a container')"`);
+    await lab.type(`docker ps -a --filter "name=$BRAINER_CONTAINER" --format '{{.Status}}' > ${proof}/status`);
     await expect.poll(() => read('status'), { timeout: 60_000 }).toMatch(/^Exited \(0\)/);
     await page.getByRole('button', { name: /^Check (work|again)$/ }).click();
     await expect(page.getByRole('heading', { name: 'The required behavior passed this check.' })).toBeVisible();
@@ -247,7 +247,7 @@ test('a Docker lab starts beside its task, survives everything in between, and c
     await expect(task).toHaveAttribute('aria-selected', 'true');
     // The tab can appear before the replacement shell is live.
     await expect.poll(async () => (await live(page, 'm00-first-container')).length).toBe(1);
-    await lab.type(`printf '%s' "$DOCKYARD_UNIT" > ${proof}/again`);
+    await lab.type(`printf '%s' "$BRAINER_UNIT" > ${proof}/again`);
     await expect.poll(() => read('again')).toBe('m00-first-container');
   });
 });

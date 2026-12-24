@@ -12,8 +12,8 @@ let temporary: string;
 let server: ChildProcess;
 let url: string;
 test.beforeAll(async () => {
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-history-'));
-  server = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-history-'));
+  server = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
   url = await new Promise<string>((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('History launcher did not become ready')), 15000);
@@ -95,8 +95,8 @@ test('the browser Back and Forward buttons, reloads, and bookmarks keep the lear
 });
 
 test('a bookmark opened before signing in opens once the launcher signs in', async ({ browser }) => {
-  const profile = await mkdtemp(path.join(os.tmpdir(), 'dockyard-history-signin-'));
-  const launch = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', profile, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  const profile = await mkdtemp(path.join(os.tmpdir(), 'brainer-history-signin-'));
+  const launch = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', profile, 'launch', '--port', '0', '--no-open'], { cwd: root });
   try {
     const link = await new Promise<string>((resolve, reject) => {
       let output = '';

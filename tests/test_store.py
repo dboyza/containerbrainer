@@ -2,8 +2,8 @@ import uuid
 
 import pytest
 
-from dockyard.models import Assessment, CheckStatus
-from dockyard.store import BusyError, Store, timestamp
+from containerbrainer.models import Assessment, CheckStatus
+from containerbrainer.store import BusyError, Store, timestamp
 
 
 def assessment(revision=1, independent=True, status=CheckStatus.PASS):

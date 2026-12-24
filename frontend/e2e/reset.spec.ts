@@ -8,17 +8,17 @@ import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const cli = path.join(root, '.runtime/installed/bin/dockyard');
+const cli = path.join(root, '.runtime/installed/bin/containerbrainer');
 const python = path.join(root, '.runtime/installed/bin/python');
 let temporary: string;
 let server: ChildProcess;
 let url: string;
-test.skip(!process.env.DOCKYARD_INTEGRATION, 'Requires the installed app and local Docker.');
+test.skip(!process.env.BRAINER_INTEGRATION, 'Requires the installed app and local Docker.');
 test.beforeAll(async () => {
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-reset-'));
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-reset-'));
   execFileSync(python, ['-c', `from pathlib import Path
 import sys
-from dockyard.service import Service
+from containerbrainer.service import Service
 s = Service(Path(sys.argv[1]))
 s.store.save_note('m01-processes', 'A note that should be erased.')
 s.store.mark('m01-processes', 'viewed', 1)
@@ -65,7 +65,7 @@ test('start fresh cleans every lab, erases learning data, and keeps the theme', 
     await page.screenshot({ path: path.join(root, `.artifacts/reset-dialog-${width}.png`), animations: 'disabled' });
   }
   await erase.click();
-  await expect(page.getByRole('status')).toContainText('Dockyard was reset.', { timeout: 120000 });
+  await expect(page.getByRole('status')).toContainText('ContainerBrainer was reset.', { timeout: 120000 });
   const state = await page.request.get(new URL('/api/state', page.url()).toString()).then(r => r.json());
   expect(state.labs).toEqual([]);
   expect(state.progress).toEqual({});

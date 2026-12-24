@@ -63,7 +63,7 @@ export function OverviewPage({ model }: { model: Workbench }) {
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow">
-            {returning ? "Welcome back" : "Welcome to Dockyard"}
+            {returning ? "Welcome back" : "Welcome to ContainerBrainer"}
           </div>
           <h1>
             {returning ? (

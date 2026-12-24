@@ -1,10 +1,10 @@
-# Using Dockyard
+# Using ContainerBrainer
 
 See [platform setup](platforms.md) for macOS, Linux, and Windows through WSL 2.
 
 ## Choose your starting point
 
-Launch `./dockyard` from the repository after installation.
+Launch `./containerbrainer` from the repository after installation.
 The workbench listens on loopback and opens a browser with a short-lived, single-use sign-in.
 The address fragment disappears after authentication.
 An unrelated browser cannot operate the lab API without its session cookie.
@@ -32,7 +32,7 @@ Find a lesson or glossary term using the search field at the top of the page.
 Press `/` from anywhere to jump to the search field, and press Escape to clear it.
 Matching glossary terms appear above the lessons, with the closest names first.
 Each page, lesson, exam, primer, and glossary entry has its own address, so the browser's Back and Forward buttons, reloading, and bookmarks keep your place.
-If Dockyard has restarted since you signed in, a bookmark asks you to run `./dockyard`; its sign-in link then opens the bookmarked page.
+If ContainerBrainer has restarted since you signed in, a bookmark asks you to run `./containerbrainer`; its sign-in link then opens the bookmarked page.
 The sidebar shows how many labs exist on this computer, so a forgotten cluster is easy to spot.
 
 ## Complete a lab
@@ -84,7 +84,7 @@ Reference solutions require an explicit reveal and mark the current attempt as s
 Independent retake backs up the workspace, restores the starter, and begins a new support record while retaining earlier evidence.
 Your progress separates guided practice from missions passed without in-app hints or references.
 A pass records the lab’s behavior at the time of the check.
-It does not grade your explanation, prove retention, or detect help used outside Dockyard.
+It does not grade your explanation, prove retention, or detect help used outside ContainerBrainer.
 
 ## Grow the Dispatch project
 
@@ -130,7 +130,7 @@ These exercises do not reproduce certification proctoring or estimate a probabil
 ## Operate your labs
 
 Lab Manager lists the labs that exist on this computer, with Stop all when several are running, and reports Docker health, architecture, host memory, and free disk.
-Dockyard permits one active application cluster or native VM lab across its registered profiles.
+ContainerBrainer permits one active application cluster or native VM lab across its registered profiles.
 Switching within one profile stops its previous ready owned cluster.
 A cluster in another profile must be stopped or cleaned from that profile before another starts.
 A failed environment is stopped like a ready one when another cluster lab starts; its error stays visible for when you return to it.
@@ -162,7 +162,7 @@ Inspect cache checks pinned tool hashes, native package hashes, and native-archi
 Prefetch downloads missing declared dependencies and keeps verified downloads when canceled.
 A repeated preparation can resume supported partial downloads.
 The private cache has a 40 GiB soft budget.
-Dockyard never performs a global prune.
+ContainerBrainer never performs a global prune.
 
 ## Where downloads are kept
 
@@ -170,16 +170,16 @@ Docker's own image list holds only the images Docker itself runs for your labs.
 Those are Python, PostgreSQL, Redis, the image registry, and the node image a practice cluster starts from.
 Each appears once, by its pinned digest.
 Images that only clusters use, such as databases and add-ons inside a cluster, never appear in `docker images`.
-Dockyard keeps those as private files and loads them straight into each cluster's nodes.
+ContainerBrainer keeps those as private files and loads them straight into each cluster's nodes.
 Practice clusters use kind's own network plugin, which enforces NetworkPolicy without a separate download.
 
-Dockyard removes a download when nothing needs it any more.
+ContainerBrainer removes a download when nothing needs it any more.
 It only removes images it downloaded itself, never ones Docker already had.
-Another Dockyard profile on this computer keeps any image it still needs.
+Another ContainerBrainer profile on this computer keeps any image it still needs.
 A download stays while a lab that uses it exists, and while you are studying its module.
 Anything you prefetched in Lab Manager also stays until you free the space.
 Cleaning up your last lab on a topic removes that topic's downloads, so returning later downloads them again.
-After an update, downloads for versions Dockyard no longer uses are removed the next time it starts.
+After an update, downloads for versions ContainerBrainer no longer uses are removed the next time it starts.
 Lab Manager shows what is downloaded, lets you keep everything instead, and can free the space at once.
 
 A cached base image is insufficient to guarantee every later build works offline.
@@ -200,43 +200,43 @@ Older curriculum evidence stays historical and remains due for reassessment wher
 
 ## Start fresh
 
-**Settings and data → Start fresh** erases everything Dockyard has saved about your learning, so you can begin again as on your first launch.
-Dockyard first cleans up every lab through its recorded ownership, including containers, clusters, and VMs.
+**Settings and data → Start fresh** erases everything ContainerBrainer has saved about your learning, so you can begin again as on your first launch.
+ContainerBrainer first cleans up every lab through its recorded ownership, including containers, clusters, and VMs.
 It then erases progress, check results, exam attempts, notes, saved mission files, backups, and lab workspaces.
-Your theme and the tools Dockyard downloaded are kept, and so are its images, so labs start quickly again.
+Your theme and the tools ContainerBrainer downloaded are kept, and so are its images, so labs start quickly again.
 
 You confirm by typing `erase`, and the change cannot be undone, so download a backup first if you might want this history later.
 Finish any running lab operation and any timed exam before you reset.
-If any lab cannot be cleaned up, Dockyard stops and erases nothing, so no resource is left without its ownership record.
-From a terminal, `./dockyard reset` shows what would be erased and `./dockyard reset --yes` performs it.
+If any lab cannot be cleaned up, ContainerBrainer stops and erases nothing, so no resource is left without its ownership record.
+From a terminal, `./containerbrainer reset` shows what would be erased and `./containerbrainer reset --yes` performs it.
 
 ## Use the CLI
 
 ```sh
-./dockyard doctor
-./dockyard lab prepare m01-processes
-./dockyard lab shell m01-processes
-./dockyard lab check m01-processes
-./dockyard lab stop m01-processes
-./dockyard lab status
-./dockyard cache status module:1
-./dockyard cache prepare track:1
-./dockyard cache clean
-./dockyard progress export ./my-learning.zip
-./dockyard progress import ./my-learning.zip
-./dockyard progress import ./my-learning.zip --yes
-./dockyard portfolio ./dispatch-portfolio.zip
-./dockyard reset
+./containerbrainer doctor
+./containerbrainer lab prepare m01-processes
+./containerbrainer lab shell m01-processes
+./containerbrainer lab check m01-processes
+./containerbrainer lab stop m01-processes
+./containerbrainer lab status
+./containerbrainer cache status module:1
+./containerbrainer cache prepare track:1
+./containerbrainer cache clean
+./containerbrainer progress export ./my-learning.zip
+./containerbrainer progress import ./my-learning.zip
+./containerbrainer progress import ./my-learning.zip --yes
+./containerbrainer portfolio ./dispatch-portfolio.zip
+./containerbrainer reset
 ```
 
 Export destinations must not already exist.
 The import command previews by default; `--yes` merges the validated archive.
 `lab status` without an activity lists every lab in the profile.
-`cache clean` lists the container images Dockyard downloaded, in Docker and in its private files; add `--yes` to remove them.
+`cache clean` lists the container images ContainerBrainer downloaded, in Docker and in its private files; add `--yes` to remove them.
 Most commands print a readable summary; add `--json` for scripts.
 Use `--data-dir PATH` before the subcommand for a separate profile.
 Native VM profiles require short paths because Lima Unix socket paths have a fixed length limit.
-The default profile is `~/Library/Application Support/Dockyard` on macOS and `~/.local/share/dockyard` on Linux and WSL.
+The default profile is `~/.containerbrainer` on macOS and `~/.local/share/containerbrainer` on Linux and WSL.
 The app uses a private tools directory inside an installed profile, and never edits the default kubeconfig.
 
 ## Recover from an interrupted operation
@@ -251,16 +251,16 @@ If a port is occupied, preserve the other process and prepare a fresh owned envi
 For a suspected defect, retain the activity ID, app version, operation, and visible diagnostic.
 Do not attach private runtime data or credentials to a report.
 
-## Remove Dockyard
+## Remove ContainerBrainer
 
-1. Back up anything you want to keep with `./dockyard progress export dockyard-backup.zip`.
-2. Remove every lab's containers, clusters, networks, volumes, images, and VMs with `./dockyard lab clean --all --yes`.
-   It only touches resources Dockyard recorded as its own.
-3. Remove the container images Dockyard downloaded, such as Python and PostgreSQL, with `./dockyard cache clean --yes`.
+1. Back up anything you want to keep with `./containerbrainer progress export containerbrainer-backup.zip`.
+2. Remove every lab's containers, clusters, networks, volumes, images, and VMs with `./containerbrainer lab clean --all --yes`.
+   It only touches resources ContainerBrainer recorded as its own.
+3. Remove the container images ContainerBrainer downloaded, such as Python and PostgreSQL, with `./containerbrainer cache clean --yes`.
    It keeps any image a container still uses and any tag you added yourself.
    Cleaning up every lab usually leaves nothing for this step to remove.
-4. Delete the data folder that `./dockyard doctor` lists as **Data**.
-   It holds your progress, notes, lab workspaces, and the tools and VM images Dockyard downloaded for that profile.
-5. Delete the Dockyard folder you installed from, which also removes its private `.runtime` and `.tools` folders.
+4. Delete the data folder that `./containerbrainer doctor` lists as **Data**.
+   It holds your progress, notes, lab workspaces, and the tools and VM images ContainerBrainer downloaded for that profile.
+5. Delete the ContainerBrainer folder you installed from, which also removes its private `.runtime` and `.tools` folders.
 
-Dockyard never edits your shell configuration, Docker settings, or default kubeconfig, so there is nothing to undo there.
+ContainerBrainer never edits your shell configuration, Docker settings, or default kubeconfig, so there is nothing to undo there.

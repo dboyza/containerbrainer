@@ -2,10 +2,10 @@
 
 import pytest
 
-from dockyard.models import Lab, Runtime
-from dockyard.profile_reset import reset_profile, summary
-from dockyard.service import Service
-from dockyard.store import BusyError, timestamp
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.profile_reset import reset_profile, summary
+from containerbrainer.service import Service
+from containerbrainer.store import BusyError, timestamp
 
 
 def profile(tmp_path):
@@ -62,7 +62,7 @@ def test_a_failed_clean_erases_nothing(tmp_path, monkeypatch):
     service = profile(tmp_path)
 
     def refuse(unit, action):
-        raise RuntimeError("The cluster was changed outside Dockyard.")
+        raise RuntimeError("The cluster was changed outside ContainerBrainer.")
 
     monkeypatch.setattr(service, "perform", refuse)
     with pytest.raises(BusyError, match="nothing was reset"):

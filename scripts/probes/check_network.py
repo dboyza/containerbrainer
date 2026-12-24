@@ -23,16 +23,14 @@ def kubectl(*args: str, payload: dict | None = None) -> subprocess.CompletedProc
     )
 
 
-ip = kubectl(
-    "get", "pod", "server", "-n", "dockyard-proof", "-o", "jsonpath={.status.podIP}"
-).stdout
+ip = kubectl("get", "pod", "server", "-n", "brainer-proof", "-o", "jsonpath={.status.podIP}").stdout
 
 
 def reachable() -> bool:
     result = kubectl(
         "exec",
         "-n",
-        "dockyard-proof",
+        "brainer-proof",
         "client",
         "--",
         "wget",
@@ -41,7 +39,7 @@ def reachable() -> bool:
         "-qO-",
         f"http://{ip}:8080",
     )
-    return result.returncode == 0 and result.stdout.strip() == "dockyard-network-proof"
+    return result.returncode == 0 and result.stdout.strip() == "brainer-network-proof"
 
 
 def expect(value: bool) -> None:
@@ -57,7 +55,7 @@ expect(True)
 policy = {
     "apiVersion": "networking.k8s.io/v1",
     "kind": "NetworkPolicy",
-    "metadata": {"name": "proof", "namespace": "dockyard-proof"},
+    "metadata": {"name": "proof", "namespace": "brainer-proof"},
     "spec": {
         "podSelector": {"matchLabels": {"app": "server"}},
         "policyTypes": ["Ingress"],

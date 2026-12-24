@@ -1,6 +1,6 @@
 # Platform setup
 
-Dockyard uses one browser workbench and one Linux-container curriculum across platforms.
+ContainerBrainer uses one browser workbench and one Linux-container curriculum across platforms.
 The backend runs on Apple Silicon macOS or ARM64/x86-64 Linux.
 On Windows, run the backend inside WSL 2 and use your Windows browser; the built-in terminal runs a WSL shell.
 Native Windows Python and Windows containers are outside this implementation.
@@ -17,8 +17,8 @@ Intel macOS, WSL 1, remote Docker daemons, and cross-processor VM emulation are 
 ## Common prerequisites
 
 Use a supported, current Docker Engine with API 1.49 or newer, including a matching Docker CLI, Buildx/BuildKit, and Docker Compose v2.
-Dockyard uses platform-specific image inspection and save operations.
-Verify `docker info`, `docker buildx version`, `docker compose version`, and `docker version` in the same host environment that runs Dockyard.
+ContainerBrainer uses platform-specific image inspection and save operations.
+Verify `docker info`, `docker buildx version`, `docker compose version`, and `docker version` in the same host environment that runs ContainerBrainer.
 The daemon must be reachable through a local Unix socket.
 Each lab's shell opens in the browser beside the lesson, and it can also open in a supported desktop terminal.
 See [terminal compatibility](terminals.md) for the built-in terminal, external launchers, editor terminals, and headless sessions.
@@ -26,34 +26,34 @@ Install Git, curl, Bash, Node.js 22.12 or newer, npm, and uv before using the so
 The installer builds the web assets and installs Python dependencies into private project environments.
 It downloads Python 3.14 through uv if necessary.
 
-Dockyard requires at least 8 GiB of reported memory for ordinary Docker/kind practice, 10 GiB for two-node native labs, and 12 GiB for the larger native topologies.
+ContainerBrainer requires at least 8 GiB of reported memory for ordinary Docker/kind practice, 10 GiB for two-node native labs, and 12 GiB for the larger native topologies.
 A VM or WSL distribution reports slightly less memory than its configured allocation, so allocate additional headroom.
 A 16 GiB or larger machine provides more practical headroom for the browser, editor, and cache.
 Preparation checks available disk and memory, requiring at least 20 GiB free before native VM creation.
 The complete image and package cache needs additional space.
-Dockyard's 40 GiB cache figure is a reported soft budget, not a disk quota.
+ContainerBrainer's 40 GiB cache figure is a reported soft budget, not a disk quota.
 
 ## macOS and Linux
 
 Clone the repository into a local filesystem and run:
 
 ```sh
-git clone https://github.com/dboyza/dockyard.git
-cd dockyard
+git clone https://github.com/dboyza/containerbrainer.git
+cd containerbrainer
 ./scripts/install.sh
-./dockyard doctor
-./dockyard
+./containerbrainer doctor
+./containerbrainer
 ```
 
 Ubuntu 24.04 is the verified Linux baseline.
 Native Linux labs also require GNU coreutils, including `stat` with creation-timestamp support.
 On Linux, configure Docker access for your ordinary user using your distribution's Docker instructions.
-Do not run Dockyard as root or with sudo.
+Do not run ContainerBrainer as root or with sudo.
 For native labs, install `qemu-system-aarch64` on ARM64 or `qemu-system-x86_64` on x86-64, `qemu-img`, OpenSSH, and your distribution's matching UEFI firmware.
 Package names vary by distribution; Ubuntu provides these through `qemu-system-arm` or `qemu-system-x86`, `qemu-utils`, `openssh-client`, and `qemu-efi-aarch64` or `ovmf`.
 Enable virtualization in firmware and arrange read/write access to `/dev/kvm` for the ordinary user.
 Lab Manager reports missing VM prerequisites separately so Docker and kind lessons remain usable.
-Dockyard downloads pinned Lima binaries, guest agents, tools, images, and node packages privately.
+ContainerBrainer downloads pinned Lima binaries, guest agents, tools, images, and node packages privately.
 It does not install host system packages or change group membership.
 
 ## Windows and WSL 2
@@ -69,11 +69,11 @@ Open the distribution's terminal and keep the checkout in its Linux filesystem:
 ```sh
 mkdir -p ~/code
 cd ~/code
-git clone https://github.com/dboyza/dockyard.git
-cd dockyard
+git clone https://github.com/dboyza/containerbrainer.git
+cd containerbrainer
 ./scripts/install.sh
-./dockyard doctor
-./dockyard
+./containerbrainer doctor
+./containerbrainer
 ```
 
 Avoid `/mnt/c` and other Windows drive mounts for the checkout, profiles, caches, and VM disks.
@@ -88,9 +88,9 @@ The optional PowerShell launchers target a distribution explicitly without chang
 ```powershell
 # Run these from a Windows-accessible copy of the repository.
 # LinuxProjectPath points to the separate checkout inside WSL.
-.\scripts\install-wsl.ps1 -Distribution Ubuntu -LinuxProjectPath '~/code/dockyard'
-.\dockyard.ps1 -Distribution Ubuntu -LinuxProjectPath '~/code/dockyard'
-.\dockyard.ps1 -Distribution Ubuntu -DockyardArguments @('doctor')
+.\scripts\install-wsl.ps1 -Distribution Ubuntu -LinuxProjectPath '~/code/containerbrainer'
+.\containerbrainer.ps1 -Distribution Ubuntu -LinuxProjectPath '~/code/containerbrainer'
+.\containerbrainer.ps1 -Distribution Ubuntu -ContainerBrainerArguments @('doctor')
 ```
 
 The launchers preserve argument boundaries and propagate the WSL process's exit code.
@@ -101,15 +101,15 @@ If interoperability or automatic discovery is unavailable, run the displayed lab
 Native kubeadm labs additionally require working nested virtualization and readable/writable `/dev/kvm` inside WSL.
 Availability depends on the Windows version, processor, WSL kernel, and virtualization configuration.
 See [Microsoft's WSL configuration reference](https://learn.microsoft.com/windows/wsl/wsl-config) and [Lima's VM provider documentation](https://lima-vm.io/docs/config/vmtype/).
-Dockyard reports this prerequisite rather than silently attempting slow emulation.
+ContainerBrainer reports this prerequisite rather than silently attempting slow emulation.
 Docker/kind lessons do not require these nested VM capabilities.
 Run one active native or kind lab at a time across WSL distributions; the capacity registry coordinates profiles within one Linux distribution, not separate distributions or other computers.
 
 ## Profiles and portability
 
-macOS preserves the existing `~/Library/Application Support/Dockyard` default.
-Linux and WSL use `$XDG_DATA_HOME/dockyard`, falling back to `~/.local/share/dockyard` when XDG_DATA_HOME is unset or relative.
-`DOCKYARD_DATA` and `--data-dir` override these defaults.
+macOS uses `~/.containerbrainer`, which is short enough for the sockets that Linux VM labs create.
+Linux and WSL use `$XDG_DATA_HOME/containerbrainer`, falling back to `~/.local/share/containerbrainer` when XDG_DATA_HOME is unset or relative.
+`BRAINER_DATA` and `--data-dir` override these defaults.
 Use a short profile path for native labs because Lima's Unix socket paths are length-limited.
 On filesystems without creation timestamps, VM ownership checks fail conservatively rather than substituting change time.
 Use a local ext4 filesystem in Linux or WSL for VM profiles.

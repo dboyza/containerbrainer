@@ -1,11 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from dockyard.service import Service
-from dockyard.web import create_app
+from containerbrainer.service import Service
+from containerbrainer.web import create_app
 
 ORIGIN = "http://127.0.0.1:8768"
-HEADERS = {"Origin": ORIGIN, "X-Dockyard": "1"}
+HEADERS = {"Origin": ORIGIN, "X-ContainerBrainer": "1"}
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ def test_unknown_api_paths_do_not_return_the_spa(connected):
 def test_progress_preview_is_bounded_and_requires_the_same_confirmed_archive(
     connected, monkeypatch
 ):
-    import dockyard.archives as archives
+    import containerbrainer.archives as archives
 
     client, service = connected
     service.store.save_note("m01-processes", "Portable observation.")
@@ -129,9 +129,9 @@ def test_progress_preview_is_bounded_and_requires_the_same_confirmed_archive(
 
 
 def test_terminal_choices_cannot_execute_arbitrary_programs(connected, monkeypatch, tmp_path):
-    from dockyard import terminals
-    from dockyard.models import Lab, Runtime
-    from dockyard.store import timestamp
+    from containerbrainer import terminals
+    from containerbrainer.models import Lab, Runtime
+    from containerbrainer.store import timestamp
 
     client, service = connected
     workspace = tmp_path / "lab workspace"
@@ -176,7 +176,7 @@ def test_terminal_choices_cannot_execute_arbitrary_programs(connected, monkeypat
 
 
 def test_state_operations_keep_active_and_recent_finished_only():
-    from dockyard.web import recent_operations
+    from containerbrainer.web import recent_operations
 
     operations = [{"id": str(i), "state": "succeeded"} for i in range(8)]
     operations.insert(3, {"id": "live", "state": "running"})

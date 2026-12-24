@@ -1125,7 +1125,7 @@ export const cluster = {
           mono
         />
         <Reveal from={0}>
-          <File x={290} y={50} name="dockyard-recovery.db" tone="focus" />
+          <File x={290} y={50} name="brainer-recovery.db" tone="focus" />
           <Arrow
             points={[
               [200, 74],
@@ -1142,7 +1142,7 @@ export const cluster = {
             y={46}
             w={180}
             h={56}
-            title="dockyard-restored/"
+            title="brainer-restored/"
             sub="revision bumped ahead"
             tone="good"
             mono

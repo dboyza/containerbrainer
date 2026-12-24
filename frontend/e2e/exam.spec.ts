@@ -8,9 +8,9 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
 let server: ChildProcess;
 let url: string;
-test.skip(!process.env.DOCKYARD_EXAM_PROFILE, 'Requires an explicitly prepared disposable exam profile.');
+test.skip(!process.env.BRAINER_EXAM_PROFILE, 'Requires an explicitly prepared disposable exam profile.');
 test.beforeEach(async () => {
-  server = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', process.env.DOCKYARD_EXAM_PROFILE!, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  server = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', process.env.BRAINER_EXAM_PROFILE!, 'launch', '--port', '0', '--no-open'], { cwd: root });
   url = await new Promise<string>((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('Exam launcher did not become ready')), 15000);
@@ -28,7 +28,7 @@ test.afterEach(async () => {
 // Clean the exam environment even when a test fails partway, keeping the prepared profile.
 test.afterAll(() => {
   test.setTimeout(600000);
-  if (process.env.DOCKYARD_EXAM_PROFILE) releaseProfile(process.env.DOCKYARD_EXAM_PROFILE, { keep: true });
+  if (process.env.BRAINER_EXAM_PROFILE) releaseProfile(process.env.BRAINER_EXAM_PROFILE, { keep: true });
 });
 test('installed timed practice persists flags and deadline and reports actual runtime evidence', async ({ page }) => {
   test.setTimeout(180000);
@@ -49,7 +49,7 @@ test('installed timed practice persists flags and deadline and reports actual ru
   const before = await page.request.get(new URL('/api/state', page.url()).toString()).then(r => r.json());
   const attempt = before.exams[0];
   expect(attempt.state).toBe('active');
-  const blocked = await page.request.post(new URL('/api/units/exam-ckad-a/reference', page.url()).toString(), { headers: { 'X-Dockyard': '1', Origin: new URL(page.url()).origin }, data: { action: 'reference', confirmed: true } });
+  const blocked = await page.request.post(new URL('/api/units/exam-ckad-a/reference', page.url()).toString(), { headers: { 'X-ContainerBrainer': '1', Origin: new URL(page.url()).origin }, data: { action: 'reference', confirmed: true } });
   expect(blocked.status()).toBe(409);
   await page.reload();
   await navigateTo(page, 'Exam practice');
@@ -81,7 +81,7 @@ test('installed timed practice persists flags and deadline and reports actual ru
 });
 
 test('saved exam reports remain readable after environment cleanup', async ({ page }) => {
-  execFileSync(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', process.env.DOCKYARD_EXAM_PROFILE!, 'lab', 'clean', 'exam-ckad-a', '--yes']);
+  execFileSync(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', process.env.BRAINER_EXAM_PROFILE!, 'lab', 'clean', 'exam-ckad-a', '--yes']);
   await page.goto(url);
   await navigateTo(page, 'Exam practice');
   await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Dispatch release assessment', exact: true }) }).getByRole('button', { name: 'Open practice' }).click();

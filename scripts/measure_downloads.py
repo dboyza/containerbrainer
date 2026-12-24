@@ -15,7 +15,7 @@ from typing import Any
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-CONTENT = Path(__file__).resolve().parents[1] / "src/dockyard/content"
+CONTENT = Path(__file__).resolve().parents[1] / "src/containerbrainer/content"
 ARCHITECTURES = ("arm64", "amd64")
 
 

@@ -7,9 +7,9 @@ import { once } from 'node:events';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const cli = path.join(root, '.runtime/installed/bin/dockyard');
+const cli = path.join(root, '.runtime/installed/bin/containerbrainer');
 const python = path.join(root, '.runtime/installed/bin/python');
-test.skip(process.env.DOCKYARD_INTEGRATION !== '1', 'Requires the installed app and local Docker.');
+test.skip(process.env.BRAINER_INTEGRATION !== '1', 'Requires the installed app and local Docker.');
 // Start learning opens the course's first lesson.
 const firstLesson = 'm00-first-container';
 
@@ -55,7 +55,7 @@ test('port collision, unavailable Docker, cancellation, and concurrent clients r
     await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
     const peer = await context.newPage();
     await peer.goto(new URL('/', url).toString());
-    const headers = { 'X-Dockyard': '1', Origin: new URL(url).origin };
+    const headers = { 'X-ContainerBrainer': '1', Origin: new URL(url).origin };
     const response = await peer.request.post(new URL(`/api/units/${firstLesson}/lab`, url).toString(), { headers, data: { action: 'prepare' } });
     expect(response.status()).toBe(409);
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();

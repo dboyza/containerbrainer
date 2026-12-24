@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from dockyard.process import run
-from dockyard.service import Service
+from containerbrainer.process import run
+from containerbrainer.service import Service
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real Docker"),
+    pytest.mark.skipif(os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real Docker"),
 ]
 
 
@@ -69,13 +69,13 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
     assert lab is not None
     runtime = service.docker(lab)
     env = service.environment(lab)
-    name = env["DOCKYARD_CONTAINER"]
-    network = env["DOCKYARD_NETWORK"]
-    volume = env["DOCKYARD_VOLUME"]
+    name = env["BRAINER_CONTAINER"]
+    network = env["BRAINER_NETWORK"]
+    volume = env["BRAINER_VOLUME"]
     outsider = name + "-unlabeled"
-    label = f"io.dockyard.lab={lab.id}"
+    label = f"io.brainer.lab={lab.id}"
     outsider_id = None
-    unrelated_tags = [f"dockyard-{'0' * 12}:practice", "127.0.0.1:1/unrelated:kept"]
+    unrelated_tags = [f"brainer-{'0' * 12}:practice", "127.0.0.1:1/unrelated:kept"]
     try:
         for args in (
             ["network", "create", "--label", label, network],
@@ -93,7 +93,7 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
                 "127.0.0.1::8080",
                 "-v",
                 f"{volume}:/data",
-                env["DOCKYARD_PYTHON_IMAGE"],
+                env["BRAINER_PYTHON_IMAGE"],
                 "sleep",
                 "300",
             ],
@@ -106,7 +106,7 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
                 label,
                 "-v",
                 "/cache",
-                env["DOCKYARD_PYTHON_IMAGE"],
+                env["BRAINER_PYTHON_IMAGE"],
                 "sleep",
                 "300",
             ],
@@ -120,7 +120,7 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
                 outsider,
                 "-v",
                 "/keep",
-                env["DOCKYARD_PYTHON_IMAGE"],
+                env["BRAINER_PYTHON_IMAGE"],
                 "sleep",
                 "300",
             ]
@@ -137,9 +137,9 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
         service.perform(unit, "resume")
         assert runtime.inspect("container", name + "-worker")["State"]["Running"]
         ports = runtime.inspect("container", name)["NetworkSettings"]["Ports"]
-        owned_tags = [env["DOCKYARD_IMAGE"], f"127.0.0.1:{ports['8080/tcp'][0]['HostPort']}/d:1"]
+        owned_tags = [env["BRAINER_IMAGE"], f"127.0.0.1:{ports['8080/tcp'][0]['HostPort']}/d:1"]
         for tag in [*owned_tags, *unrelated_tags]:
-            runtime.require(runtime.command(["tag", env["DOCKYARD_PYTHON_IMAGE"], tag]))
+            runtime.require(runtime.command(["tag", env["BRAINER_PYTHON_IMAGE"], tag]))
         service.perform(unit, "clean")
         assert runtime.inspect("container", name) is None
         assert runtime.inspect("network", network) is None
@@ -149,7 +149,7 @@ def test_inventory_tracks_multiple_resources_and_preserves_unrelated_identity(la
         assert runtime.inspect("volume", unrelated) is not None
         assert all(runtime.inspect("image", tag) is None for tag in owned_tags)
         assert all(runtime.inspect("image", tag) for tag in unrelated_tags)
-        assert runtime.inspect("image", env["DOCKYARD_PYTHON_IMAGE"])
+        assert runtime.inspect("image", env["BRAINER_PYTHON_IMAGE"])
     finally:
         service.perform(unit, "clean")
         if outsider_id:
@@ -173,7 +173,7 @@ def test_interrupted_cli_reports_interruption_and_recovers_on_retry(lab_profile)
     proxy = profile / "docker.sock"
     proxy.symlink_to(endpoint.removeprefix("unix://"))
     env = dict(os.environ, DOCKER_HOST="unix://" + str(proxy))
-    base = [sys.executable, "-m", "dockyard", "--data-dir", str(profile), "lab"]
+    base = [sys.executable, "-m", "containerbrainer", "--data-dir", str(profile), "lab"]
 
     def execute(action):
         args = [*base, action, "m01-processes"]

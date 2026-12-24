@@ -7,17 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from dockyard.catalog import Catalog
-from dockyard.process import run
-from dockyard.service import Service
-from dockyard.workspace import write_files
+from containerbrainer.catalog import Catalog
+from containerbrainer.process import run
+from containerbrainer.service import Service
+from containerbrainer.workspace import write_files
 
 UNITS = list(Catalog().units)
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(
-        os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real runtimes"
-    ),
+    pytest.mark.skipif(os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real runtimes"),
 ]
 
 
@@ -48,7 +46,7 @@ def assert_reference(tmp_path, unit_id):
             )
             assert observation["status"] == "fail", observation
             criterion = next(item for item in unit.checks if item.id == criterion_id)
-            if any(arg.startswith("dockyard.probes.") for arg in criterion.command.args):
+            if any(arg.startswith("containerbrainer.probes.") for arg in criterion.command.args):
                 assert observation["observed"].strip() == "false", observation
         lab = service.store.lab(unit_id)
         assert lab is not None
@@ -60,7 +58,7 @@ def assert_reference(tmp_path, unit_id):
         assert solution.ok, solution.stdout + solution.stderr
         # A learner checks once, straight after the last command; record what they would see.
         first = service.perform(unit_id, "check")
-        if log := os.environ.get("DOCKYARD_FIRST_CHECK_LOG"):
+        if log := os.environ.get("BRAINER_FIRST_CHECK_LOG"):
             failed = {
                 item["criterion"]: (item.get("details") or item["observed"])[-600:]
                 for item in first["evidence"]
@@ -130,7 +128,7 @@ def assert_drain_alternative_and_shortcut(service, unit_id):
 
 def assert_ha_alternative_and_shortcut(service, unit_id):
     """One healthy backend is valid; restoring the primary does not demonstrate failover."""
-    from dockyard.runtimes.native_cluster import load_balancer_configuration
+    from containerbrainer.runtimes.native_cluster import load_balancer_configuration
 
     lab = service.store.lab(unit_id)
     runtime = service.runtime(lab)
@@ -157,7 +155,7 @@ def assert_ha_alternative_and_shortcut(service, unit_id):
                 [
                     "sudo",
                     "mv",
-                    "/var/lib/dockyard/ha-outage/" + component + ".yaml",
+                    "/var/lib/brainer/ha-outage/" + component + ".yaml",
                     "/etc/kubernetes/manifests/" + component + ".yaml",
                 ],
             )

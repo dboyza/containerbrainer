@@ -1,0 +1,187 @@
+id: m22-mission
+revision: 1
+module: 22
+order: 4
+title: 'Mission: network, DNS, and storage recovery'
+summary: Find three infrastructure faults and restore Dispatch with its original data.
+kind: mission
+runtime: linux
+nodes: 2
+minutes: 60
+outcomes:
+- Test network, DNS, and storage layers separately.
+- Restore cross-node traffic and the original database mount.
+- Hand over the recovery and the storage’s remaining limits.
+prerequisites:
+- m22-storage
+objectives:
+- cka.interfaces
+- cka.pod-connectivity
+- cka.coredns
+- cka.pv-pvc
+- cka.service-diagnosis
+concept: concept.md
+brief: brief.md
+debrief: debrief.md
+prediction:
+  question: Which observation best establishes recovered service rather than a plausible configuration?
+  options:
+  - The original data remains and a new cross-node application transaction completes.
+  - All YAML files have matching indentation.
+  - The browser opened successfully.
+  correct: 0
+  explanation: Only intact original data and a new job crossing the nodes show real recovery.
+hints:
+- Separate host forwarding, the frontend resolver policy, and the database storage chain.
+- Inspect net.ipv4.ip_forward on the worker, dnsPolicy on trusted-client, and database placement relative
+  to the CSI node.
+- Restore forwarding to 1, use ClusterFirst on the trusted frontend, and place the database on its original
+  CSI worker before validating the full path.
+sources:
+- https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
+- https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/
+- https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/
+- https://github.com/kubernetes-csi/csi-driver-host-path/tree/v1.18.0
+- https://kubernetes.io/docs/concepts/storage/storage-classes/
+starter: {}
+reference: {}
+prepare:
+- args:
+  - python
+  - build.py
+  timeout: 600
+- args:
+  - /bin/sh
+  - bootstrap.sh
+  timeout: 600
+- args:
+  - python
+  - -m
+  - containerbrainer.fixtures.infrastructure
+  - mission
+  timeout: 360
+checks:
+- id: infrastructure-preserved
+  title: The original cluster and its data are still there
+  explanation: The cluster’s identities, the original database claim and volume, and the row stored before
+    the fault must all be the originals.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - preserved
+  expected: 'true'
+  diagnostic: Something from before the fault is missing or was replaced, or the database is not running,
+    so the stored row could not be read. Recover in place instead of recreating the database, claim, or
+    cluster; if they were replaced, reset the lab.
+- id: infrastructure-packets
+  title: The frontend reaches an API Pod across nodes
+  explanation: A request from the trusted frontend on the control plane must reach an API Pod’s IP on
+    the worker directly, without DNS or a Service.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - packets
+  expected: 'true'
+  diagnostic: Traffic between the nodes is still blocked. Check where the frontend and API Pods run with
+    -o wide. Then look for rules dropping UDP 4789 with sudo iptables -t raw -nvL PREROUTING on each VM.
+    Check that net.ipv4.ip_forward is 1 on the worker.
+- id: infrastructure-dns
+  title: A new Service name resolves to its ClusterIP
+  explanation: ContainerBrainer creates a new Service and checks its full DNS name, resolved from the trusted
+    frontend, returns that Service’s real ClusterIP.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - dns
+  expected: 'true'
+  diagnostic: The new Service name did not resolve correctly. Check the Corefile in kubectl get configmap
+    coredns -n kube-system -o yaml answers for cluster.local, that CoreDNS is running, and that the frontend
+    Pod uses dnsPolicy ClusterFirst.
+- id: infrastructure-proxy
+  title: kube-proxy is ready on both nodes and routes a new Service
+  explanation: kube-proxy must be ready on every node, and the new Service’s ClusterIP must reach an API
+    process.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - proxy
+  expected: 'true'
+  diagnostic: kube-proxy is not ready everywhere, or the new ClusterIP does not route. Run kubectl get
+    pods -n kube-system -l k8s-app=kube-proxy -o wide and read the events of any that are not running;
+    check the DaemonSet’s image.
+- id: infrastructure-csi
+  title: The original CSI volume is attached and mounted on the worker
+  explanation: The database must use its original claim and PV, with the same driver and volume handle,
+    attached and mounted on the worker where the driver is registered.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - csi
+  expected: 'true'
+  diagnostic: The database is not using its original volume on the worker. Compare kubectl get pod db-0
+    -o wide with the PV’s node affinity, fix the StatefulSet’s placement, and if the rollout is stuck
+    delete only the failed db-0 Pod. Never delete the claim or PV.
+- id: infrastructure-workflow
+  title: A job from the frontend completes across the nodes
+  explanation: A real job from the frontend must cross to the worker, be processed, and be saved in the
+    database.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.infrastructure
+    timeout: 240
+  expectation: json
+  json_path:
+  - workflow
+  expected: 'true'
+  diagnostic: A job did not complete. Fix the lower layers first (packets, DNS, routing, storage), then
+    wait for the database, API, and workers to be ready and read kubectl logs deployment/worker.
+capabilities:
+- docker
+- limactl
+- kubectl
+- calico
+- native-cluster
+- native-csi
+checkpoint: dispatch-infrastructure-v1
+images:
+- python
+- postgres
+- redis
+- busybox
+alternatives:
+- Equivalent diagnostic tools and configuration editing methods are accepted.
+- Actual placement, routes, preserved identities, and stored bytes are checked rather than shell history.
+failure_modes:
+- A Ready node can coexist with a broken Pod packet path.
+- Old kernel Service rules can hide an unavailable proxy agent.
+- A bound claim does not prove that a new consumer can mount the original data.
+starter_failure_checks:
+- infrastructure-csi
+- infrastructure-workflow

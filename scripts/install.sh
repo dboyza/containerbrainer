@@ -35,6 +35,6 @@ uv export --frozen --no-dev --no-emit-project --quiet --cache-dir .tools/uv-cach
 uv pip sync --quiet --cache-dir .tools/uv-cache --python .runtime/installed/bin/python \
   --require-hashes "$locked"
 uv pip install --quiet --cache-dir .tools/uv-cache --python .runtime/installed/bin/python \
-  --no-deps "dist/dockyard_learn-$(.venv/bin/python -c 'import dockyard; print(dockyard.__version__)')-py3-none-any.whl"
-./dockyard --data-dir "$check_profile" audit
-printf '\nInstalled. Run ./dockyard to open the learning workbench.\n'
+  --no-deps "dist/containerbrainer-$(.venv/bin/python -c 'import containerbrainer; print(containerbrainer.__version__)')-py3-none-any.whl"
+./containerbrainer --data-dir "$check_profile" audit
+printf '\nInstalled. Run ./containerbrainer to open the learning workbench.\n'

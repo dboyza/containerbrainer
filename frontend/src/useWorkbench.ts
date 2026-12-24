@@ -57,7 +57,7 @@ const emptyState: State = {
 
 // A bookmarked address opened before signing in is kept briefly, so the
 // launcher's sign-in link can open it instead of the overview.
-const savedAddress = "dockyard-address-before-sign-in";
+const savedAddress = "brainer-address-before-sign-in";
 function saveAddressForSignIn() {
   if (!parseRoute(location.hash)) return;
   try {
@@ -107,7 +107,7 @@ export function useWorkbench() {
   const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState("");
   const [theme, setTheme] = useState(
-    localStorage.getItem("dockyard-theme") || "dark",
+    localStorage.getItem("brainer-theme") || "dark",
   );
   const [hints, setHints] = useState<string[]>([]);
   const [reference, setReference] = useState<Record<string, string> | null>(
@@ -130,7 +130,7 @@ export function useWorkbench() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("dockyard-theme", theme);
+    localStorage.setItem("brainer-theme", theme);
   }, [theme]);
   useEffect(() => {
     const reconnectFromLauncher = () => {
@@ -375,7 +375,7 @@ export function useWorkbench() {
     );
     return () => window.clearTimeout(timer);
   }, [settledOn]);
-  // A check run with `dockyard lab check` in a terminal shows up like one from the page.
+  // A check run with `containerbrainer lab check` in a terminal shows up like one from the page.
   const checked = settledOn ? state.checked[settledOn] : undefined;
   const shown = assessment?.id;
   useEffect(() => {

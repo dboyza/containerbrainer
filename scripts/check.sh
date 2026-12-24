@@ -8,7 +8,7 @@ step() { printf '\n== %s\n' "$1"; }
 step "Python lint, format, and types"
 .venv/bin/ruff check src tests scripts
 .venv/bin/ruff format --check src tests scripts
-.venv/bin/mypy src/dockyard
+.venv/bin/mypy src/containerbrainer
 
 step "Python tests"
 .venv/bin/pytest -q -m 'not integration'
@@ -32,7 +32,7 @@ fi
 step "Structural curriculum audit"
 audit_profile="$(mktemp -d)"
 trap 'rm -rf "$audit_profile"' EXIT
-.venv/bin/python -m dockyard --data-dir "$audit_profile" audit
+.venv/bin/python -m containerbrainer --data-dir "$audit_profile" audit
 
 step "Dependency advisories"
 requirements="$audit_profile/requirements.txt"

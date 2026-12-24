@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from dockyard import host, terminals
-from dockyard.catalog import CONTENT
-from dockyard.models import Lab, Runtime
-from dockyard.process import ProcessResult
-from dockyard.service import Service
-from dockyard.store import timestamp
-from dockyard.toolchain import platform_manifest
-from dockyard.versions import KUBERNETES, KUBERNETES_PREVIOUS
+from containerbrainer import host, terminals
+from containerbrainer.catalog import CONTENT
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.process import ProcessResult
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
+from containerbrainer.toolchain import platform_manifest
+from containerbrainer.versions import KUBERNETES, KUBERNETES_PREVIOUS
 
 
 @pytest.mark.parametrize(
@@ -46,15 +46,15 @@ def test_wsl_two_required(monkeypatch):
 
 
 def test_data_paths_preserve_mac_and_follow_xdg(monkeypatch, tmp_path):
-    monkeypatch.delenv("DOCKYARD_DATA", raising=False)
+    monkeypatch.delenv("BRAINER_DATA", raising=False)
     monkeypatch.setattr(host.platform, "system", lambda: "Darwin")
-    assert host.default_directory() == Path.home() / "Library/Application Support/Dockyard"
+    assert host.default_directory() == Path.home() / ".containerbrainer"
     monkeypatch.setattr(host.platform, "system", lambda: "Linux")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "private data"))
-    assert host.default_directory() == tmp_path / "private data/dockyard"
+    assert host.default_directory() == tmp_path / "private data/containerbrainer"
     monkeypatch.setenv("XDG_DATA_HOME", "relative")
-    assert host.default_directory() == Path.home() / ".local/share/dockyard"
-    monkeypatch.setenv("DOCKYARD_DATA", str(tmp_path / "override"))
+    assert host.default_directory() == Path.home() / ".local/share/containerbrainer"
+    monkeypatch.setenv("BRAINER_DATA", str(tmp_path / "override"))
     assert host.default_directory() == tmp_path / "override"
 
 
@@ -118,7 +118,7 @@ def test_wsl_terminal_keeps_distribution_paths_and_arguments(monkeypatch, tmp_pa
         calls.append(args)
         return ProcessResult(tuple(args), 0, "1", "", 0)
 
-    monkeypatch.setattr("dockyard.terminals.run", run)
+    monkeypatch.setattr("containerbrainer.terminals.run", run)
     service.open_terminal(lab.unit_id)
     argv = calls[0]
     assert argv[argv.index("--domain-name") + 1] == "local"
@@ -126,7 +126,7 @@ def test_wsl_terminal_keeps_distribution_paths_and_arguments(monkeypatch, tmp_pa
     assert argv[argv.index("--cd") + 1] == lab.workspace
     assert "bash" not in argv and "-c" not in argv
     assert service.environment(lab)["DOCKER_DEFAULT_PLATFORM"] == "linux/" + host.architecture()
-    assert service.environment(lab)["DOCKYARD_ARCH"] == host.architecture()
+    assert service.environment(lab)["BRAINER_ARCH"] == host.architecture()
 
 
 def test_private_bash_startup_runs_in_a_real_pty(tmp_path):
@@ -169,7 +169,7 @@ def test_private_bash_startup_runs_in_a_real_pty(tmp_path):
                 if not data:
                     break
                 output += data
-        assert b"dockyard m01-processes ffffffff" in output
+        assert b"containerbrainer m01-processes ffffffff" in output
         assert ("PWD=" + str(workspace)).encode() in output
     finally:
         os.close(fd)
@@ -185,7 +185,7 @@ def test_missing_docker_plugins_have_actionable_diagnostics(monkeypatch):
         calls.append(args)
         return ProcessResult(tuple(args), 1 if args[1] == "buildx" else 0, "", "", 0)
 
-    monkeypatch.setattr("dockyard.process.run", execute)
+    monkeypatch.setattr("containerbrainer.process.run", execute)
     assert host.docker_plugin_blocker({}) == (
         "Install Docker's buildx plugins before preparing labs."
     )

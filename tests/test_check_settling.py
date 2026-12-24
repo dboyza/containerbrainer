@@ -2,11 +2,11 @@
 
 import threading
 
-from dockyard import service as service_module
-from dockyard.models import CheckStatus, Command, Criterion, Lab, Runtime
-from dockyard.process import ProcessResult
-from dockyard.service import Service
-from dockyard.store import timestamp
+from containerbrainer import service as service_module
+from containerbrainer.models import CheckStatus, Command, Criterion, Lab, Runtime
+from containerbrainer.process import ProcessResult
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
 
 
 class ChangingRuntime:

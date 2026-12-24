@@ -13,8 +13,8 @@ let temporary: string;
 let server: ChildProcess;
 let url: string;
 test.beforeAll(async () => {
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-accessibility-'));
-  server = spawn(path.join(root, '.runtime/installed/bin/dockyard'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-accessibility-'));
+  server = spawn(path.join(root, '.runtime/installed/bin/containerbrainer'), ['--data-dir', temporary, 'launch', '--port', '0', '--no-open'], { cwd: root });
   url = await new Promise<string>((resolve, reject) => {
     let output = '';
     const timeout = setTimeout(() => reject(new Error('Accessibility launcher did not become ready')), 15000);

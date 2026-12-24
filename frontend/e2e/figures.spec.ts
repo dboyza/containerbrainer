@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import path from 'node:path';
-import figures from '../../src/dockyard/content/figures.json' with { type: 'json' };
+import figures from '../../src/containerbrainer/content/figures.json' with { type: 'json' };
 
 // Visual regression for every figure and every step, in both themes.
 // Reference images are per platform because the interface uses system fonts;

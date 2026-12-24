@@ -7,7 +7,7 @@ import path from 'node:path';
 import { once } from 'node:events';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const binary = path.join(root, '.runtime/installed/bin/dockyard');
+const binary = path.join(root, '.runtime/installed/bin/containerbrainer');
 let server: ChildProcess;
 let url: string;
 let profile: string;
@@ -113,7 +113,7 @@ test('installed workbench teaches, remembers observations, and handles real lab 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Use light theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  if (process.env.DOCKYARD_INTEGRATION === '1') {
+  if (process.env.BRAINER_INTEGRATION === '1') {
     const dock = page.getByRole('region', { name: 'Lab terminal' });
     const options = page.getByRole('dialog', { name: 'Terminal and lab options' });
     const labOption = async (name: string) => {
@@ -137,7 +137,7 @@ test('installed workbench teaches, remembers observations, and handles real lab 
     const workspace = await options.locator('.mono').innerText();
     await page.keyboard.press('Escape');
     await dock.locator('.console-view:not([hidden]) .xterm-helper-textarea').focus();
-    await page.keyboard.type('printf "%s|%s" "$DOCKYARD_UNIT" "$PWD" > embedded-proof.txt\n');
+    await page.keyboard.type('printf "%s|%s" "$BRAINER_UNIT" "$PWD" > embedded-proof.txt\n');
     await expect.poll(() => {
       try { return readFileSync(path.join(workspace, 'embedded-proof.txt'), 'utf8'); } catch { return ''; }
     }).toBe(`m01-processes|${workspace}`);

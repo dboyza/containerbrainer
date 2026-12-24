@@ -8,12 +8,17 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
-from dockyard.models import Assessment, CheckStatus, ExamAttempt, Lab, Runtime
-from dockyard.portfolio import checkpoint
-from dockyard.progress_bundle import export_bundle, import_bundle, inspect_bundle, preview_import
-from dockyard.service import Service
-from dockyard.store import timestamp
-from dockyard.workspace import snapshot, write_files
+from containerbrainer.models import Assessment, CheckStatus, ExamAttempt, Lab, Runtime
+from containerbrainer.portfolio import checkpoint
+from containerbrainer.progress_bundle import (
+    export_bundle,
+    import_bundle,
+    inspect_bundle,
+    preview_import,
+)
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
+from containerbrainer.workspace import snapshot, write_files
 
 
 def source_profile(root):

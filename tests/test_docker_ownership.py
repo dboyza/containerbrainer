@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from dockyard.models import Lab, Runtime
-from dockyard.process import ProcessResult
-from dockyard.runtimes.docker import LABEL, DockerRuntime, RuntimeErrorBase
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.process import ProcessResult
+from containerbrainer.runtimes.docker import LABEL, DockerRuntime, RuntimeErrorBase
 
 HOST_CREATED = "2026-10-03T05:09:22.338101+00:00"
 # After the computer slept, the Docker VM clock still read about fifteen minutes behind.

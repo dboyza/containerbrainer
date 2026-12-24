@@ -484,7 +484,7 @@ export const foundations = {
     <Diagram height={222}>
       <Region x={10} y={14} w={280} h={196} label="Your computer" />
       <Label x={30} y={62} mono>
-        $DOCKYARD_WORKSPACE/site/
+        $BRAINER_WORKSPACE/site/
       </Label>
       <File x={50} y={78} name="index.html" />
       <Label x={150} y={170} anchor="middle" size="small">
@@ -518,24 +518,24 @@ export const foundations = {
     const rows: { code: string; note: string; tone?: "focus" | "good" }[] = [
       { code: "docker run -d \\", note: "run in the background" },
       {
-        code: '  --name "$DOCKYARD_CONTAINER" \\',
+        code: '  --name "$BRAINER_CONTAINER" \\',
         note: "the name you use in later commands",
       },
       {
-        code: '  --label "io.dockyard.lab=$DOCKYARD_LAB" \\',
+        code: '  --label "io.brainer.lab=$BRAINER_LAB" \\',
         note: "marks it as this lab’s container",
       },
       {
-        code: '  -p "127.0.0.1:$DOCKYARD_PORT:8000" \\',
+        code: '  -p "127.0.0.1:$BRAINER_PORT:8000" \\',
         note: "your port on this computer → port 8000",
       },
       {
-        code: '  -v "$DOCKYARD_WORKSPACE/site:/site:ro" \\',
+        code: '  -v "$BRAINER_WORKSPACE/site:/site:ro" \\',
         note: "your folder appears at /site, read-only",
       },
       { code: "  -w /site \\", note: "the process starts in /site" },
       {
-        code: '  "$DOCKYARD_PYTHON_IMAGE" \\',
+        code: '  "$BRAINER_PYTHON_IMAGE" \\',
         note: "the image to start from",
         tone: "focus",
       },

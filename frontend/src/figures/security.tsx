@@ -221,7 +221,7 @@ export const security = {
           sub="dl.k8s.io checksums"
           tone="focus"
         />
-        <Region x={430} y={30} w={200} h={220} label="/opt/dockyard/staged" />
+        <Region x={430} y={30} w={200} h={220} label="/opt/brainer/staged" />
         {rows
           .map((row, index) => [row, index] as const)
           .sort(([a], [b]) => Number(a[1]) - Number(b[1]))
@@ -692,7 +692,7 @@ export const security = {
         w={170}
         h={82}
         title="Kernel: AppArmor"
-        sub="profile dockyard-processor"
+        sub="profile brainer-processor"
       />
       {(
         [
@@ -730,7 +730,7 @@ export const security = {
 
   "apparmor-loading": () => (
     <Diagram height={300}>
-      <File x={66} y={40} name="dockyard-processor" />
+      <File x={66} y={40} name="brainer-processor" />
       <Label x={82} y={118} anchor="middle" size="small" tone="muted">
         your workspace
       </Label>
@@ -767,7 +767,7 @@ export const security = {
             w={194}
             h={60}
             title="kernel: enforce"
-            sub="dockyard-processor"
+            sub="brainer-processor"
             tone="good"
           />
         </g>
@@ -1026,7 +1026,7 @@ export const security = {
           "$ kubectl get nodes -o custom-columns=NAME:…,WIREGUARD:…",
           "lima-…-cp1      Ua3x…= (public key)",
           "lima-…-worker   8bQe…= (public key)",
-          '$ limactl shell "$DOCKYARD_WORKER" ip -s link show wireguard.cali',
+          '$ limactl shell "$BRAINER_WORKER" ip -s link show wireguard.cali',
           "wireguard.cali: <POINTOPOINT,NOARP,UP> mtu 1370",
           "    RX: bytes 48210   TX: bytes 51388   ← grows with cross-node traffic",
         ]}
@@ -1841,12 +1841,12 @@ export const security = {
         y={10}
         w={620}
         lines={[
-          '$ echo "$(cat release-checksums/kubeadm.sha512)  /opt/dockyard/staged/kubeadm" \\',
-          '    | limactl shell "$DOCKYARD_CONTROL_PLANE" sha512sum -c -',
-          "/opt/dockyard/staged/kubeadm: OK",
-          '$ echo "$(cat release-checksums/kubectl.sha512)  /opt/dockyard/staged/kubectl" \\',
-          '    | limactl shell "$DOCKYARD_CONTROL_PLANE" sha512sum -c -',
-          "/opt/dockyard/staged/kubectl: FAILED",
+          '$ echo "$(cat release-checksums/kubeadm.sha512)  /opt/brainer/staged/kubeadm" \\',
+          '    | limactl shell "$BRAINER_CONTROL_PLANE" sha512sum -c -',
+          "/opt/brainer/staged/kubeadm: OK",
+          '$ echo "$(cat release-checksums/kubectl.sha512)  /opt/brainer/staged/kubectl" \\',
+          '    | limactl shell "$BRAINER_CONTROL_PLANE" sha512sum -c -',
+          "/opt/brainer/staged/kubectl: FAILED",
           "sha512sum: WARNING: 1 computed checksum did NOT match",
         ]}
       />

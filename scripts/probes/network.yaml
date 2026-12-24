@@ -1,20 +1,20 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: dockyard-proof
+  name: brainer-proof
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: server
-  namespace: dockyard-proof
+  namespace: brainer-proof
   labels:
     app: server
 spec:
   containers:
     - name: http
       image: busybox:1.37
-      command: [sh, -c, "mkdir -p /www; echo dockyard-network-proof > /www/index.html; httpd -f -p 8080 -h /www"]
+      command: [sh, -c, "mkdir -p /www; echo brainer-network-proof > /www/index.html; httpd -f -p 8080 -h /www"]
       readinessProbe:
         httpGet:
           path: /
@@ -31,7 +31,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: client
-  namespace: dockyard-proof
+  namespace: brainer-proof
   labels:
     app: client
 spec:

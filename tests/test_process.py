@@ -1,7 +1,7 @@
 import sys
 import threading
 
-from dockyard.process import run
+from containerbrainer.process import run
 
 
 def test_large_bidirectional_io_does_not_deadlock():
@@ -31,7 +31,7 @@ def test_cancellation_is_distinct_from_timeout():
 
 def test_arguments_are_literal_and_environment_is_explicit(tmp_path):
     payload = "$(touch should-not-exist); `echo bad`"
-    source = "import os,sys; print(sys.argv[1]); print(os.environ['DOCKYARD_LAB'])"
-    result = run([sys.executable, "-c", source, payload], cwd=tmp_path, env={"DOCKYARD_LAB": "one"})
+    source = "import os,sys; print(sys.argv[1]); print(os.environ['BRAINER_LAB'])"
+    result = run([sys.executable, "-c", source, payload], cwd=tmp_path, env={"BRAINER_LAB": "one"})
     assert result.stdout.splitlines() == [payload, "one"]
     assert list(tmp_path.iterdir()) == []

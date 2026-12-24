@@ -1,0 +1,338 @@
+id: m06-limits
+revision: 1
+module: 6
+order: 4
+title: Limit what a container can do
+summary: Run the API with a read-only filesystem, no special powers, and limits on memory, CPU, and processes.
+kind: lesson
+runtime: docker
+minutes: 35
+outcomes:
+- Explain what running as non-root, a read-only filesystem, dropped capabilities, and resource limits
+  each protect against.
+- Choose limits the API can live with.
+- Check that the limits are really in force and the API still works.
+prerequisites:
+- m06-artifacts
+objectives:
+- docker.limits
+concept: concept.md
+brief: brief.md
+debrief: debrief.md
+prediction:
+  question: A non-root process gets “permission denied” writing a file. Does that prove the filesystem
+    is read-only?
+  options:
+  - No. Ordinary file permissions can refuse a write on a writable filesystem.
+  - Yes. Every permission error means a read-only filesystem.
+  - Only if a memory limit is set.
+  correct: 0
+  explanation: File permissions and a read-only filesystem are separate protections, so each needs its
+    own evidence.
+hints:
+- 'Start by checking the current container: docker exec "$BRAINER_CONTAINER" id, and docker inspect for
+  its HostConfig.'
+- You need --read-only, --cap-drop ALL, and --security-opt no-new-privileges, plus memory, CPU, and process
+  limits.
+- Replace the container adding --memory 128m --cpus 0.5 --pids-limit 64 to those options, then request
+  /healthz.
+sources:
+- https://docs.docker.com/engine/containers/resource_constraints/
+- https://docs.docker.com/engine/containers/run/
+starter: {}
+reference: {}
+prepare:
+- args:
+  - docker
+  - build
+  - --build-arg
+  - BASE_IMAGE={{python_image}}
+  - -t
+  - '{{image}}'
+  - .
+  timeout: 300
+- args:
+  - docker
+  - run
+  - -d
+  - --name
+  - '{{container}}'
+  - --label
+  - io.brainer.lab={{lab_id}}
+  - -p
+  - 127.0.0.1:{{port}}:8080
+  - '{{image}}'
+checks:
+- id: process-running
+  title: Dispatch's container is running
+  explanation: ContainerBrainer can only test the application while its container is running.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - State
+  - Running
+  expected: 'true'
+  diagnostic: The assigned container is not running. Run docker ps -a to see its status, then docker logs
+    "$BRAINER_CONTAINER" to read why it stopped. A container stops when its main command finishes or
+    crashes, so the last lines of the log usually explain it.
+- id: lab-identity
+  title: The container belongs to this lab
+  explanation: The io.brainer.lab label marks the container as part of this lab, so ContainerBrainer can inspect
+    and clean it up without touching your other containers.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - Config
+  - Labels
+  - io.brainer.lab
+  expected: '{{lab_id}}'
+  diagnostic: The container is missing this lab's label, or has a different value. Labels cannot be added
+    to an existing container, so remove the assigned container and run it again with --label "io.brainer.lab=$BRAINER_LAB".
+- id: application-response
+  title: A request reaches the real API
+  explanation: A running container is not enough; Dispatch must answer a real HTTP request sent to your
+    assigned port.
+  command:
+    args:
+    - curl
+    - --fail
+    - --silent
+    - --show-error
+    - --max-time
+    - '3'
+    - --retry
+    - '5'
+    - --retry-delay
+    - '1'
+    - --retry-all-errors
+    - http://127.0.0.1:{{port}}/healthz
+  expectation: json
+  json_path:
+  - service
+  expected: dispatch
+  diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
+    curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
+    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
+    logs are empty, the app may still be starting.
+- id: published-port
+  title: The assigned endpoint belongs to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
+    host port.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostPort
+  expected: '{{port}}'
+  diagnostic: This container does not publish container port 8080 on $BRAINER_PORT. Run docker port "$BRAINER_CONTAINER"
+    to see what it publishes. Port mappings are fixed when a container is created, so replace the container
+    with -p "127.0.0.1:$BRAINER_PORT:8080".
+- id: loopback-binding
+  title: Only the local host computer can reach the published port
+  explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
+    from other machines on your network.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  expected: 127.0.0.1
+  json_path:
+  - '0'
+  - HostConfig
+  - PortBindings
+  - 8080/tcp
+  - '0'
+  - HostIp
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
+    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+- id: self-contained
+  title: The application runs without workspace mounts
+  explanation: The image must carry its own application files, so the container should work without mounting
+    your workspace.
+  command:
+    args:
+    - docker
+    - inspect
+    - '{{container}}'
+  expectation: json
+  expected: '[]'
+  json_path:
+  - '0'
+  - Mounts
+  diagnostic: The container still has a mount from your computer. Run docker inspect --format '{{json
+    .Mounts}}' "$BRAINER_CONTAINER" to see it. Make sure the Dockerfile COPYs app.py and VERSION into
+    the image, rebuild, then recreate the container without -v or --mount.
+- id: release
+  title: The image serves the expected application release
+  explanation: The release field in /healthz comes from the VERSION file inside the image, so it shows
+    which build is actually serving requests.
+  command:
+    args:
+    - curl
+    - --fail
+    - --silent
+    - --show-error
+    - --max-time
+    - '3'
+    - --retry
+    - '5'
+    - --retry-delay
+    - '1'
+    - --retry-all-errors
+    - http://127.0.0.1:{{port}}/healthz
+  expectation: json
+  expected: dispatch-1
+  json_path:
+  - release
+  diagnostic: 'The API reported a different release than this task expects. Compare the release in curl
+    "http://127.0.0.1:$BRAINER_PORT/healthz" with the task. If you changed files, remember that a container
+    keeps running the image it started from: rebuild the image, then replace the container.'
+- id: hardening-nonroot
+  title: The API process is non-root
+  explanation: An ordinary user can change far less inside the container than root can.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - nonroot
+  expected: 'true'
+  diagnostic: The API is running as root. Run docker exec "$BRAINER_CONTAINER" id to confirm, then set
+    a non-root user with the image's USER instruction or --user.
+- id: hardening-readonly
+  title: The root filesystem actually rejects a root write
+  explanation: A read-only root filesystem stops the process altering its own program files; only chosen
+    paths stay writable.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - readonly
+  expected: 'true'
+  diagnostic: ContainerBrainer could write to the container's root filesystem. Recreate the container with --read-only,
+    and add a writable mount only where the application genuinely needs one.
+- id: hardening-caps
+  title: All ambient container capabilities are dropped
+  explanation: Linux capabilities are individual root powers; Dispatch needs none of them, so drop them
+    all.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - caps
+  expected: 'true'
+  diagnostic: The container keeps some Linux capabilities or runs privileged. Recreate it with --cap-drop
+    ALL and without --privileged.
+- id: hardening-no-escalation
+  title: The no-new-privileges control is configured
+  explanation: no-new-privileges stops a process gaining extra privileges later, for example through setuid
+    programs.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - no_escalation
+  expected: 'true'
+  diagnostic: The no-new-privileges option is not set. Recreate the container with --security-opt no-new-privileges.
+- id: hardening-memory
+  title: A 32-256 MiB memory limit is enforced in cgroups
+  explanation: A memory limit stops one container using all of the computer's memory.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - memory
+  expected: 'true'
+  diagnostic: No memory limit between 32 and 256 MiB is in force. Recreate the container with a setting
+    such as --memory 128m, then confirm it in docker stats.
+- id: hardening-cpu
+  title: A positive CPU quota no greater than one CPU is enforced
+  explanation: A CPU limit stops one busy container slowing everything else on the computer.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - cpu
+  expected: 'true'
+  diagnostic: No CPU limit of at most one CPU is in force. Recreate the container with a setting such
+    as --cpus 0.5.
+- id: hardening-pids
+  title: A 16-256 process limit is enforced
+  explanation: A process limit stops runaway process creation from exhausting the host.
+  command:
+    args:
+    - python
+    - -m
+    - containerbrainer.probes.docker
+    - hardening
+    timeout: 90
+  expectation: json
+  json_path:
+  - pids
+  expected: 'true'
+  diagnostic: No process limit between 16 and 256 is in force. Recreate the container with a setting such
+    as --pids-limit 64.
+capabilities:
+- docker
+- python-image
+checkpoint: dispatch-image-v1
+alternatives:
+- Equivalent Docker commands are accepted when the resulting behavior meets every criterion.
+failure_modes:
+- A running container with the wrong application or endpoint does not satisfy the contract.
+starter_failure_checks:
+- hardening-readonly
+- hardening-caps
+- hardening-no-escalation
+- hardening-memory
+- hardening-cpu
+- hardening-pids

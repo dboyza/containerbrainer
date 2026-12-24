@@ -1,6 +1,6 @@
 import pytest
 
-from dockyard.workspace import WorkspaceError, reset, snapshot, write_files
+from containerbrainer.workspace import WorkspaceError, reset, snapshot, write_files
 
 
 def test_reset_preserves_the_complete_previous_workspace(tmp_path):

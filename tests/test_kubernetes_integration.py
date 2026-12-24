@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dockyard.process import run
-from dockyard.service import LabError, Service
-from dockyard.workspace import write_files
+from containerbrainer.process import run
+from containerbrainer.service import LabError, Service
+from containerbrainer.workspace import write_files
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real Kubernetes"
+        os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real Kubernetes"
     ),
 ]
 
@@ -27,7 +27,7 @@ def test_cluster_pause_resume_and_changed_credentials_are_guarded(lab_profile):
         lab = service.store.lab(unit_id)
         assert lab is not None
         network = service.docker(lab).inspect("network", lab.resources["kind_network"])
-        assert network["Labels"]["io.dockyard.lab"] == lab.id
+        assert network["Labels"]["io.brainer.lab"] == lab.id
         network_id = network["Id"]
         kubeconfig = Path(service.environment(lab)["KUBECONFIG"])
         original = kubeconfig.read_bytes()

@@ -1,10 +1,10 @@
 import json
 from zipfile import ZipFile
 
-from dockyard.catalog import Catalog
-from dockyard.models import Assessment, CheckStatus, Lab, Runtime
-from dockyard.portfolio import checkpoint
-from dockyard.workspace import snapshot, write_files
+from containerbrainer.catalog import Catalog
+from containerbrainer.models import Assessment, CheckStatus, Lab, Runtime
+from containerbrainer.portfolio import checkpoint
+from containerbrainer.workspace import snapshot, write_files
 
 
 def test_checkpoint_preserves_source_and_evidence_without_credentials_or_runtime_data(tmp_path):
@@ -60,14 +60,14 @@ def test_checkpoint_preserves_source_and_evidence_without_credentials_or_runtime
 
 
 def test_portable_manifests_preserve_templates_and_other_documents():
-    from dockyard.portfolio import portable_yaml
+    from containerbrainer.portfolio import portable_yaml
 
     settings = (
         "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: settings\ndata:\n  mode: learning\n"
     )
     secret = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: database\nstringData:\n  password: "
     for expression in (
-        "${DOCKYARD_DB_PASSWORD}",
+        "${BRAINER_DB_PASSWORD}",
         '{{ required "Supply password" .Values.database.password | quote }}',
     ):
         source = settings + "---\n" + secret + expression + "\n"
@@ -82,7 +82,7 @@ def test_portable_manifests_preserve_templates_and_other_documents():
 
 
 def test_nested_secret_and_uninspectable_template_do_not_escape_exclusion():
-    from dockyard.portfolio import portable_yaml
+    from containerbrainer.portfolio import portable_yaml
 
     for source in (
         '{"apiVersion":"v1","kind":"List","items":[{"kind":"Secret","data":{"key":"c2VjcmV0"}}]}',

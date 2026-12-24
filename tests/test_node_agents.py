@@ -4,11 +4,11 @@ import json
 import threading
 from pathlib import Path
 
-from dockyard.models import Lab, Runtime
-from dockyard.process import ProcessResult
-from dockyard.runtimes import linux
-from dockyard.runtimes.linux import LinuxRuntime
-from dockyard.store import timestamp
+from containerbrainer.models import Lab, Runtime
+from containerbrainer.process import ProcessResult
+from containerbrainer.runtimes import linux
+from containerbrainer.runtimes.linux import LinuxRuntime
+from containerbrainer.store import timestamp
 
 
 def pod(name: str, node: str, phase: str = "Running", **metadata) -> dict:

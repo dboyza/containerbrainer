@@ -8,21 +8,21 @@ import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const cli = path.join(root, '.runtime/installed/bin/dockyard');
+const cli = path.join(root, '.runtime/installed/bin/containerbrainer');
 const python = path.join(root, '.runtime/installed/bin/python');
 let temporary: string;
 let server: ChildProcess;
 let url: string;
 let archive: string;
-test.skip(!process.env.DOCKYARD_INTEGRATION, 'Requires the installed release candidate.');
+test.skip(!process.env.BRAINER_INTEGRATION, 'Requires the installed release candidate.');
 test.beforeAll(async () => {
-  temporary = await mkdtemp(path.join(os.tmpdir(), 'dockyard-portability-'));
+  temporary = await mkdtemp(path.join(os.tmpdir(), 'brainer-portability-'));
   const source = path.join(temporary, 'source');
   const destination = path.join(temporary, 'browser');
   archive = path.join(temporary, 'source.zip');
   execFileSync(python, ['-c', `from pathlib import Path
 import sys
-from dockyard.service import Service
+from containerbrainer.service import Service
 s = Service(Path(sys.argv[1]))
 s.store.save_note('m01-processes', 'My portable process observation.')
 s.store.mark('m01-processes', 'viewed', 1)
@@ -81,7 +81,7 @@ test('installed CLI and browser exchange portable history through a reviewed mer
   execFileSync(cli, ['--data-dir', cliProfile, 'progress', 'import', result, '--yes']);
   const note = execFileSync(python, ['-c', `from pathlib import Path
 import sys
-from dockyard.service import Service
+from containerbrainer.service import Service
 s = Service(Path(sys.argv[1]))
 assert not s.store.labs()
 print(s.store.note('m01-processes'))

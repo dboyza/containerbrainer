@@ -4,9 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-from dockyard.models import Assessment, CheckStatus, Evidence
-from dockyard.service import Service
-from dockyard.store import timestamp
+from containerbrainer.models import Assessment, CheckStatus, Evidence
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
 
 service = Service(Path(sys.argv[1]))
 service.store.mark("m08-mission", "viewed", 1)

@@ -23,7 +23,7 @@ export type ConsoleHandle = {
 };
 type Link = "connecting" | "live" | "reconnecting" | "ended" | "lost";
 
-// Close codes sent by the workbench service, matching dockyard/web.py.
+// Close codes sent by the workbench service, matching containerbrainer/web.py.
 const ENDED = 4001;
 const LAGGING = 4002;
 const UNKNOWN = 4004;

@@ -1,0 +1,91 @@
+services:
+  api:
+    image: ${BRAINER_IMAGE}
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BRAINER_PYTHON_IMAGE}
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+    environment:
+      DB_HOST: db
+      DB_NAME: dispatch
+      DB_USER: dispatch
+      DB_PASSWORD: ${BRAINER_DB_PASSWORD}
+      REDIS_URL: redis://queue:6379/0
+    networks:
+    - internal
+    depends_on:
+      db:
+        condition: service_started
+      queue:
+        condition: service_started
+    container_name: ${BRAINER_CONTAINER}
+    ports:
+    - 127.0.0.1:${BRAINER_PORT}:8080
+  worker:
+    image: ${BRAINER_IMAGE}
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BRAINER_PYTHON_IMAGE}
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+    environment:
+      DB_HOST: db
+      DB_NAME: dispatch
+      DB_USER: dispatch
+      DB_PASSWORD: ${BRAINER_DB_PASSWORD}
+      REDIS_URL: redis://queue:6379/0
+    networks:
+    - internal
+    depends_on:
+      db:
+        condition: service_started
+      queue:
+        condition: service_started
+    command:
+    - python
+    - worker.py
+  db:
+    image: ${BRAINER_POSTGRES_IMAGE}
+    container_name: ${BRAINER_PROJECT}-db
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+    environment:
+      POSTGRES_DB: dispatch
+      POSTGRES_USER: dispatch
+      POSTGRES_PASSWORD: ${BRAINER_DB_PASSWORD}
+    volumes:
+    - postgres:/var/lib/postgresql/data
+    networks:
+    - internal
+  queue:
+    image: ${BRAINER_REDIS_IMAGE}
+    container_name: ${BRAINER_PROJECT}-queue
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+    networks:
+    - internal
+  inspect:
+    image: ${BRAINER_PYTHON_IMAGE}
+    profiles:
+    - tools
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+    networks:
+    - internal
+    command:
+    - python
+    - -c
+    - import socket; print(socket.gethostbyname('db'))
+networks:
+  internal:
+    name: ${BRAINER_NETWORK}
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}
+volumes:
+  postgres:
+    name: ${BRAINER_VOLUME}
+    labels:
+      io.brainer.lab: ${BRAINER_LAB}

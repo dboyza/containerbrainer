@@ -8,8 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from dockyard.runtimes.docker import RuntimeErrorBase
-from dockyard.toolchain import Toolchain
+from containerbrainer.runtimes.docker import RuntimeErrorBase
+from containerbrainer.toolchain import Toolchain
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def download(monkeypatch, tmp_path):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     monkeypatch.setattr(
-        "dockyard.toolchain.MANIFEST",
+        "containerbrainer.toolchain.MANIFEST",
         {
             "test": {
                 "url": f"http://127.0.0.1:{server.server_port}/tool",
@@ -132,7 +132,7 @@ def test_archive_installs_only_the_pinned_regular_member(tmp_path, link):
 
 
 def test_per_artifact_download_ceiling_rejects_before_install(download, monkeypatch):
-    from dockyard.toolchain import MANIFEST
+    from containerbrainer.toolchain import MANIFEST
 
     toolchain, payload, _ = download
     monkeypatch.setitem(MANIFEST["test"], "max_download_bytes", len(payload) - 1)

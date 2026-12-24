@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from dockyard.models import CheckStatus, Command, Criterion, Lab, Runtime
-from dockyard.process import ProcessResult
-from dockyard.service import Service
+from containerbrainer.models import CheckStatus, Command, Criterion, Lab, Runtime
+from containerbrainer.process import ProcessResult
+from containerbrainer.service import Service
 
 
 @pytest.mark.parametrize(

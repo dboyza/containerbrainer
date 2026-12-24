@@ -8,18 +8,16 @@ from pathlib import Path
 import pytest
 from release_profile import release
 
-from dockyard import host
-from dockyard.models import Exam, ExamTask, Lab, Runtime
-from dockyard.process import run
-from dockyard.service import Service
-from dockyard.store import timestamp
-from dockyard.workspace import write_files
+from containerbrainer import host
+from containerbrainer.models import Exam, ExamTask, Lab, Runtime
+from containerbrainer.process import run
+from containerbrainer.service import Service
+from containerbrainer.store import timestamp
+from containerbrainer.workspace import write_files
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.skipif(
-        os.environ.get("DOCKYARD_INTEGRATION") != "1", reason="opt-in real runtimes"
-    ),
+    pytest.mark.skipif(os.environ.get("BRAINER_INTEGRATION") != "1", reason="opt-in real runtimes"),
 ]
 
 
@@ -36,7 +34,7 @@ def profile_with_a_container():
 
 
 def owned_containers(lab):
-    listed = run(["docker", "ps", "-aq", "--filter", f"label=io.dockyard.lab={lab.id}"])
+    listed = run(["docker", "ps", "-aq", "--filter", f"label=io.brainer.lab={lab.id}"])
     assert listed.ok, listed.stderr
     return listed.stdout.split()
 

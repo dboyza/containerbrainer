@@ -88,7 +88,7 @@ function App() {
         : page === "exams" && model.examId
           ? model.catalog?.exams.find((exam) => exam.id === model.examId)?.title
           : pageLabels[page];
-    document.title = where ? `${where} · Dockyard` : "Dockyard";
+    document.title = where ? `${where} · ContainerBrainer` : "ContainerBrainer";
   }, [page, lesson, model.examId, model.catalog]);
   const liveLabs = model.state.labs.filter(
     (item) => item.state !== "absent",
@@ -113,7 +113,7 @@ function App() {
       <main className="connection">
         <div className="brand">
           <BrandMark size={30} />
-          Dockyard
+          ContainerBrainer
         </div>
         <h1>
           {error ? "This browser is not connected." : "Opening your workbench…"}
@@ -121,10 +121,10 @@ function App() {
         {error ? (
           <>
             <p>
-              For your security, each browser link works once. To open Dockyard
-              again, run this in your Dockyard folder:
+              For your security, each browser link works once. To open
+              ContainerBrainer again, run this in your ContainerBrainer folder:
             </p>
-            <pre className="connection-command">./dockyard</pre>
+            <pre className="connection-command">./containerbrainer</pre>
             <p className="muted small">
               It opens a fresh link in your browser
               {parseRoute(location.hash)
@@ -157,7 +157,7 @@ function App() {
             <div className="sidebar-header">
               <button className="brand" onClick={() => navigate("home")}>
                 <BrandMark />
-                <span>Dockyard</span>
+                <span>ContainerBrainer</span>
               </button>
               <button
                 className="icon drawer-close"

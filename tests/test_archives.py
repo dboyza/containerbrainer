@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pytest
 
-from dockyard.archives import read_archive
+from containerbrainer.archives import read_archive
 
 
 def packed(entries):
@@ -53,7 +53,7 @@ def test_macos_name_collisions_are_rejected(paths):
 
 
 def test_link_and_compression_bomb_are_rejected_before_extraction(monkeypatch):
-    from dockyard import archives
+    from containerbrainer import archives
 
     entry = ZipInfo("source/link")
     entry.create_system = 3
