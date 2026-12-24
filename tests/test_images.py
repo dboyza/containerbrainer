@@ -71,6 +71,9 @@ def test_an_archive_is_made_without_leaving_names_in_docker(tmp_path, monkeypatc
     calls.clear()
     assert store.ensure_archive("redis", threading.Event(), messages.append) == path
     assert calls == []
+    # Archives hold their alias, so a renamed alias must not find one saved under the old name.
+    monkeypatch.setattr(images, "ALIAS_PREFIX", "renamed-cache/")
+    assert not store.archived("redis")
 
 
 def test_an_image_docker_already_holds_stays_after_archiving(tmp_path, monkeypatch):

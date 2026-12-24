@@ -131,8 +131,9 @@ class ImageStore:
                     ) from None
 
     def archive_path(self, name: str) -> Path:
-        tag = alias(name).removeprefix(ALIAS_PREFIX).replace(":", "-")
-        return self.directory / f"{tag}-{host.architecture()}.tar"
+        # An archive carries its alias inside, so one saved under another alias must not match.
+        saved = alias(name).replace("/", "-").replace(":", "-")
+        return self.directory / f"{saved}-{host.architecture()}.tar"
 
     def on_host(self, name: str) -> bool:
         found = self.docker(
