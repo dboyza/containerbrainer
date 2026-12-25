@@ -426,6 +426,24 @@ export function ExamsPage({ model }: { model: Workbench }) {
                   `, finished ${new Date(attempt.finished_at).toLocaleString()}`}
               </p>
             </div>
+            {attempts.length > 1 && (
+              <label className="exam-history">
+                Saved attempt
+                <select
+                  aria-label="Saved exam attempt"
+                  value={attempt?.id}
+                  onChange={(event) => setReportId(event.target.value)}
+                >
+                  {attempts.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {new Date(item.started_at).toLocaleString()} -{" "}
+                      {item.state}
+                      {item.score !== null ? ` - ${item.score}/100` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <PointsBar
             tall
@@ -550,23 +568,6 @@ export function ExamsPage({ model }: { model: Workbench }) {
               </button>
             </li>
           </ol>
-          {attempts.length > 1 && (
-            <label className="exam-history">
-              Saved attempt
-              <select
-                aria-label="Saved exam attempt"
-                value={attempt?.id}
-                onChange={(event) => setReportId(event.target.value)}
-              >
-                {attempts.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {new Date(item.started_at).toLocaleString()} - {item.state}
-                    {item.score !== null ? ` - ${item.score}/100` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </section>
       </div>
       {!attempt && (

@@ -815,9 +815,6 @@
 .exam-steps p {
   margin: 0;
 }
-.exam-toolbar .exam-history {
-  padding: 0 24px 24px;
-}
 .exam-history {
   display: grid;
   gap: 5px;
@@ -865,6 +862,15 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: end;
   gap: 8px 40px;
+}
+@media (min-width: 761px) {
+  /* The older attempts sit beside the score they change, under its dates. */
+  .exam-score:has(.exam-history) h2 {
+    grid-row: span 2;
+  }
+  .exam-score .exam-history {
+    justify-self: start;
+  }
 }
 .exam-score h2 {
   font-size: clamp(56px, 9vw, 128px);
