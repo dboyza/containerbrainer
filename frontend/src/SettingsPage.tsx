@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Download,
-  FileArchive,
-  Moon,
-  RotateCcw,
-  Sun,
-  Upload,
-} from "lucide-react";
+import { Download, Moon, Sun } from "lucide-react";
 import { api } from "./api";
 import type { Workbench } from "./useWorkbench";
 
@@ -156,33 +149,37 @@ export function SettingsPage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">Settings</div>
         <h1>Settings and data</h1>
         <p className="intro">
           Choose a theme, back up or move your progress, or start fresh.
         </p>
       </div>
-      <section className="panel" aria-label="Appearance settings">
+      <section className="setting" aria-label="Appearance settings">
         <h2>Theme</h2>
-        <div className="button-row">
+        <div className="theme-choice">
           <button
             aria-pressed={theme === "dark"}
             onClick={() => setTheme("dark")}
           >
-            <Moon size={16} /> Dark
+            <ThemeSample day={false} />
+            <span>
+              <Moon size={16} /> Dark
+            </span>
           </button>
           <button
             aria-pressed={theme === "light"}
             onClick={() => setTheme("light")}
           >
-            <Sun size={16} /> Light
+            <ThemeSample day={true} />
+            <span>
+              <Sun size={16} /> Light
+            </span>
           </button>
         </div>
       </section>
-      <div className="placement-grid">
-        <section className="panel" aria-label="Export progress">
-          <FileArchive className="settings-icon" size={24} />
-          <h2>Back up your progress</h2>
+      <section className="setting" aria-label="Export progress">
+        <h2>Back up your progress</h2>
+        <div>
           <p className="muted">
             Download one file with your progress, check results, exam history,
             notes, and saved mission files.
@@ -198,10 +195,11 @@ export function SettingsPage({ model }: { model: Workbench }) {
           >
             <Download size={16} /> Download a backup
           </a>
-        </section>
-        <section className="panel" aria-label="Import progress">
-          <Upload className="settings-icon" size={24} />
-          <h2>Restore from a backup</h2>
+        </div>
+      </section>
+      <section className="setting" aria-label="Import progress">
+        <h2>Restore from a backup</h2>
+        <div>
           <p className="muted">
             You’ll see what a backup contains before anything is merged. Your
             current notes and workspace files are kept; anything that conflicts
@@ -223,37 +221,38 @@ export function SettingsPage({ model }: { model: Workbench }) {
             Up to 64 MiB. Restoring history does not recreate running labs or
             restart an exam timer.
           </p>
-        </section>
-      </div>
-      <section className="panel start-fresh" aria-label="Start fresh">
-        <RotateCcw className="settings-icon" size={24} />
+        </div>
+      </section>
+      <section className="setting" aria-label="Start fresh">
         <h2>Start fresh</h2>
-        <p className="muted">
-          Erase everything ContainerBrainer has saved about your learning and
-          begin again, as on your first launch.
-        </p>
-        <ul className="muted">
-          <li>
-            <strong>Erased:</strong> progress, check results, exam attempts,
-            notes, saved mission files, backups, and every lab with its
-            workspace files. Labs are cleaned up first, including their
-            containers, clusters, and VMs.
-          </li>
-          <li>
-            <strong>Kept:</strong> your theme, and the tools and images
-            ContainerBrainer downloaded, so labs start quickly again.
-          </li>
-        </ul>
-        <p className="muted">
-          Download a backup first if you might want this history later.
-        </p>
-        <button
-          className="danger"
-          disabled={!!busy}
-          onClick={() => void confirmErase()}
-        >
-          Erase all local data
-        </button>
+        <div>
+          <p className="muted">
+            Erase everything ContainerBrainer has saved about your learning and
+            begin again, as on your first launch.
+          </p>
+          <ul className="muted">
+            <li>
+              <strong>Erased:</strong> progress, check results, exam attempts,
+              notes, saved mission files, backups, and every lab with its
+              workspace files. Labs are cleaned up first, including their
+              containers, clusters, and VMs.
+            </li>
+            <li>
+              <strong>Kept:</strong> your theme, and the tools and images
+              ContainerBrainer downloaded, so labs start quickly again.
+            </li>
+          </ul>
+          <p className="muted">
+            Download a backup first if you might want this history later.
+          </p>
+          <button
+            className="danger"
+            disabled={!!busy}
+            onClick={() => void confirmErase()}
+          >
+            Erase all local data
+          </button>
+        </div>
       </section>
       <p className="small muted settings-version">
         ContainerBrainer {model.catalog?.version}. Include this version and the
@@ -265,7 +264,7 @@ export function SettingsPage({ model }: { model: Workbench }) {
           className="panel import-preview"
           aria-label="Progress import preview"
         >
-          <div className="eyebrow">REVIEW BEFORE MERGING</div>
+          <span className="eyebrow">Review before merging</span>
           <h2>{filename}</h2>
           <p className="muted">
             Created {new Date(preview.created_at).toLocaleString()}
@@ -330,9 +329,9 @@ export function SettingsPage({ model }: { model: Workbench }) {
           className="panel import-receipt"
           aria-label="Progress import result"
         >
-          <div className="eyebrow">
-            {receipt.already_imported ? "ALREADY IMPORTED" : "HISTORY MERGED"}
-          </div>
+          <span className="eyebrow">
+            {receipt.already_imported ? "Already imported" : "History merged"}
+          </span>
           <h2>Your current work is preserved.</h2>
           <p>
             Review imported evidence in Skill evidence, saved exams in Exam
@@ -349,5 +348,16 @@ export function SettingsPage({ model }: { model: Workbench }) {
         </section>
       )}
     </>
+  );
+}
+
+/** A small yard under each theme's own light. */
+function ThemeSample({ day = false }: { day?: boolean }) {
+  return (
+    <span className={`theme-sample ${day ? "day" : ""}`} aria-hidden="true">
+      {[0, 1, 3, 2].map((phase) => (
+        <i key={phase} className={`paint-${phase}`} />
+      ))}
+    </span>
   );
 }

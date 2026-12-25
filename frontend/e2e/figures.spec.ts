@@ -6,7 +6,7 @@ import path from 'node:path';
 import figures from '../../src/containerbrainer/content/figures.json' with { type: 'json' };
 
 // Visual regression for every figure and every step, in both themes.
-// Reference images are per platform because the interface uses system fonts;
+// Reference images are per platform because each system draws the same fonts slightly differently;
 // see docs/maintenance.md for creating and reviewing them.
 const frontend = path.resolve(import.meta.dirname, '..');
 let server: ChildProcess;

@@ -9,6 +9,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { api, type Doctor } from "./api";
+import { paintOf, two } from "./Load";
 export function LabsPage({ model }: { model: Workbench }) {
   const {
     state,
@@ -26,7 +27,6 @@ export function LabsPage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">Labs and tools</div>
         <h1>Lab manager</h1>
         <p className="intro">
           See what is prepared, inspect tool readiness, and stop resources you
@@ -56,61 +56,75 @@ export function LabsPage({ model }: { model: Workbench }) {
           </span>
         </header>
         {activeLabs.length ? (
-          activeLabs.map((item) => (
-            <article className="resource-card" key={item.id}>
-              <div>
-                <h3>
-                  {units.find((unit) => unit.id === item.unit_id)?.title ||
-                    item.unit_id}
-                  <span
-                    className={`status-label ${
-                      item.state === "ready"
-                        ? "pass"
-                        : item.state === "failed"
-                          ? "fail"
-                          : ""
-                    }`}
-                  >
-                    {LAB_STATE_LABELS[item.state] || item.state}
-                  </span>
-                </h3>
-                <p className="resource-path mono muted small">
-                  {item.workspace}
-                </p>
-                {item.state === "preparing" && item.resources?.stage && (
-                  <p className="small" role="status">
-                    {item.resources?.stage}
+          activeLabs.map((item) => {
+            const module = units.find(
+              (unit) => unit.id === item.unit_id,
+            )?.module;
+            return (
+              <article
+                className={`resource-card ${item.state} ${paintOf(model.catalog?.modules, module) || "paint-0"}`}
+                key={item.id}
+              >
+                <span
+                  className="lab-door steel doors stencil"
+                  aria-hidden="true"
+                >
+                  {module === undefined ? "" : two(module)}
+                </span>
+                <div>
+                  <h3>
+                    {units.find((unit) => unit.id === item.unit_id)?.title ||
+                      item.unit_id}
+                    <span
+                      className={`status-label ${
+                        item.state === "ready"
+                          ? "pass"
+                          : item.state === "failed"
+                            ? "fail"
+                            : ""
+                      }`}
+                    >
+                      {LAB_STATE_LABELS[item.state] || item.state}
+                    </span>
+                  </h3>
+                  <p className="resource-path mono muted small">
+                    {item.workspace}
                   </p>
-                )}
-                {item.error && <p className="diagnostic">{item.error}</p>}
-              </div>
-              <div className="button-row">
-                <button onClick={() => void openLesson(item.unit_id)}>
-                  Open lesson
-                  <ArrowRight size={15} />
-                </button>
-                <button
-                  disabled={!!busy}
-                  onClick={() =>
-                    void perform(
-                      item.state === "stopped" ? "resume" : "stop",
-                      false,
-                      item.unit_id,
-                    )
-                  }
-                >
-                  {item.state === "stopped" ? "Resume" : "Stop"}
-                </button>
-                <button
-                  className="danger"
-                  disabled={!!busy}
-                  onClick={() => void perform("clean", false, item.unit_id)}
-                >
-                  Clean up
-                </button>
-              </div>
-            </article>
-          ))
+                  {item.state === "preparing" && item.resources?.stage && (
+                    <p className="small" role="status">
+                      {item.resources?.stage}
+                    </p>
+                  )}
+                  {item.error && <p className="diagnostic">{item.error}</p>}
+                </div>
+                <div className="button-row">
+                  <button onClick={() => void openLesson(item.unit_id)}>
+                    Open lesson
+                    <ArrowRight size={15} />
+                  </button>
+                  <button
+                    disabled={!!busy}
+                    onClick={() =>
+                      void perform(
+                        item.state === "stopped" ? "resume" : "stop",
+                        false,
+                        item.unit_id,
+                      )
+                    }
+                  >
+                    {item.state === "stopped" ? "Resume" : "Stop"}
+                  </button>
+                  <button
+                    className="danger"
+                    disabled={!!busy}
+                    onClick={() => void perform("clean", false, item.unit_id)}
+                  >
+                    Clean up
+                  </button>
+                </div>
+              </article>
+            );
+          })
         ) : (
           <div className="empty-state">
             <FlaskConical size={32} />
@@ -126,79 +140,81 @@ export function LabsPage({ model }: { model: Workbench }) {
           </div>
         )}
       </section>
-      <section className="panel doctor">
-        <div className="section-heading">
-          <h2>Environment readiness</h2>
-          <button
-            onClick={() =>
-              api<Doctor>("/doctor")
-                .then(setDoctor)
-                .catch((e) => setError(e.message))
-            }
-          >
-            <RefreshCw size={15} />
-            Check again
-          </button>
-        </div>
-        {doctor ? (
-          <>
-            <div className="readiness-grid">
-              <div>
-                <span
-                  className={`dot ${doctor.docker_ready ? "pass" : "fail"}`}
-                />
-                <strong>Docker</strong>
-                <span>
-                  {doctor.docker_ready
-                    ? doctor.docker_version
-                    : "Not available"}
-                </span>
+      <div className="tool-sections">
+        <section className="panel doctor">
+          <div className="section-heading">
+            <h2>Environment readiness</h2>
+            <button
+              onClick={() =>
+                api<Doctor>("/doctor")
+                  .then(setDoctor)
+                  .catch((e) => setError(e.message))
+              }
+            >
+              <RefreshCw size={15} />
+              Check again
+            </button>
+          </div>
+          {doctor ? (
+            <>
+              <div className="readiness-grid">
+                <div>
+                  <span
+                    className={`dot ${doctor.docker_ready ? "pass" : "fail"}`}
+                  />
+                  <strong>Docker</strong>
+                  <span>
+                    {doctor.docker_ready
+                      ? doctor.docker_version
+                      : "Not available"}
+                  </span>
+                </div>
+                <div>
+                  <Layers3 size={16} />
+                  <strong>Free disk</strong>
+                  <span>{doctor.free_disk_gib} GiB</span>
+                </div>
+                <div>
+                  <Terminal size={16} />
+                  <strong>External terminal</strong>
+                  <span>
+                    {doctor.terminal || "None found; use the built-in one"}
+                  </span>
+                </div>
               </div>
-              <div>
-                <Layers3 size={16} />
-                <strong>Free disk</strong>
-                <span>{doctor.free_disk_gib} GiB</span>
-              </div>
-              <div>
-                <Terminal size={16} />
-                <strong>External terminal</strong>
-                <span>
-                  {doctor.terminal || "None found; use the built-in one"}
-                </span>
-              </div>
-            </div>
-            <p className="small muted">
-              {doctor.wsl ? "WSL 2" : doctor.system} {doctor.architecture} ·{" "}
-              {doctor.host_memory_gib === null
-                ? "Host RAM not reported"
-                : `${doctor.host_memory_gib} GiB host RAM`}{" "}
-              ·{" "}
-              {doctor.memory_free_percent === null
-                ? "Memory pressure unavailable"
-                : `${doctor.memory_free_percent}% memory available reported by the host`}
-            </p>
-            <p className="small muted">
-              {doctor.cluster_policy} Native profiles reserve up to{" "}
-              {doctor.vm_budget_gib} GiB. Switching labs pauses the previous
-              owned cluster in this profile; another profile must release its
-              own cluster first.
-            </p>
-            {doctor.docker_tools_error && (
-              <p className="diagnostic">{doctor.docker_tools_error}</p>
-            )}
-            {doctor.native_vm_blocker && (
-              <p className="diagnostic">{doctor.native_vm_blocker}</p>
-            )}
-            {doctor.docker_error && (
-              <p className="diagnostic">{doctor.docker_error}</p>
-            )}
-          </>
-        ) : (
-          <p className="muted">Checking your local environment…</p>
-        )}
-      </section>
-      <StoragePanel model={model} />
-      <CachePanel model={model} />
+              <p className="small muted">
+                {doctor.wsl ? "WSL 2" : doctor.system} {doctor.architecture} ·{" "}
+                {doctor.host_memory_gib === null
+                  ? "Host RAM not reported"
+                  : `${doctor.host_memory_gib} GiB host RAM`}{" "}
+                ·{" "}
+                {doctor.memory_free_percent === null
+                  ? "Memory pressure unavailable"
+                  : `${doctor.memory_free_percent}% memory available reported by the host`}
+              </p>
+              <p className="small muted">
+                {doctor.cluster_policy} Native profiles reserve up to{" "}
+                {doctor.vm_budget_gib} GiB. Switching labs pauses the previous
+                owned cluster in this profile; another profile must release its
+                own cluster first.
+              </p>
+              {doctor.docker_tools_error && (
+                <p className="diagnostic">{doctor.docker_tools_error}</p>
+              )}
+              {doctor.native_vm_blocker && (
+                <p className="diagnostic">{doctor.native_vm_blocker}</p>
+              )}
+              {doctor.docker_error && (
+                <p className="diagnostic">{doctor.docker_error}</p>
+              )}
+            </>
+          ) : (
+            <p className="muted">Checking your local environment…</p>
+          )}
+        </section>
+        <StoragePanel model={model} />
+        <CachePanel model={model} />
+      </div>
     </>
   );
 }

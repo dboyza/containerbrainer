@@ -61,9 +61,6 @@ function DrawnFigure({ id, text }: { id: FigureId; text: Figure }) {
       aria-labelledby={label}
     >
       <header>
-        <span className="eyebrow">
-          {steps.length ? "Step through" : "Picture it"}
-        </span>
         <h4 id={label}>{text.title}</h4>
       </header>
       <div

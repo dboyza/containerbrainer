@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  Check,
   ExternalLink,
   FileText,
   Lightbulb,
@@ -53,12 +52,11 @@ export function Understand({
   return (
     <>
       <section className="lesson-goals" aria-label="Before you begin">
-        <h3 className="eyebrow">By the end of this lab</h3>
+        <h3>By the end of this lab</h3>
         <ul>
           {lesson.outcomes.map((outcome) => (
             <li key={outcome}>
-              <Check size={15} />
-              {outcome}
+              <span>{outcome}</span>
             </li>
           ))}
         </ul>
@@ -102,7 +100,7 @@ export function Understand({
         </div>
       </aside>
       <section className="prediction">
-        <div className="eyebrow">Pause and predict</div>
+        <span className="eyebrow">Pause and predict</span>
         <h3>{lesson.prediction.question}</h3>
         <fieldset disabled={predictionSubmitted}>
           <legend className="sr-only">Choose an answer</legend>
@@ -371,7 +369,7 @@ export function Results({
         ))}
       {assessment.status === "pass" && (
         <section className="debrief">
-          <div className="eyebrow">Debrief</div>
+          <h3>Debrief</h3>
           <Markdown>{lesson.debrief}</Markdown>
           <p className="small muted">
             Try answering without looking back at the lesson. If you can’t

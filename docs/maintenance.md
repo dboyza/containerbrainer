@@ -26,11 +26,13 @@ Change their canonical source and regenerate them instead of editing generated o
 Generate API contracts with `.venv/bin/python scripts/generate_types.py`.
 Build browser assets with `npm --prefix frontend run build`.
 The terminal font in `frontend/src/fonts` is JetBrains Mono Nerd Font Regular and Bold from Nerd Fonts v3.5.1, converted to WOFF2 and licensed under the bundled `OFL-JetBrainsMono.txt`.
-The heading font is Bricolage Grotesque from the Google Fonts repository, licensed under the bundled `OFL-BricolageGrotesque.txt`.
-It is the variable font with its width fixed at 100, cut down to Latin characters, and converted to WOFF2.
-To rebuild it, run `fonttools varLib.instancer` with `wdth=100`, then `pyftsubset` with `--flavor=woff2`.
-Figures keep the system font, so their reviewed images do not depend on it.
 To update it, download the release's `JetBrainsMono.tar.xz`, verify its published SHA-256, and convert the two files with `fonttools ttLib.woff2 compress`.
+
+The heading font is Archivo and the reading font is Atkinson Hyperlegible Next, both variable fonts cut down to Latin characters.
+They are the unmodified files `archivo-latin-standard-normal.woff2` and `atkinson-hyperlegible-next-latin-wght-normal.woff2` from version 6.0.0 of the npm packages `@fontsource-variable/archivo` and `@fontsource-variable/atkinson-hyperlegible-next`.
+Their licenses are bundled as `OFL-Archivo.txt` and `OFL-AtkinsonHyperlegibleNext.txt`.
+Figures use these fonts too, so replacing one changes every reviewed figure image.
+[Interface design](design.md) explains how the colors, type, and surfaces fit together.
 
 The README image `docs/assets/workbench.png` shows a real passing `m01-processes` lab beside its terminal, in the dark theme at 1440 by 1000 pixels.
 Recapture it from a disposable profile after visible workspace changes: start Dispatch in the terminal, request `/healthz`, and choose **Check work**.
@@ -150,7 +152,7 @@ Review drawings with `npm --prefix frontend run dev` and `/gallery.html`, which 
 Each figure is shown alone while it is captured, so adding or removing a figure does not shift the pixel alignment of the others.
 A failure leaves the expected, actual, and difference images under `.artifacts/playwright`; inspect them before deciding.
 After an intended drawing change, run `npm --prefix frontend run test:figures -- --update-snapshots`, inspect the changed images, and commit them with the change.
-Reference images are per platform because the interface uses system fonts; a platform without them is skipped with the command that creates them.
+Reference images are per platform because each system draws the same fonts slightly differently; a platform without them is skipped with the command that creates them.
 Draw on a 640-unit-wide canvas, keep text at its rendered size, and check both themes before relying on a figure.
 The structural audit requires at least one figure in every lesson's concept and every foundation primer.
 Missions, incidents, and exams stay figure-free so they do not hint at answers.

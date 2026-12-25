@@ -68,7 +68,7 @@ test('an active exam keeps its tasks beside the lab terminal in both themes and 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       // The preparing spinner loops forever, so wait only for animations that end.
       await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => undefined))); });
-      const scan = await new AxeBuilder({ page }).include('.workspace').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(scan.violations).toEqual([]);
       await page.screenshot({ path: path.join(root, `.artifacts/terminals/exam-${theme}-${width}.png`) });
     }

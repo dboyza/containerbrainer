@@ -101,10 +101,10 @@ test('saved exam reports remain readable after environment cleanup', async ({ pa
   await history.selectOption({ index: 0 });
   await expect(report.getByRole('heading', { name: '100 / 100', exact: true })).toBeVisible();
   if (await page.getByRole('button', { name: 'Use light theme' }).isVisible()) await page.getByRole('button', { name: 'Use light theme' }).click();
-  // The button takes the light theme's own surface, whatever that token's value is.
+  // The button takes the light theme's own key color, whatever that token's value is.
   await expect.poll(() => page.getByRole('button', { name: 'Review reference solution' }).evaluate(element => {
     const probe = document.createElement('div');
-    probe.style.background = 'var(--surface-alt)';
+    probe.style.background = 'var(--button)';
     document.body.append(probe);
     const expected = getComputedStyle(probe).backgroundColor;
     probe.remove();

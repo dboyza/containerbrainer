@@ -80,6 +80,7 @@ containerbrainer/
 ```
 
 Run `./scripts/check.sh` for every fast check, including lint, types, tests, the structural audit, and dependency advisories.
+The [interface design guide](docs/design.md) explains the look of the workbench and the rules behind it.
 Use the [maintenance guide](docs/maintenance.md) for source setup, generated contracts, real-runtime suites, and release checks.
 The [platform validation](docs/platform-validation.md) records cross-platform checks and remaining verification limits.
 The [original release validation](docs/release-validation.md) preserves the macOS baseline.
@@ -91,5 +92,5 @@ Exclude kubeconfigs, credentials, private keys, and raw lab databases.
 ## License
 
 ContainerBrainer is available under the [MIT License](LICENSE).
-The bundled fonts use the SIL Open Font License: [JetBrains Mono Nerd Font](frontend/src/fonts/OFL-JetBrainsMono.txt) and [Bricolage Grotesque](frontend/src/fonts/OFL-BricolageGrotesque.txt).
+The bundled fonts use the SIL Open Font License: [JetBrains Mono Nerd Font](frontend/src/fonts/OFL-JetBrainsMono.txt), [Archivo](frontend/src/fonts/OFL-Archivo.txt), and [Atkinson Hyperlegible Next](frontend/src/fonts/OFL-AtkinsonHyperlegibleNext.txt).
 The CSI teaching manifests keep their [Apache 2.0 license](src/containerbrainer/content/runtime/csi/LICENSE).

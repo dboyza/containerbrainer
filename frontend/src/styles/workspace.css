@@ -1,0 +1,860 @@
+/* Workspace mode: the app sidebar folds into an icon rail beside the lesson and terminal. */
+@media (min-width: 761px) {
+  body[data-workspace] .app {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  body[data-workspace] .sidebar {
+    padding: 16px 8px;
+  }
+  body[data-workspace] .sidebar .brand {
+    justify-content: center;
+    padding: 6px 0;
+  }
+  body[data-workspace] .sidebar .brand span,
+  body[data-workspace] .sidebar-footer > span,
+  body[data-workspace] .sidebar .nav-count,
+  body[data-workspace] .now-learning {
+    display: none;
+  }
+  body[data-workspace] .sidebar nav button {
+    justify-content: center;
+    padding: 9px 0;
+    font-size: 0;
+  }
+  body[data-workspace] .sidebar nav button.selected::before {
+    left: 0;
+  }
+}
+body[data-workspace] .main-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+body[data-workspace] .main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  min-height: 0;
+}
+body[data-workspace] .section-nav {
+  display: none;
+}
+body[data-workspace] .topbar {
+  padding: 0 20px;
+  min-height: 54px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, var(--split)) 12px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.workspace-switch {
+  display: none;
+}
+.workspace-lesson {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+.workspace-header {
+  flex: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+}
+/* The compact lesson header: where you are, and the lessons either side. */
+.lesson-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding-right: 14px;
+}
+.lesson-bar-title {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 0 12px;
+}
+.lesson-bar-title .eyebrow {
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.lesson-bar-title h1 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 23px;
+  font-stretch: 78%;
+  font-weight: 720;
+  line-height: 1.12;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.lesson-bar .lesson-status {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lesson-bar-number {
+  --rail: 5px;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  min-width: 62px;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 36px;
+}
+.lesson-bar-title .eyebrow,
+.lesson-bar-title .text-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+}
+.lesson-bar-title .text-button {
+  gap: 5px;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 500;
+}
+.lesson-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.workspace-read {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.workspace-lesson-content {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 28px 28px 40px;
+}
+.workspace-panel-splitter {
+  flex: none;
+  position: relative;
+  height: 9px;
+  margin-bottom: -4px;
+  cursor: row-resize;
+  touch-action: none;
+  outline: none;
+  z-index: 2;
+}
+.workspace-panel-splitter::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.workspace-panel-splitter:hover::after,
+.workspace-panel-splitter:focus-visible::after,
+.workspace-panel-splitter.dragging::after {
+  background: var(--mark);
+}
+.workspace-panel {
+  flex: none;
+  display: flex;
+  min-height: 0;
+  border-top: 3px solid var(--ink);
+  background: var(--surface);
+}
+.workspace-panel.open {
+  flex-basis: var(--panel);
+}
+/* The task stays in view under the reading, so its steps and the lesson sit together. */
+.task-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  outline: none;
+}
+.task-panel > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.task-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px 28px;
+  scrollbar-gutter: stable;
+}
+.task-panel-body > * {
+  max-width: 764px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.task-panel-body > .prose > :first-child {
+  margin-top: 0;
+}
+.workspace-footer {
+  flex: none;
+  padding: 11px 20px 13px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-deep);
+}
+.lab-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.lab-bar .lab-state {
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.lab-bar .operation {
+  flex: 1;
+  margin: 0;
+}
+.lab-bar .operation button {
+  margin-left: 4px;
+}
+.lab-bar > button {
+  flex-shrink: 0;
+}
+.lab-bar > button + button {
+  margin-left: -8px;
+}
+.lab-bar-hint {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-splitter {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.workspace-splitter::after {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  background: var(--line);
+  transition: background 0.15s;
+}
+.workspace-splitter:hover::after,
+.workspace-splitter:focus-visible::after,
+.workspace.dragging .workspace-splitter::after {
+  background: var(--mark);
+}
+.workspace.dragging {
+  user-select: none;
+}
+.workspace.dragging .workspace-terminal {
+  pointer-events: none;
+}
+.workspace-terminal {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.workspace-rail {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .workspace.maximized {
+    grid-template-columns: 0 0 minmax(0, 1fr);
+  }
+  .workspace.maximized .workspace-lesson,
+  .workspace.maximized .workspace-splitter {
+    display: none;
+  }
+  .workspace.collapsed {
+    grid-template-columns: minmax(0, 1fr) 0 58px;
+  }
+  .workspace.collapsed .workspace-splitter,
+  .workspace.collapsed .workspace-terminal {
+    display: none;
+  }
+  .workspace.collapsed .workspace-rail {
+    grid-column: 3;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 12px 12px 12px 0;
+    padding: 14px 0;
+    writing-mode: vertical-rl;
+    font-size: 14px;
+  }
+  .workspace.collapsed .workspace-rail .nav-count {
+    margin: 0;
+    writing-mode: horizontal-tb;
+  }
+}
+@media (max-width: 1000px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .workspace-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .workspace-switch button {
+    min-height: 44px;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .workspace-switch button[aria-pressed="true"] {
+    border-bottom-color: var(--mark);
+    background: transparent;
+    color: var(--ink);
+  }
+  .workspace-switch .nav-count {
+    margin-left: 0;
+  }
+  .workspace-lesson,
+  .workspace-terminal {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .workspace-splitter {
+    display: none;
+  }
+  .workspace-terminal {
+    padding: 10px 12px 12px;
+  }
+  .workspace.show-lesson .workspace-terminal,
+  .workspace.show-terminal .workspace-lesson {
+    display: none;
+  }
+  /* One pane at a time: the reading and the task become a single scrolling column. */
+  .workspace-lesson {
+    overflow-y: auto;
+  }
+  .workspace-read,
+  .task-panel-body {
+    flex: none;
+    overflow: visible;
+  }
+  .workspace-panel.open {
+    flex-basis: auto;
+  }
+  .workspace-panel-splitter {
+    display: none;
+  }
+  .workspace-lesson-content {
+    padding: 22px 16px 28px;
+  }
+  .task-panel-body {
+    padding: 16px;
+  }
+  .workspace-header {
+    padding: 0;
+  }
+  .lesson-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-right: 4px;
+  }
+  .lesson-bar .lesson-status {
+    display: none;
+  }
+  .workspace-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 16px;
+  }
+  .lab-bar-hint,
+  .dock-layout {
+    display: none;
+  }
+}
+
+/* The dock: shell tabs, lab identity, and the terminal surface. */
+.dock {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--term-bg);
+}
+.dock-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-deep);
+}
+.dock-tabs {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Only the tabs scroll, so the new-shell button never covers a tab's close button. */
+.dock-tablist {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-tab {
+  flex-shrink: 0;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 6px 0 16px;
+  border: 0;
+  border-right: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.dock-tab:hover {
+  background: var(--surface-alt);
+}
+.dock-tab.selected {
+  background: var(--term-bg);
+  box-shadow: inset 0 4px 0 var(--mark);
+  color: var(--ink);
+  font-weight: 700;
+}
+.dock-title {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11.5px var(--mono);
+  color: var(--muted);
+}
+.dock-title::before {
+  content: "· ";
+}
+.dock-close {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--muted);
+  opacity: 0;
+}
+.dock-tab:hover .dock-close,
+.dock-tab.selected .dock-close {
+  opacity: 1;
+}
+.dock-close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.dock-new {
+  flex-shrink: 0;
+  min-height: 28px;
+  margin-left: 2px;
+}
+.dock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+.dock-dot.live {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.dock-actions > button.icon,
+.dock-menu-anchor > button.icon {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+}
+.dock-lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dock-lab code {
+  font: 11.5px var(--mono);
+  color: var(--muted);
+}
+.dock-lab.ready .dock-dot {
+  background: var(--green);
+}
+.dock-lab.failed .dock-dot {
+  background: var(--red);
+}
+.dock-lab:is(.preparing, .checking, .stopping, .cleaning) .dock-dot {
+  background: var(--amber);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dock-menu-anchor {
+  position: relative;
+}
+.dock-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 320px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: menu-in 0.12s ease-out;
+}
+.dock-menu hr {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+.dock-menu .eyebrow {
+  margin: 4px 10px 2px;
+}
+.dock-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 10px;
+  font-size: 14.5px;
+}
+.dock-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.dock-stepper output {
+  min-width: 26px;
+  text-align: center;
+  font: 12px var(--mono);
+}
+.dock-stepper button.icon {
+  min-height: 26px;
+  width: 26px;
+  padding: 0;
+}
+.dock-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+.dock-menu-item svg {
+  color: var(--muted);
+}
+.dock-menu-item.danger,
+.dock-menu-item.danger svg {
+  color: var(--red);
+}
+.dock-menu-details {
+  padding: 6px 10px;
+  font-size: 14.5px;
+}
+.dock-menu-details summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.dock-menu-details summary::-webkit-details-marker {
+  display: none;
+}
+.dock-menu-details summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 3px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.dock-menu-details[open] summary::before {
+  transform: rotate(45deg);
+}
+.dock-menu-details .mono {
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.dock-menu-details .terminal-launcher {
+  margin-top: 8px;
+}
+.dock-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--amber-soft);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.dock-banner > :first-child {
+  flex: 1;
+}
+.dock-banner.danger {
+  background: var(--red-soft);
+}
+.dock-banner button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.dock-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.console-view {
+  position: absolute;
+  inset: 0;
+}
+.console-view[hidden] {
+  display: none;
+}
+.console-surface {
+  position: absolute;
+  inset: 0;
+  /* The fit addon reads this width and height, so they must leave out the padding. */
+  box-sizing: content-box;
+  padding: 12px 4px 4px 16px;
+}
+.console-surface .xterm {
+  height: 100%;
+}
+.console-surface .xterm-viewport {
+  /* xterm.js paints this black, which shows as a line below the last full row. */
+  background-color: var(--term-bg);
+  scrollbar-width: thin;
+}
+.console-view.ended .console-surface {
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+.console-pill {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.console-find {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: menu-in 0.12s ease-out;
+}
+.console-find input {
+  width: 190px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg);
+  font: 12.5px var(--mono);
+}
+.console-find button.icon {
+  min-height: 28px;
+  width: 28px;
+  padding: 0;
+}
+.console-ended {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: rise 0.2s ease-out;
+}
+.console-ended p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 14.5px;
+}
+.console-ended span {
+  color: var(--muted);
+}
+.console-ended .button-row {
+  margin: 0;
+}
+.console-ended button {
+  font-size: 14.5px;
+}
+.dock-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--term-bg);
+  color: var(--muted);
+  font-size: 14.5px;
+  text-align: center;
+}
+.dock-empty strong {
+  color: var(--ink);
+  font: 740 25px/1.2 var(--display);
+  font-stretch: 78%;
+}
+.dock-empty button {
+  margin-top: 8px;
+}
+/* The bar drops detail as the terminal pane narrows: titles, then the lab ID, then the chip. */
+@container (max-width: 820px) {
+  .dock-title {
+    display: none;
+  }
+}
+@container (max-width: 640px) {
+  .dock-lab code {
+    display: none;
+  }
+}
+@container (max-width: 520px) {
+  .dock-lab {
+    display: none;
+  }
+}
+
+/* The task and its results share one panel under the reading. */
+.tabs {
+  display: flex;
+  gap: 24px;
+}
+.tabs button {
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: 720 20px/1.2 var(--display);
+  font-stretch: 79%;
+}
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--mark);
+  color: var(--ink);
+}
+.task-panel > header {
+  padding: 0 14px 0 28px;
+}
+.terminal-choice {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  font-size: 14.5px;
+}
+.terminal-command {
+  margin-top: 12px;
+}
+.terminal-command code {
+  display: block;
+  margin: 8px 0;
+  padding: 10px;
+  background: var(--code);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .task-panel > header {
+    padding-left: 16px;
+  }
+}

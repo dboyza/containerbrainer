@@ -1,4 +1,5 @@
 import { coursePhases, currentPractice, glossaryMatches } from "./learning";
+import { LoadBar, paintOf, two } from "./Load";
 import { UnitRow } from "./UnitRow";
 import type { Workbench } from "./useWorkbench";
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react";
@@ -16,6 +17,7 @@ export function CoursePage({ model }: { model: Workbench }) {
     continueUnit,
     library,
     openReference,
+    course,
   } = model;
   const terms = glossaryMatches(library?.glossary ?? [], search);
   const openModule = lesson?.module ?? continueUnit?.module ?? 0;
@@ -34,7 +36,6 @@ export function CoursePage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">THE COMPLETE LEARNING PATH</div>
         <h1>Your course</h1>
         <p className="intro">
           Start with the first lesson, or choose a topic you want to practice.
@@ -45,9 +46,33 @@ export function CoursePage({ model }: { model: Workbench }) {
       {!search && (
         <nav className="phase-jump" aria-label="Course phases">
           {phases.map((item) => (
-            <InPageLink key={item.phase} target={`phase-${item.phase}`}>
-              <span>0{item.phase}</span>
+            <InPageLink
+              key={item.phase}
+              target={`phase-${item.phase}`}
+              className={`paint-${item.phase}`}
+            >
               {item.title}
+              <span className="phase-stack" aria-hidden="true">
+                {catalog?.modules
+                  .filter((module) => module.phase === item.phase)
+                  .map((module) => {
+                    const own = course.filter(
+                      (unit) => unit.module === module.id,
+                    );
+                    return (
+                      <i
+                        key={module.id}
+                        className={
+                          own.length > 0 && own.every(practiced)
+                            ? "done"
+                            : module.id === continueUnit?.module
+                              ? "next"
+                              : ""
+                        }
+                      />
+                    );
+                  })}
+              </span>
             </InPageLink>
           ))}
         </nav>
@@ -110,6 +135,7 @@ export function CoursePage({ model }: { model: Workbench }) {
                 progress={state.progress[unit.id]}
                 onOpen={openLesson}
                 showModule
+                paint={paintOf(catalog?.modules, unit.module)}
               />
             ))
           ) : (
@@ -121,92 +147,84 @@ export function CoursePage({ model }: { model: Workbench }) {
         </section>
       ) : (
         phases.map(({ phase, title }) => {
-          const phaseUnits = units.filter(
-            (unit) =>
-              (unit.kind === "lesson" || unit.kind === "mission") &&
-              catalog?.modules.some(
-                (module) => module.id === unit.module && module.phase === phase,
-              ),
+          const phaseUnits = course.filter((unit) =>
+            catalog?.modules.some(
+              (module) => module.id === unit.module && module.phase === phase,
+            ),
           );
           const phaseDone = phaseUnits.filter(practiced).length;
           return (
-            <section className="course-phase" id={`phase-${phase}`} key={phase}>
-              <div className="section-heading">
-                <h2>
-                  <span className="phase-number">0{phase}</span>
-                  {title}
-                </h2>
-                <span
-                  className="phase-progress"
-                  aria-label={`${phaseDone} of ${phaseUnits.length} activities practiced`}
-                >
-                  <span className="module-progress-bar" aria-hidden="true">
-                    <span
-                      style={{
-                        width: `${(phaseDone / Math.max(phaseUnits.length, 1)) * 100}%`,
-                      }}
-                    />
-                  </span>
-                  {phaseDone} of {phaseUnits.length}
+            <section
+              className={`course-phase paint-${phase}`}
+              id={`phase-${phase}`}
+              key={phase}
+            >
+              <div className="phase-label">
+                <span className="stencil" aria-hidden="true">
+                  {phase}
+                </span>
+                <h2>{title}</h2>
+                <LoadBar
+                  units={phaseUnits}
+                  progress={state.progress}
+                  next={continueUnit?.id}
+                />
+                <span className="phase-progress">
+                  {phaseDone} of {phaseUnits.length} activities practiced
                 </span>
               </div>
-              {catalog?.modules
-                .filter((module) => module.phase === phase)
-                .map((module) => {
-                  const moduleUnits = units.filter(
-                    (unit) =>
-                      unit.module === module.id &&
-                      (unit.kind === "lesson" || unit.kind === "mission"),
-                  );
-                  const done = moduleUnits.filter(practiced).length;
-                  return (
-                    <details
-                      className={`module ${module.id === continueUnit?.module ? "here" : ""} ${moduleUnits.length > 0 && done === moduleUnits.length ? "done" : ""}`}
-                      key={module.id}
-                      open={module.id === openModule}
-                    >
-                      <summary>
-                        <span className="module-id">
-                          {String(module.id).padStart(2, "0")}
-                        </span>
-                        <span>
-                          <strong>{module.title}</strong>
-                          <span className="muted small">
-                            {module.topics.join(" · ")}
+              <div className="module-stack">
+                {catalog?.modules
+                  .filter((module) => module.phase === phase)
+                  .map((module) => {
+                    const moduleUnits = course.filter(
+                      (unit) => unit.module === module.id,
+                    );
+                    const done = moduleUnits.filter(practiced).length;
+                    return (
+                      <details
+                        className={`module ${module.id === continueUnit?.module ? "here" : ""}`}
+                        key={module.id}
+                        open={module.id === openModule}
+                      >
+                        <summary className="steel">
+                          <span className="stencil">{two(module.id)}</span>
+                          <span>
+                            <strong>{module.title}</strong>
+                            <span className="small">
+                              {module.topics.join(", ")}
+                            </span>
                           </span>
-                        </span>
-                        {moduleUnits.length > 0 && (
-                          <span
-                            className="module-progress"
-                            aria-label={`${done} of ${moduleUnits.length} activities practiced`}
-                          >
+                          {moduleUnits.length > 0 ? (
                             <span
-                              className="module-progress-bar"
-                              aria-hidden="true"
+                              className="module-progress"
+                              aria-label={`${done} of ${moduleUnits.length} activities practiced`}
                             >
-                              <span
-                                style={{
-                                  width: `${(done / moduleUnits.length) * 100}%`,
-                                }}
+                              {done}/{moduleUnits.length}
+                              <LoadBar
+                                units={moduleUnits}
+                                progress={state.progress}
+                                next={continueUnit?.id}
                               />
                             </span>
-                            {done}/{moduleUnits.length}
-                          </span>
-                        )}
-                        <ChevronDown size={17} />
-                      </summary>
-                      <div className="module-lessons">
-                        {moduleUnits.map(unitRow)}
-                        {!units.some((unit) => unit.module === module.id) && (
-                          <p className="development-note">
-                            This module is being authored in the current
-                            development build.
-                          </p>
-                        )}
-                      </div>
-                    </details>
-                  );
-                })}
+                          ) : (
+                            <span />
+                          )}
+                          <ChevronDown size={20} />
+                        </summary>
+                        <div className="module-lessons">
+                          {moduleUnits.map(unitRow)}
+                          {!units.some((unit) => unit.module === module.id) && (
+                            <p className="development-note">
+                              This module is being authored in the current
+                              development build.
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })}
+              </div>
             </section>
           );
         })

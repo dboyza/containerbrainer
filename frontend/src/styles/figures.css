@@ -1,0 +1,515 @@
+/* Teaching figures: solid plates on a drawing sheet, in the same materials as the app. */
+.lesson-figure {
+  margin: 34px 0 38px;
+  background: var(--surface-alt);
+  box-shadow: inset 0 7px 0 var(--paint, var(--line));
+}
+.lesson-figure:focus {
+  outline: none;
+}
+.lesson-figure header {
+  padding: 24px 26px 0;
+}
+.prose .lesson-figure h4 {
+  margin: 0;
+  font-size: 24px;
+  font-stretch: 77%;
+}
+.figure-canvas {
+  overflow-x: auto;
+  padding: 18px 22px 20px;
+}
+.figure-drawing {
+  display: block;
+  width: 100%;
+  min-width: 500px;
+  height: auto;
+  font-family: var(--font);
+  font-size: 13.5px;
+}
+.figure-drawing text {
+  fill: var(--ink-soft);
+}
+.figure-drawing .mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre;
+}
+.figure-drawing .fig-title {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-size: 16.5px;
+  font-stretch: 82%;
+  font-weight: 700;
+}
+.figure-drawing .fig-title.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.figure-drawing .fig-sub {
+  fill: var(--muted);
+  font-size: 13px;
+}
+.figure-drawing .fig-sub.mono {
+  font-size: 12px;
+}
+/* A plate has a solid lower edge, like the buttons, so a box reads as a thing. */
+.fig-box,
+.fig-image,
+.fig-tag,
+.fig-file {
+  --plate: var(--surface);
+  --rim: var(--line);
+}
+:is(.fig-box, .fig-image, .fig-tag, .fig-file, .fig-region).tone-focus {
+  --rim: var(--blue);
+  --plate: color-mix(in srgb, var(--blue) 17%, var(--surface));
+}
+:is(.fig-box, .fig-image, .fig-tag, .fig-file, .fig-region).tone-good {
+  --rim: var(--green);
+  --plate: color-mix(in srgb, var(--green) 15%, var(--surface));
+}
+:is(.fig-box, .fig-image, .fig-tag, .fig-file, .fig-region).tone-bad {
+  --rim: var(--red);
+  --plate: color-mix(in srgb, var(--red) 13%, var(--surface));
+}
+:is(.fig-box, .fig-image, .fig-tag, .fig-file, .fig-region).tone-warn {
+  --rim: var(--amber);
+  --plate: color-mix(in srgb, var(--amber) 15%, var(--surface));
+}
+:is(.fig-box, .fig-image, .fig-tag, .fig-file) :is(rect, path, ellipse) {
+  fill: var(--plate);
+  stroke: var(--rim);
+  stroke-width: 1.5;
+}
+:is(.fig-box, .fig-image) .fig-edge {
+  fill: color-mix(in srgb, var(--rim) 72%, var(--edge));
+  stroke: color-mix(in srgb, var(--rim) 72%, var(--edge));
+}
+.fig-box.dashed :is(rect, path, ellipse) {
+  stroke-dasharray: 5 4;
+}
+.fig-region {
+  --rim: var(--line);
+}
+.fig-region rect {
+  fill: color-mix(in srgb, var(--rim) 9%, transparent);
+  stroke: var(--rim);
+  stroke-width: 1.5;
+}
+.figure-drawing .fig-region text {
+  fill: var(--muted);
+  font-family: var(--display);
+  font-size: 14.5px;
+  font-stretch: 84%;
+  font-weight: 700;
+}
+.fig-arrow path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.fig-arrow.dashed path {
+  stroke-dasharray: 5 4;
+}
+.figure-drawing .fig-arrow text {
+  fill: var(--muted);
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--surface-alt);
+  stroke-linejoin: round;
+  stroke-width: 5px;
+}
+.fig-marker path {
+  fill: var(--muted);
+  stroke: none;
+}
+/* Terminals are dark in both themes, so typed commands always look like a terminal. */
+.fig-terminal rect {
+  fill: #17191a;
+  stroke: #3a4142;
+  stroke-width: 1.5;
+}
+.fig-terminal path {
+  stroke: #3a4142;
+}
+.fig-terminal circle {
+  fill: #5b6465;
+}
+.figure-drawing .fig-terminal-title {
+  fill: #a3aaa7;
+  font-size: 12px;
+}
+.figure-drawing :is(.fig-command, .fig-output) {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre;
+}
+.figure-drawing .fig-command {
+  fill: #ffd970;
+}
+.figure-drawing .fig-output {
+  fill: #c4cac5;
+}
+.figure-drawing .fig-label.size-small {
+  font-size: 13px;
+}
+.figure-drawing .fig-label.size-small.mono {
+  font-size: 12px;
+}
+.figure-drawing .fig-label.size-large {
+  font-family: var(--display);
+  font-size: 18px;
+  font-stretch: 82%;
+  font-weight: 700;
+}
+.figure-drawing .fig-label.size-large.mono {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-stretch: 100%;
+}
+.fig-code rect {
+  fill: var(--code);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.figure-drawing .fig-code text {
+  fill: var(--ink-soft);
+  white-space: pre;
+}
+.fig-arrow.tone-focus path {
+  stroke: var(--blue);
+}
+.fig-arrow.tone-good path {
+  stroke: var(--green);
+}
+.fig-arrow.tone-bad path {
+  stroke: var(--red);
+}
+.fig-arrow.tone-warn path {
+  stroke: var(--amber);
+}
+.fig-arrow.tone-muted path {
+  stroke: var(--line);
+}
+.fig-marker.tone-focus path {
+  fill: var(--blue);
+}
+.fig-marker.tone-good path {
+  fill: var(--green);
+}
+.fig-marker.tone-bad path {
+  fill: var(--red);
+}
+.fig-marker.tone-warn path {
+  fill: var(--amber);
+}
+.fig-marker.tone-muted path {
+  fill: var(--line);
+}
+.figure-drawing
+  :is(.tone-muted text, .fig-label.tone-muted, .fig-code text.tone-muted) {
+  fill: var(--muted);
+}
+.figure-drawing
+  :is(
+    .fig-label.tone-focus,
+    .fig-arrow.tone-focus text,
+    .fig-region.tone-focus text,
+    .fig-tag.tone-focus text,
+    .fig-code text.tone-focus
+  ) {
+  fill: var(--blue);
+}
+.figure-drawing
+  :is(
+    .fig-label.tone-good,
+    .fig-arrow.tone-good text,
+    .fig-region.tone-good text,
+    .fig-tag.tone-good text,
+    .fig-code text.tone-good
+  ) {
+  fill: var(--green);
+}
+.figure-drawing
+  :is(
+    .fig-label.tone-bad,
+    .fig-arrow.tone-bad text,
+    .fig-region.tone-bad text,
+    .fig-tag.tone-bad text
+  ) {
+  fill: var(--red);
+}
+.figure-drawing
+  :is(
+    .fig-label.tone-warn,
+    .fig-arrow.tone-warn text,
+    .fig-region.tone-warn text,
+    .fig-tag.tone-warn text
+  ) {
+  fill: var(--amber);
+}
+.fig-reveal {
+  transition: opacity 0.25s ease;
+}
+.fig-reveal.fig-hidden {
+  opacity: 0;
+}
+.figure-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 26px 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.figure-step-text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.figure-step-count {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.figure-step-text strong {
+  display: block;
+  font: 700 20px/1.25 var(--display);
+  font-stretch: 79%;
+}
+.prose .figure-step-text p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.figure-step-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.figure-step-controls > button {
+  min-width: 40px;
+  padding: 6px;
+}
+.figure-step-controls ol {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prose .figure-step-controls li {
+  margin: 0;
+  padding: 0;
+}
+.figure-step-controls ol button {
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.figure-step-controls ol button::after {
+  content: "";
+  width: 14px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.figure-step-controls ol button.current::after {
+  background: var(--mark);
+}
+.lesson-figure figcaption {
+  padding: 0 26px 20px;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.figure-steps + figcaption {
+  padding-top: 0;
+}
+.figure-terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 26px 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14.5px;
+}
+.figure-terms-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.figure-terms ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prose .figure-terms li {
+  margin: 0;
+  padding: 0;
+}
+button.figure-term {
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+button.figure-term:hover {
+  text-decoration-color: var(--mark);
+}
+.lesson-figure.figure-returned {
+  animation: figure-returned 2s ease-out;
+}
+@keyframes figure-returned {
+  from {
+    outline: 4px solid var(--mark);
+  }
+  to {
+    outline: 4px solid transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-figure.figure-returned {
+    outline: 4px solid var(--mark);
+  }
+}
+.figure-missing {
+  padding: 14px 18px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+/* Models the learner can operate, separate from the real lab. */
+.reconciliation-model {
+  padding: 26px 26px 22px;
+}
+.reconciliation-model .section-heading {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.reconciliation-model h3 {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-stretch: 77%;
+}
+.desired-state,
+.controller-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.controller-step {
+  justify-content: flex-start;
+}
+.controller-step button {
+  margin-left: auto;
+}
+.replica-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.replica-control button {
+  min-width: 38px;
+  padding: 6px;
+}
+.replica-control strong {
+  font: 740 21px/1 var(--display);
+  font-stretch: 78%;
+}
+.storage-policy {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.model-pods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.model-pod {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 4px 0 var(--edge);
+  line-height: 1.35;
+}
+.model-pod strong {
+  font: 700 18px/1.2 var(--display);
+  font-stretch: 80%;
+}
+.model-pod button {
+  min-height: 32px;
+  padding: 4px 11px;
+  font-size: 14px;
+}
+.model-pod label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+.model-pods > p {
+  margin: 0;
+}
+.storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.model-observation {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--mark-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.model-observation strong {
+  margin-right: 10px;
+}
+.prose .model-observation p {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .lesson-figure header {
+    padding: 22px 18px 0;
+  }
+  .figure-canvas {
+    padding: 14px 14px 16px;
+  }
+  .figure-steps,
+  .lesson-figure figcaption,
+  .figure-terms,
+  .reconciliation-model {
+    padding-inline: 18px;
+  }
+}

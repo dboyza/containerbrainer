@@ -1,10 +1,11 @@
 import { ArrowRight, CalendarClock } from "lucide-react";
 import { reviewDue, reviewNeeded } from "./learning";
+import { paintOf } from "./Load";
 import type { Workbench } from "./useWorkbench";
 import { UnitRow } from "./UnitRow";
 
 export function ReviewPage({ model }: { model: Workbench }) {
-  const { units, state, openLesson, navigate } = model;
+  const { units, state, catalog, openLesson, navigate } = model;
   const due = units.filter((unit) =>
     reviewDue(unit.revision, state.progress[unit.id]),
   );
@@ -19,10 +20,15 @@ export function ReviewPage({ model }: { model: Workbench }) {
         state.progress[b.id].review_at || "",
       ),
     );
+  // Reviews due on the same day share one heading.
+  const days = new Map<string, typeof upcoming>();
+  for (const unit of upcoming) {
+    const day = new Date(state.progress[unit.id].review_at!).toDateString();
+    days.set(day, [...(days.get(day) ?? []), unit]);
+  }
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">Spaced review</div>
         <h1>Come back and try it again.</h1>
         <p className="intro">
           Before reopening a lesson, see what you remember. Explain why your
@@ -35,7 +41,9 @@ export function ReviewPage({ model }: { model: Workbench }) {
       >
         <div className="section-heading">
           <h2>Ready to revisit</h2>
-          <span className="muted small">{due.length} activities</span>
+          <span className="muted small">
+            {due.length} {due.length === 1 ? "activity" : "activities"}
+          </span>
         </div>
         {due.length ? (
           due.map((unit) => (
@@ -51,6 +59,7 @@ export function ReviewPage({ model }: { model: Workbench }) {
                 progress={state.progress[unit.id]}
                 onOpen={openLesson}
                 showModule
+                paint={paintOf(catalog?.modules, unit.module)}
               />
             </div>
           ))
@@ -85,27 +94,33 @@ export function ReviewPage({ model }: { model: Workbench }) {
         </p>
       </details>
       {!!upcoming.length && (
-        <section className="panel review-list" aria-label="Upcoming reviews">
+        <section className="review-upcoming" aria-label="Upcoming reviews">
           <h2>Coming back later</h2>
-          {upcoming.map((unit) => (
-            <div key={unit.id}>
-              <p className="muted small">
-                {new Date(
-                  state.progress[unit.id].review_at!,
-                ).toLocaleDateString(undefined, {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </p>
-              <UnitRow
-                unit={unit}
-                progress={state.progress[unit.id]}
-                onOpen={openLesson}
-                showModule
-              />
-            </div>
-          ))}
+          {[...days].map(([day, dayUnits]) => {
+            const date = new Date(day);
+            const part = (options: Intl.DateTimeFormatOptions) =>
+              date.toLocaleDateString(undefined, options);
+            return (
+              <div className="review-day" key={day}>
+                <h3>
+                  <span>{part({ month: "short", day: "numeric" })}</span>{" "}
+                  {part({ weekday: "long" })}
+                </h3>
+                <div>
+                  {dayUnits.map((unit) => (
+                    <UnitRow
+                      key={unit.id}
+                      unit={unit}
+                      progress={state.progress[unit.id]}
+                      onOpen={openLesson}
+                      showModule
+                      paint={paintOf(catalog?.modules, unit.module)}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </section>
       )}
     </>

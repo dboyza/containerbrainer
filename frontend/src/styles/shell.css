@@ -1,0 +1,555 @@
+/* The gatehouse: navigation is dark steel in both themes, and the page is the yard. */
+.app {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.sidebar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 18px 14px 16px;
+  background:
+    linear-gradient(90deg, #00000000 calc(100% - 14px), #00000059), var(--gate);
+  color: var(--gate-ink);
+}
+.sidebar :focus-visible {
+  outline-color: var(--signal);
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 780 21px/1 var(--display);
+  font-stretch: 78%;
+  letter-spacing: -0.005em;
+}
+.brand-mark {
+  flex: none;
+}
+.drawer-close,
+.mobile-menu {
+  display: none;
+}
+.sidebar .icon {
+  color: var(--gate-ink);
+}
+.sidebar nav {
+  display: grid;
+  gap: 2px;
+}
+.sidebar nav button {
+  position: relative;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gate-muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+.sidebar nav button:hover {
+  background: #ffffff0f;
+  color: var(--gate-ink);
+}
+.sidebar nav button.selected {
+  background: linear-gradient(90deg, #ffffff1f, #ffffff0a);
+  color: #fff;
+  font-weight: 700;
+}
+.sidebar nav button.selected::before {
+  content: "";
+  position: absolute;
+  inset: 7px auto 7px 0;
+  width: 4px;
+  background: var(--signal);
+}
+.sidebar nav button.selected svg {
+  color: var(--signal);
+}
+.nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: var(--green);
+  color: #0b1a11;
+  font: 800 14px/1 var(--display);
+}
+:root[data-theme="light"] .nav-count {
+  background: #58d08c;
+}
+.now-learning {
+  --calm: 70%;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 19px 14px 20px;
+  border: 0;
+  background: var(--paint);
+  box-shadow: var(--shadow-steel);
+  color: #fff;
+  font-weight: 400;
+  text-align: left;
+}
+/* Too narrow for ribs that fade: faint ones run the whole length instead. */
+.now-learning::before {
+  opacity: 0.36;
+  mask-image: none;
+}
+.now-learning strong {
+  font: 740 19px/1.1 var(--display);
+  font-stretch: 78%;
+}
+.now-learning .small {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.now-learning .loadbar {
+  margin-top: 7px;
+}
+.sidebar-footer {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--gate-line);
+}
+.sidebar-footer > span {
+  padding: 0 12px;
+  color: var(--gate-muted);
+}
+.main-shell {
+  min-width: 0;
+}
+.topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 60px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg);
+}
+.topbar-start {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.breadcrumb .crumb:last-child {
+  flex: 0 1 auto;
+}
+.breadcrumb .crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+.breadcrumb strong {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.breadcrumb .text-button {
+  flex: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+.breadcrumb svg {
+  flex: none;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.searchbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(340px, 34vw);
+}
+.searchbox > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.searchbox input {
+  min-height: 38px;
+  padding: 6px 40px 6px 37px;
+  font-size: 15px;
+}
+.search-shortcut {
+  position: absolute;
+  right: 9px;
+}
+.search-clear {
+  position: absolute;
+  right: 2px;
+}
+.labs-menu,
+.dock-menu-anchor {
+  position: relative;
+}
+.labs-chip,
+.exam-clock {
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+.labs-chip.live svg {
+  color: var(--green);
+}
+button.exam-clock {
+  border-color: var(--signal-edge);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+button.exam-clock.low {
+  border-color: var(--red);
+  color: var(--red);
+}
+.popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: menu-in 0.14s ease-out;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.popover ul {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.popover li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 15px;
+}
+.labs-state {
+  color: var(--muted);
+  font-size: 14px;
+}
+.labs-state.ready {
+  color: var(--green);
+}
+.labs-state.failed {
+  color: var(--red);
+}
+.popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connection-indicator {
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 600;
+}
+.busy-bar {
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--signal) 0 9px,
+    #17191a 9px 18px
+  );
+  background-size: 25.46px 100%;
+  animation: busy 0.7s linear infinite;
+}
+@keyframes busy {
+  to {
+    background-position-x: 25.46px;
+  }
+}
+.main {
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 36px var(--gutter) 88px;
+}
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 30px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.section-nav button {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 8px 0 9px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+.section-nav button:hover {
+  color: var(--ink);
+}
+.section-nav button[aria-current="page"] {
+  border-bottom-color: var(--mark);
+  color: var(--ink);
+}
+.skip {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 700;
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+.toasts {
+  position: fixed;
+  z-index: 90;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 10px;
+  width: min(460px, calc(100vw - 32px));
+}
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px 12px 18px;
+  border-left: 7px solid var(--muted);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  font-size: 15px;
+  animation: rise 0.22s ease-out;
+}
+.banner.error {
+  border-color: var(--red);
+}
+.banner.success {
+  border-color: var(--green);
+}
+.banner.warning {
+  margin-bottom: 28px;
+  border-color: var(--amber);
+  box-shadow: var(--shadow-sheet);
+}
+.confirm-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+}
+.confirm-dialog[open] {
+  animation: rise 0.2s ease-out;
+}
+.confirm-dialog::backdrop {
+  background: #0b0d0ebf;
+}
+.confirm-body {
+  display: grid;
+  gap: 16px;
+  padding: 28px 30px 30px;
+}
+.confirm-body p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.confirm-phrase {
+  display: grid;
+  gap: 8px;
+}
+.confirm-body .button-row {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.connection {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  max-width: 620px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.connection p {
+  margin: 0;
+}
+.connection-command {
+  width: 100%;
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--gate);
+  color: var(--gate-ink);
+  font-size: 17px;
+}
+.scrim {
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  background: #0b0d0eb3;
+}
+@media (max-width: 1100px) {
+  :root {
+    --gutter: 28px;
+  }
+  .wide-only {
+    display: none !important;
+  }
+  .searchbox {
+    width: 250px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: 18px;
+  }
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(292px, 86vw);
+    visibility: hidden;
+    transform: translateX(-102%);
+    transition:
+      transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+      visibility 0.24s;
+  }
+  .sidebar.open {
+    visibility: visible;
+    transform: none;
+  }
+  .drawer-close,
+  .mobile-menu {
+    display: inline-flex;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-block: 8px;
+  }
+  .topbar-start {
+    flex: 1 1 0;
+  }
+  .topbar .searchbox {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .search-shortcut,
+  .wide-only {
+    display: none !important;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .main {
+    padding-top: 22px;
+    padding-bottom: 64px;
+  }
+  .section-nav {
+    gap: 0 22px;
+    margin-bottom: 28px;
+  }
+  .panel,
+  .lab-list {
+    padding: 20px 18px 22px;
+  }
+  .intro {
+    font-size: 17px;
+  }
+  .page-heading {
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+}
+@media (max-width: 480px) {
+  /* The chip keeps its icon and count; its full name stays for assistive technology. */
+  .labs-chip .chip-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.sidebar .icon:hover,
+.brand:hover,
+.now-learning:hover {
+  background: color-mix(in srgb, var(--paint), #fff 9%);
+}
+.section-nav button:hover {
+  background: none;
+}
+.popover h2 {
+  font-size: 21px;
+}

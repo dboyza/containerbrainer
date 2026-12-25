@@ -20,19 +20,20 @@ export function LabsMenu({ model }: { model: Workbench }) {
   if (!labs.length) return null;
   const running = labs.filter((item) => item.state !== "stopped");
   const ready = labs.filter((item) => item.state === "ready");
-  const summary = running.length
-    ? `${running.length} ${running.length === 1 ? "lab" : "labs"} running`
-    : `${labs.length} ${labs.length === 1 ? "lab" : "labs"} stopped`;
+  const count = running.length || labs.length;
+  const words = `${count === 1 ? "lab" : "labs"} ${running.length ? "running" : "stopped"}`;
   return (
     <div className="labs-menu" ref={anchor}>
       <button
         className={`labs-chip ${running.length ? "live" : ""}`}
         aria-expanded={open}
         aria-haspopup="dialog"
+        aria-label={`${count} ${words}`}
         onClick={() => setOpen(!open)}
       >
         <FlaskConical size={15} />
-        {summary}
+        <span>{count}</span>
+        <span className="chip-word">{words}</span>
       </button>
       {open && (
         <div
@@ -40,7 +41,7 @@ export function LabsMenu({ model }: { model: Workbench }) {
           role="dialog"
           aria-label="Labs on this computer"
         >
-          <div className="eyebrow">Labs on this computer</div>
+          <h2>Labs on this computer</h2>
           <ul>
             {labs.map((item) => (
               <li key={item.id}>

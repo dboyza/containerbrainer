@@ -1,13 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import { currentPractice } from "./learning";
 import { navigationSection, pageLabels } from "./navigation";
+import { LoadBar, paintOf, two } from "./Load";
 import type { Workbench } from "./useWorkbench";
-
-const two = (value: number) => String(value).padStart(2, "0");
 
 /** The path to the current page: the course, its phase, and the module for a lesson. */
 export function Breadcrumb({ model }: { model: Workbench }) {
-  const { page, lesson, catalog, navigate } = model;
+  const { page, lesson, catalog, examId, navigate } = model;
   const section = navigationSection(page, lesson?.kind === "incident");
   const module =
     page === "lesson" && lesson?.kind !== "incident"
@@ -21,6 +20,9 @@ export function Breadcrumb({ model }: { model: Workbench }) {
       : section === page
         ? []
         : [pageLabels[page]];
+  const exam =
+    page === "exams" && catalog?.exams.find((item) => item.id === examId);
+  if (exam) crumbs.push(exam.title);
   const root = section === "incidents" ? "Practice" : pageLabels[section];
   return (
     <nav className="breadcrumb" aria-label="Where you are">
@@ -63,23 +65,25 @@ export function NowLearning({ model }: { model: Workbench }) {
   const here = page === "lesson" && lesson?.id === continueUnit.id;
   return (
     <button
-      className="now-learning"
+      className={`now-learning steel ${paintOf(catalog?.modules, continueUnit.module) || "paint-0"}`}
       aria-label={`${here ? "Now learning" : state.last_unit ? "Continue" : "Start"}: ${continueUnit.title}`}
       onClick={() => void model.openLesson(continueUnit.id)}
     >
-      <span className="eyebrow">
+      <span className="small">
         {here ? "Now learning" : state.last_unit ? "Continue" : "Start here"}
       </span>
       <strong>{continueUnit.title}</strong>
       {module && siblings.length > 0 && (
         <>
-          <span className="small muted">
+          <span className="small">
             {two(module.id)} {module.title}
           </span>
-          <span className="module-progress-bar wide" aria-hidden="true">
-            <span style={{ width: `${(done / siblings.length) * 100}%` }} />
-          </span>
-          <span className="small muted">
+          <LoadBar
+            units={siblings}
+            progress={state.progress}
+            next={continueUnit.id}
+          />
+          <span className="small">
             {done} of {siblings.length} done in this module
           </span>
         </>

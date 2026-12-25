@@ -20,7 +20,7 @@ npm --prefix frontend run -s check
 npm --prefix frontend run -s test
 
 step "Figure screenshots"
-# Reference images are per platform because the interface uses system fonts.
+# Reference images are per platform because each system draws the same fonts slightly differently.
 platform="$(node -p process.platform)"
 if compgen -G "frontend/e2e/figures.spec.ts-snapshots/light/*-$platform.png" > /dev/null; then
   npm --prefix frontend run -s test:figures

@@ -4,12 +4,12 @@ export const TERMINAL_FONT = '"JetBrainsMono Nerd Font"';
 
 // Tuned beside the workbench palette; xterm also enforces a minimum contrast ratio.
 const dark: ITheme = {
-  background: "#0b0f14",
-  foreground: "#d6dde6",
-  cursor: "#58a6ff",
-  cursorAccent: "#0b0f14",
-  selectionBackground: "#1f6feb59",
-  selectionInactiveBackground: "#1f6feb2e",
+  background: "#111314",
+  foreground: "#dfe2dc",
+  cursor: "#ffc21f",
+  cursorAccent: "#111314",
+  selectionBackground: "#ffc21f47",
+  selectionInactiveBackground: "#ffc21f24",
   scrollbarSliderBackground: "#8b949e33",
   scrollbarSliderHoverBackground: "#8b949e55",
   scrollbarSliderActiveBackground: "#8b949e77",
@@ -32,12 +32,12 @@ const dark: ITheme = {
 };
 
 const light: ITheme = {
-  background: "#fbfcfd",
+  background: "#fbfcfa",
   foreground: "#1f2328",
-  cursor: "#0969da",
-  cursorAccent: "#fbfcfd",
-  selectionBackground: "#0969da33",
-  selectionInactiveBackground: "#0969da1f",
+  cursor: "#171c1e",
+  cursorAccent: "#fbfcfa",
+  selectionBackground: "#ffc21f80",
+  selectionInactiveBackground: "#ffc21f45",
   scrollbarSliderBackground: "#59636e33",
   scrollbarSliderHoverBackground: "#59636e55",
   scrollbarSliderActiveBackground: "#59636e77",

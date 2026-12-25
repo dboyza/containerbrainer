@@ -1,0 +1,448 @@
+/* Elements and the controls every page shares. */
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(38px, 4.6vw, 60px);
+  font-stretch: 74%;
+  font-weight: 760;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+  word-spacing: 0.07em;
+}
+h2 {
+  font-size: 27px;
+}
+h3 {
+  font-size: 20px;
+}
+h4 {
+  font-size: 17px;
+}
+p {
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+strong {
+  font-weight: 700;
+}
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+}
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+main:focus-visible,
+section:focus,
+[tabindex="-1"]:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 14px;
+}
+.intro {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+/* Buttons are key caps: a solid lower edge that goes down when pressed. */
+button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--button);
+  box-shadow: 0 2px 0 var(--edge);
+  color: var(--ink);
+  font: 600 15px/1.25 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--press),
+    transform var(--press),
+    box-shadow var(--press);
+}
+button svg {
+  flex-shrink: 0;
+}
+button:hover,
+.button-link:hover {
+  background: var(--surface-hover);
+}
+button:active:not(:disabled),
+.button-link:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--edge);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+button[aria-pressed="true"] {
+  border-color: var(--mark);
+  background: var(--mark-soft);
+}
+.primary,
+button.primary {
+  border-color: var(--signal-edge);
+  background: linear-gradient(var(--signal-high), var(--signal) 45%);
+  box-shadow:
+    inset 0 1px 0 #ffffff8c,
+    0 3px 0 var(--signal-edge),
+    0 8px 14px -6px #00000059;
+  color: var(--signal-ink);
+  font-weight: 700;
+}
+button.primary:hover {
+  background: linear-gradient(#ffe597, #ffce4a 45%);
+}
+button.primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 #ffffff8c;
+}
+/* A waiting primary action gives up its color, so it never looks ready. */
+button.primary:disabled {
+  border-color: var(--line);
+  background: var(--surface-alt);
+  box-shadow: none;
+  color: var(--muted);
+  opacity: 1;
+}
+.large {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: 18px;
+}
+.full {
+  width: 100%;
+}
+.small-button {
+  min-height: 30px;
+  padding: 4px 11px;
+  font-size: 13.5px;
+}
+button.danger {
+  border-color: color-mix(in srgb, var(--red) 55%, var(--line));
+  color: var(--red);
+}
+.confirm-dialog button.danger {
+  border-color: #6d120d;
+  background: var(--red-strong);
+  box-shadow: 0 3px 0 #6d120d;
+  color: #fff;
+}
+.text-button,
+.icon {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.text-button {
+  min-height: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 2px;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.text-button:hover {
+  background: transparent;
+  text-decoration-color: var(--mark);
+}
+.text-button.muted {
+  color: var(--muted);
+}
+.text-button.danger {
+  color: var(--red);
+}
+.icon {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px;
+  color: var(--ink-soft);
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+/* Fields are cut into the surface. */
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-deep);
+  box-shadow: inset 0 2px 3px #00000033;
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font);
+}
+:root[data-theme="light"] :is(input, select, textarea) {
+  background: #fff;
+  box-shadow: inset 0 2px 3px #1f2b2e1f;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  box-shadow: none;
+  accent-color: var(--mark);
+}
+label {
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+summary::marker {
+  color: var(--muted);
+}
+pre {
+  overflow-x: auto;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--code);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+kbd {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 var(--edge);
+  color: var(--muted);
+  font: 500 12px/1.4 var(--mono);
+}
+
+/* A sheet: flat paper with a shadow, never a rounded card. */
+.panel,
+.lab-list {
+  margin: 0 0 28px;
+  padding: 26px 30px 28px;
+  border-radius: 3px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+.panel > h2 {
+  margin-bottom: 14px;
+}
+.panel > :last-child {
+  margin-bottom: 0;
+}
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+}
+.page-heading {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 40px;
+}
+/* A small label names a group in plain type; it is never a headline's garnish. */
+.eyebrow {
+  color: var(--muted);
+  font: 600 14px/1.4 var(--font);
+}
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  color: var(--muted);
+  font: 700 13.5px/1.5 var(--display);
+  font-stretch: 84%;
+  white-space: nowrap;
+}
+.status-label.pass {
+  color: var(--green);
+}
+.status-label.fail {
+  color: var(--red);
+}
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.dot.pass {
+  background: var(--green);
+}
+.dot:is(.fail, .blocked) {
+  background: var(--red);
+}
+.dot.stale {
+  background: var(--amber);
+}
+.diagnostic {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 5px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.notice,
+.callout {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-left: 5px solid var(--mark);
+  background: var(--mark-soft);
+  font-size: 15px;
+}
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 56ch;
+  padding: 12px 0;
+}
+.empty-state > svg {
+  color: var(--muted);
+}
+.empty-state p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.explainer {
+  max-width: 76ch;
+  margin: 0 0 28px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.explainer p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+}
+.chip {
+  min-height: 32px;
+  padding: 3px 12px;
+  border-radius: 2px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -107,7 +107,17 @@ export function Box({
   const middle = y + h / 2;
   return (
     <g className={`fig-box tone-${tone} ${dashed ? "dashed" : ""}`}>
-      <rect x={x} y={y} width={w} height={h} rx="7" />
+      {!dashed && (
+        <rect
+          className="fig-edge"
+          x={x}
+          y={y + 4}
+          width={w}
+          height={h}
+          rx="2"
+        />
+      )}
+      <rect x={x} y={y} width={w} height={h} rx="2" />
       {title && (
         <text
           className={`fig-title ${mono ? "mono" : ""}`}
@@ -153,7 +163,7 @@ export function Region({
 }) {
   return (
     <g className={`fig-region tone-${tone}`}>
-      <rect x={x} y={y} width={w} height={h} rx="10" />
+      <rect x={x} y={y} width={w} height={h} rx="2" />
       <text x={x + 12} y={labelBelow ? y + h - 10 : y + 19}>
         {label}
       </text>
@@ -266,7 +276,7 @@ export function ImageStack({
             y={y + index * (height + 4)}
             width={w}
             height={height}
-            rx="4"
+            rx="1"
           />
           <text
             className="fig-sub"
@@ -299,7 +309,7 @@ export function Terminal({
   const h = 36 + lines.length * 19;
   return (
     <g className="fig-terminal">
-      <rect x={x} y={y} width={w} height={h} rx="7" />
+      <rect x={x} y={y} width={w} height={h} rx="3" />
       <path d={`M${x} ${y + 24}H${x + w}`} />
       <circle cx={x + 13} cy={y + 12} r="3.5" />
       <circle cx={x + 25} cy={y + 12} r="3.5" />
@@ -387,7 +397,7 @@ export function Tag({
   const left = anchor === "middle" ? x - width / 2 : x;
   return (
     <g className={`fig-tag tone-${tone}`}>
-      <rect x={left} y={y - 11} width={width} height={22} rx="11" />
+      <rect x={left} y={y - 11} width={width} height={22} rx="2" />
       <text className="mono" x={left + width / 2} y={y + 4} textAnchor="middle">
         {text}
       </text>
@@ -433,7 +443,7 @@ export function Code({
 }) {
   return (
     <g className="fig-code">
-      <rect x={x} y={y} width={w} height={lines.length * spacing + 16} rx="7" />
+      <rect x={x} y={y} width={w} height={lines.length * spacing + 16} rx="3" />
       {lines.map((line, index) => (
         <text
           key={`${index}-${line.text}`}

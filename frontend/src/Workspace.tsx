@@ -39,6 +39,7 @@ export function Workspace({
   unitId,
   runtime,
   retake,
+  paint = "",
   header,
   panel,
   panelOpen = true,
@@ -49,6 +50,8 @@ export function Workspace({
   unitId: string;
   runtime: string;
   retake: boolean;
+  /** The paint class of the activity's phase. */
+  paint?: string;
   header?: ReactNode;
   panel?: ReactNode;
   panelOpen?: boolean;
@@ -107,7 +110,7 @@ export function Workspace({
   return (
     <div
       ref={grid}
-      className={`workspace ${layout} ${dragging ? "dragging" : ""} show-${pane}`}
+      className={`workspace ${paint} ${layout} ${dragging ? "dragging" : ""} show-${pane}`}
       style={
         {
           "--split": `${split * 100}%`,

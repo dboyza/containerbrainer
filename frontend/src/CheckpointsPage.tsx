@@ -1,5 +1,6 @@
 import { Download, FolderArchive, ArrowRight } from "lucide-react";
 import { ContinueProject } from "./ContinueProject";
+import { paintOf, two } from "./Load";
 import type { Workbench } from "./useWorkbench";
 
 export function CheckpointsPage({ model }: { model: Workbench }) {
@@ -7,7 +8,6 @@ export function CheckpointsPage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">YOUR SAVED WORK</div>
         <h1>Your saved Dispatch projects.</h1>
         <p className="intro">
           When you pass a mission, ContainerBrainer saves a copy of your files
@@ -16,7 +16,7 @@ export function CheckpointsPage({ model }: { model: Workbench }) {
         </p>
       </div>
       {state.checkpoints.length > 0 && (
-        <section className="panel portfolio-export">
+        <section className="portfolio-export">
           <div>
             <h2>Your Dispatch portfolio</h2>
             <p className="muted">
@@ -30,57 +30,74 @@ export function CheckpointsPage({ model }: { model: Workbench }) {
           </a>
         </section>
       )}
-      <section className="panel">
-        <h2>Dispatch checkpoints</h2>
+      <section aria-labelledby="checkpoints-title">
+        <div className="section-heading">
+          <h2 id="checkpoints-title">Dispatch checkpoints</h2>
+        </div>
         {state.checkpoints.length ? (
-          state.checkpoints.map((item) => (
-            <article className="checkpoint-item" key={item.id}>
-              <div className="checkpoint-row">
-                <div>
-                  <span className="eyebrow">
-                    {item.independent
-                      ? "PASSED WITHOUT IN-APP HELP"
-                      : "PRACTICE WITH HELP"}
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p className="muted small">
-                    {new Date(item.created_at).toLocaleString()} · Revision{" "}
-                    {item.revision} · {item.file_count} source files
-                  </p>
-                  <p className="muted small">
-                    {item.excluded_count} files excluded. The archive manifest
-                    explains removed credential documents and excluded files.
-                  </p>
+          state.checkpoints.map((item) => {
+            const module = catalog?.units.find(
+              (unit) => unit.id === item.unit_id,
+            )?.module;
+            return (
+              <article
+                className={`checkpoint-item ${paintOf(catalog?.modules, module) || "paint-0"}`}
+                key={item.id}
+              >
+                <span className="checkpoint-stub stencil" aria-hidden="true">
+                  {module === undefined ? "" : two(module)}
+                </span>
+                <div className="checkpoint-row">
+                  <div>
+                    <span
+                      className={`status-label ${item.independent ? "pass" : ""}`}
+                    >
+                      {item.independent
+                        ? "Passed without in-app help"
+                        : "Practice with help"}
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p className="muted small">
+                      {new Date(item.created_at).toLocaleString()} · Revision{" "}
+                      {item.revision} · {item.file_count} source files
+                    </p>
+                    {item.excluded_count > 0 && (
+                      <p className="muted small">
+                        {item.excluded_count === 1
+                          ? "1 file excluded."
+                          : `${item.excluded_count} files excluded.`}{" "}
+                        The archive manifest explains removed credential
+                        documents and excluded files.
+                      </p>
+                    )}
+                  </div>
+                  <div className="button-row">
+                    <a
+                      className="button-link"
+                      href={`/api/checkpoints/${item.id}/download`}
+                      download
+                    >
+                      <Download size={16} /> Download checkpoint
+                    </a>
+                    <button
+                      className="text-button"
+                      onClick={() => void openLesson(item.unit_id)}
+                    >
+                      Review mission <ArrowRight size={15} />
+                    </button>
+                  </div>
                 </div>
-                <div className="button-row">
-                  <a
-                    className="button-link"
-                    href={`/api/checkpoints/${item.id}/download`}
-                    download
-                  >
-                    <Download size={16} /> Download checkpoint
-                  </a>
-                  <button
-                    className="text-button"
-                    onClick={() => void openLesson(item.unit_id)}
-                  >
-                    Review mission <ArrowRight size={15} />
-                  </button>
-                </div>
-              </div>
-              <details className="checkpoint-continue">
-                <summary>Continue in a later mission</summary>
-                <ContinueProject
-                  model={model}
-                  checkpoint={item.id}
-                  module={
-                    catalog?.units.find((unit) => unit.id === item.unit_id)
-                      ?.module ?? 24
-                  }
-                />
-              </details>
-            </article>
-          ))
+                <details className="checkpoint-continue">
+                  <summary>Continue in a later mission</summary>
+                  <ContinueProject
+                    model={model}
+                    checkpoint={item.id}
+                    module={module ?? 24}
+                  />
+                </details>
+              </article>
+            );
+          })
         ) : (
           <div className="empty-state">
             <FolderArchive size={36} />

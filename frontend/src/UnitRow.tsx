@@ -13,12 +13,15 @@ export function UnitRow({
   progress,
   onOpen,
   showModule = false,
+  paint = "",
   next = false,
 }: {
   unit: UnitSummary;
   progress?: Progress;
   onOpen: (id: string) => Promise<void>;
   showModule?: boolean;
+  /** The paint class of the activity's phase, shown with its module number. */
+  paint?: string;
   /** Marks the lesson the learner should continue with. */
   next?: boolean;
 }) {
@@ -26,10 +29,10 @@ export function UnitRow({
   const review = reviewDue(unit.revision, progress);
   return (
     <button
-      className={`unitrow ${next ? "next" : ""}`}
+      className={`unitrow ${paint} ${next ? "next" : ""}`}
       onClick={() => void onOpen(unit.id)}
     >
-      <span className={`unitstatus ${current ? "done" : ""}`}>
+      <span className={`unitstatus ${review ? "due" : current ? "done" : ""}`}>
         {review ? (
           <RotateCcw size={17} />
         ) : current ? (

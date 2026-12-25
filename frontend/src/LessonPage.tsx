@@ -14,7 +14,6 @@ import {
   Play,
   RotateCcw,
   ShieldCheck,
-  Terminal,
 } from "lucide-react";
 import { api, type UnitSummary } from "./api";
 import {
@@ -23,6 +22,7 @@ import {
   reviewDue,
   reviewNeeded,
 } from "./learning";
+import { paintOf, two } from "./Load";
 import { Results, Task, Understand } from "./LessonParts";
 import type { Workbench } from "./useWorkbench";
 import { Workspace } from "./Workspace";
@@ -80,7 +80,8 @@ export function LessonPage({ model }: { model: Workbench }) {
       )}
     </span>
   );
-  const eyebrow = `Module ${String(lesson.module).padStart(2, "0")} · ${KINDS[lesson.kind] ?? "Activity"}`;
+  const paint = paintOf(model.catalog?.modules, lesson.module) || "paint-0";
+  const kind = KINDS[lesson.kind] ?? "Activity";
   const back = (
     <button
       className="text-button muted"
@@ -115,11 +116,16 @@ export function LessonPage({ model }: { model: Workbench }) {
         runtime={lesson.runtime}
         retake={lesson.kind !== "lesson"}
         panelOpen={panelOpen}
+        paint={paint}
         header={
           <div className="lesson-bar">
-            {back}
+            <span className="lesson-bar-number steel doors stencil">
+              {two(lesson.module)}
+            </span>
             <div className="lesson-bar-title">
-              <span className="eyebrow">{eyebrow}</span>
+              <span className="eyebrow">
+                {back} <span aria-hidden="true">/</span> {kind}
+              </span>
               <h1>{lesson.title}</h1>
             </div>
             {status}
@@ -230,27 +236,34 @@ export function LessonPage({ model }: { model: Workbench }) {
     );
 
   return (
-    <div className="lesson-read">
-      <header className="lesson-heading">
+    <div className={`lesson-read ${paint}`}>
+      <header className="lesson-heading steel">
         {back}
-        <div className="eyebrow">{eyebrow}</div>
-        <h1>{lesson.title}</h1>
-        <p className="intro">{lesson.summary}</p>
-        <div className="metadata">
+        <span className="stencil" aria-hidden="true">
+          {two(lesson.module)}
+        </span>
+        <div>
           <span>
-            <Clock3 size={14} />
-            {lesson.minutes} min
+            Module {two(lesson.module)}: {kind}
           </span>
-          <span>
-            <Container size={14} />
-            {RUNTIMES[lesson.runtime] ?? lesson.runtime}
-          </span>
-          {status}
-          {position >= 0 && (
+          <h1>{lesson.title}</h1>
+          <p className="intro">{lesson.summary}</p>
+          <div className="metadata">
             <span>
-              {position + 1} of {sequence.length}
+              <Clock3 size={14} />
+              {lesson.minutes} min
             </span>
-          )}
+            <span>
+              <Container size={14} />
+              {RUNTIMES[lesson.runtime] ?? lesson.runtime}
+            </span>
+            {status}
+            {position >= 0 && (
+              <span>
+                {position + 1} of {sequence.length}
+              </span>
+            )}
+          </div>
         </div>
       </header>
       {review}
@@ -313,31 +326,32 @@ export function LessonPage({ model }: { model: Workbench }) {
         </article>
         <aside className="context-panel">
           <section className="lab-card" id="lab-controls">
-            <div className="eyebrow">Your lab</div>
-            <h3>
-              <Terminal size={18} /> {RUNTIMES[lesson.runtime]} lab
-            </h3>
-            <p className="small muted">
-              Prepare the lab when you are ready to try the task. A real shell
-              opens beside the lesson.
-              {lesson.runtime !== "docker" &&
-                " Another running cluster is paused first to save memory."}
-            </p>
-            <DownloadEstimate key={lesson.id} unitId={lesson.id} />
-            <button
-              className="primary full"
-              disabled={!!busy}
-              onClick={() => void perform("prepare")}
-            >
-              {busy ? (
-                <LoaderCircle className="spin" size={16} />
-              ) : (
-                <Play size={16} />
-              )}
-              Prepare lab
-            </button>
-            {busy === "prepare" && <OperationStatus model={model} />}
-            {lab?.error && <p className="diagnostic">{lab.error}</p>}
+            <div className="lab-door-front steel doors">
+              <h3>{RUNTIMES[lesson.runtime]} lab</h3>
+            </div>
+            <div className="lab-card-body">
+              <p className="small muted">
+                Prepare the lab when you are ready to try the task. A real shell
+                opens beside the lesson.
+                {lesson.runtime !== "docker" &&
+                  " Another running cluster is paused first to save memory."}
+              </p>
+              <DownloadEstimate key={lesson.id} unitId={lesson.id} />
+              <button
+                className="primary full"
+                disabled={!!busy}
+                onClick={() => void perform("prepare")}
+              >
+                {busy ? (
+                  <LoaderCircle className="spin" size={16} />
+                ) : (
+                  <Play size={16} />
+                )}
+                Prepare lab
+              </button>
+              {busy === "prepare" && <OperationStatus model={model} />}
+              {lab?.error && <p className="diagnostic">{lab.error}</p>}
+            </div>
           </section>
         </aside>
       </div>

@@ -1642,7 +1642,7 @@ export const security = {
           [184, 71],
           [236, 71],
         ]}
-        label="sign the digest"
+        label="sign"
         labelAt={[210, 58]}
       />
       <Region x={240} y={20} w={220} h={180} label="Registry" />

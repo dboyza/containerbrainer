@@ -155,7 +155,11 @@ function App() {
           </InPageLink>
           <aside id="sidebar" className={`sidebar ${railOpen ? "open" : ""}`}>
             <div className="sidebar-header">
-              <button className="brand" onClick={() => navigate("home")}>
+              <button
+                className="brand"
+                aria-label="ContainerBrainer"
+                onClick={() => navigate("home")}
+              >
                 <BrandMark />
                 <span>ContainerBrainer</span>
               </button>
@@ -414,30 +418,33 @@ function ConfirmContent({
   const blocked = !!dialog.requireText && typed.trim() !== dialog.requireText;
   return (
     <>
-      <h2>{dialog.title}</h2>
-      <p>{dialog.body}</p>
-      {dialog.requireText && (
-        <label className="confirm-phrase">
-          <span>
-            Type <strong>{dialog.requireText}</strong> to confirm
-          </span>
-          <input
-            value={typed}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => setTyped(event.target.value)}
-          />
-        </label>
-      )}
-      <div className="button-row">
-        <button onClick={onCancel}>Keep working</button>
-        <button
-          className={dialog.danger ? "danger" : "primary"}
-          disabled={blocked}
-          onClick={dialog.action}
-        >
-          {dialog.confirmLabel ?? "Continue"}
-        </button>
+      {dialog.danger && <div className="hazard" aria-hidden="true" />}
+      <div className="confirm-body">
+        <h2>{dialog.title}</h2>
+        <p>{dialog.body}</p>
+        {dialog.requireText && (
+          <label className="confirm-phrase">
+            <span>
+              Type <strong>{dialog.requireText}</strong> to confirm
+            </span>
+            <input
+              value={typed}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => setTyped(event.target.value)}
+            />
+          </label>
+        )}
+        <div className="button-row">
+          <button onClick={onCancel}>Keep working</button>
+          <button
+            className={dialog.danger ? "danger" : "primary"}
+            disabled={blocked}
+            onClick={dialog.action}
+          >
+            {dialog.confirmLabel ?? "Continue"}
+          </button>
+        </div>
       </div>
     </>
   );

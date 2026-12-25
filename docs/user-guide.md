@@ -27,6 +27,10 @@ The worker changes submitted text to uppercase and records a result; it is delib
 You do not need to write its Python code.
 The Overview page explains the project before you start.
 
+Each phase of the course has its own color, and each module is a numbered container in that color.
+The yard on the Overview page is your course: practiced modules are solid, and the crane holds the module that comes next.
+Select a container to open its lessons.
+
 The sidebar has five main pages: Overview, Your course, Practice, Your progress, and Lab manager.
 Your course includes the starting-point check, Practice holds troubleshooting and exams, and Your progress holds reviews and saved projects.
 Reference desk and Settings and data stay at the bottom of the sidebar.

@@ -1,8 +1,9 @@
 import { currentPractice, reviewDue } from "./learning";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Minus, RotateCcw } from "lucide-react";
+import { CourseLoad, two } from "./Load";
 import { UnitRow } from "./UnitRow";
 import type { Workbench } from "./useWorkbench";
-import type { UnitSummary } from "./api";
+import type { Progress, UnitSummary } from "./api";
 export function ProgressPage({ model }: { model: Workbench }) {
   const {
     state,
@@ -39,7 +40,6 @@ export function ProgressPage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">YOUR LEARNING RECORD</div>
         <h1>See what you’ve practiced.</h1>
         <p className="intro">
           A passing check means your lab met the task’s requirements. Missions
@@ -48,69 +48,73 @@ export function ProgressPage({ model }: { model: Workbench }) {
           later.
         </p>
       </div>
-      <div className="stats-grid">
-        <div className="stat">
-          <span>Practiced</span>
-          <strong>
-            {completed}
-            <small> of {model.course.length}</small>
-          </strong>
+      <div className="course-record">
+        <div className="record-figures">
+          <div>
+            <strong>{completed}</strong> of {model.course.length} practiced
+          </div>
+          <div>
+            <strong>{demonstrated}</strong> passed without in-app help
+          </div>
+          <button
+            className="text-button"
+            onClick={() => navigate("review")}
+            disabled={!due}
+          >
+            <strong>{due}</strong> due for review
+          </button>
         </div>
-        <div className="stat">
-          <span>Passed without in-app help</span>
-          <strong>{demonstrated}</strong>
-        </div>
-        <button
-          className="stat stat-link"
-          onClick={() => navigate("review")}
-          disabled={!due}
-        >
-          <span>Due for review</span>
-          <strong>{due}</strong>
-          {!!due && (
-            <span className="stat-action">
-              Review now <ArrowRight size={14} />
-            </span>
-          )}
-        </button>
+        <CourseLoad
+          modules={catalog?.modules ?? []}
+          course={model.course}
+          progress={state.progress}
+          next={model.continueUnit?.id}
+        />
       </div>
       <section className="progress-groups" aria-label="Your activity">
         <h2>Your activity by module</h2>
         {groups.length ? (
-          groups.map(({ module, all, shown }) => {
-            const done = all.filter((unit) =>
-              currentPractice(unit.revision, state.progress[unit.id]),
-            ).length;
-            return (
-              <details className="module" key={module.id}>
-                <summary>
-                  <span className="module-id">
-                    {String(module.id).padStart(2, "0")}
-                  </span>
-                  <span>
+          <>
+            <ul className="record-legend">
+              {LEGEND.map(([tone, label]) => (
+                <li key={label} className="paint-0">
+                  <RecordCell tone={tone} /> {label}
+                </li>
+              ))}
+            </ul>
+            {groups.map(({ module, all, shown }) => {
+              const done = all.filter((unit) =>
+                currentPractice(unit.revision, state.progress[unit.id]),
+              ).length;
+              return (
+                <details
+                  className={`record-row paint-${module.phase}`}
+                  key={module.id}
+                >
+                  <summary>
+                    <span className="paint-tile">{two(module.id)}</span>
                     <strong>{module.title}</strong>
-                    <span className="muted small">
-                      {shown.filter((unit) => all.includes(unit)).length} of{" "}
-                      {all.length} activities opened
+                    <span className="record-cells" aria-hidden="true">
+                      {all.map((unit) => (
+                        <RecordCell
+                          key={unit.id}
+                          tone={cellTone(unit, state.progress[unit.id])}
+                        />
+                      ))}
                     </span>
-                  </span>
-                  <span
-                    className="module-progress"
-                    aria-label={`${done} of ${all.length} activities practiced`}
-                  >
-                    <span className="module-progress-bar" aria-hidden="true">
-                      <span
-                        style={{ width: `${(done / all.length) * 100}%` }}
-                      />
+                    <span
+                      className="record-count"
+                      aria-label={`${done} of ${all.length} activities practiced`}
+                    >
+                      {done}/{all.length}
                     </span>
-                    {done}/{all.length}
-                  </span>
-                  <ChevronDown size={17} />
-                </summary>
-                <div className="module-lessons">{shown.map(unitRow)}</div>
-              </details>
-            );
-          })
+                    <ChevronDown size={18} />
+                  </summary>
+                  <div className="module-lessons">{shown.map(unitRow)}</div>
+                </details>
+              );
+            })}
+          </>
         ) : (
           <div className="empty-state">
             <h3>Nothing here yet.</h3>
@@ -122,5 +126,35 @@ export function ProgressPage({ model }: { model: Workbench }) {
         )}
       </section>
     </>
+  );
+}
+
+type Tone = "alone" | "done" | "due" | "open" | "new";
+const LEGEND: [Tone, string][] = [
+  ["alone", "Passed without in-app help"],
+  ["done", "Practiced"],
+  ["due", "Due for review"],
+  ["open", "Opened"],
+  ["new", "Not opened"],
+];
+
+function cellTone(unit: UnitSummary, progress?: Progress): Tone {
+  if (progress?.practiced && reviewDue(unit.revision, progress)) return "due";
+  if (progress?.demonstrated) return "alone";
+  if (progress?.practiced) return "done";
+  return progress?.viewed ? "open" : "new";
+}
+
+function RecordCell({ tone }: { tone: Tone }) {
+  return (
+    <span className={`record-cell ${tone}`} aria-hidden="true">
+      {tone === "due" ? (
+        <RotateCcw size={15} />
+      ) : tone === "alone" || tone === "done" ? (
+        <Check size={16} />
+      ) : tone === "open" ? (
+        <Minus size={14} />
+      ) : null}
+    </span>
   );
 }

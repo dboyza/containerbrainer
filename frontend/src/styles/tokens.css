@@ -1,0 +1,161 @@
+/*
+ * The container yard. Four materials make up every screen:
+ *   ground  the page itself, where reading and headings sit without a box
+ *   sheet   a flat manifest for lists, forms, and records
+ *   steel   painted, corrugated containers, colored by course phase
+ *   signal  one yellow, used only for the next thing to do and the current place
+ */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/Archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/AtkinsonHyperlegibleNext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+/* JetBrains Mono Nerd Font is bundled so the terminal and the code beside it match, offline. */
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  src: url("../fonts/JetBrainsMonoNerdFont-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  src: url("../fonts/JetBrainsMonoNerdFont-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+  /* Ground and sheets: asphalt under floodlights. */
+  --bg: #17191a;
+  --bg-deep: #101213;
+  --surface: #222526;
+  --surface-alt: #2d3132;
+  --surface-hover: #383d3e;
+  --button: #2d3132;
+  --ink: #f2f2ec;
+  --ink-soft: #d3d6d0;
+  --muted: #a3aaa7;
+  --line: #474d4e;
+  --line-soft: #333839;
+  --edge: #0b0c0d;
+  --code: #111314;
+  --term-bg: #111314;
+  /* Meaning. */
+  --blue: #7db8f5;
+  --green: #58d08c;
+  --green-soft: #58d08c1f;
+  --red: #ff7d6e;
+  --red-soft: #ff7d6e1f;
+  --red-strong: #b3261e;
+  --amber: #ffa94d;
+  --amber-soft: #ffa94d1f;
+  /* A place or a selection: visible against the ground in either theme. */
+  --mark: #ffc21f;
+  --mark-soft: #ffc21f1f;
+  --shadow-sheet:
+    0 1px 0 #ffffff0d inset, 0 1px 2px #00000066, 0 10px 24px -14px #000000b3;
+  --shadow-steel:
+    0 1px 1px #00000080, 0 5px 6px -2px #00000073, 0 18px 22px -14px #000000d9;
+  --shadow-float:
+    0 1px 0 #ffffff14 inset, 0 0 0 1px #00000080, 0 12px 18px -8px #00000099,
+    0 40px 60px -20px #000000cc;
+  /* Container paint, brighter where it is used as text on the ground. */
+  --paint-0-text: #b4c3c6;
+  --paint-1-text: #86baf2;
+  --paint-2-text: #5fcfc4;
+  --paint-3-text: #ff9f5e;
+  --paint-4-text: #ff9385;
+  --paint-5-text: #c1d163;
+
+  /* The same in both themes. */
+  --signal: #ffc21f;
+  --signal-high: #ffd970;
+  --signal-edge: #a87300;
+  --signal-ink: #1c1804;
+  --gate: #101213;
+  --gate-ink: #eceee8;
+  --gate-muted: #a0a8a6;
+  --gate-line: #2c3132;
+  --font: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", sans-serif;
+  --display: "Archivo", "Arial Narrow", var(--font);
+  --mono: "JetBrainsMono Nerd Font", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 4px;
+  --gutter: 48px;
+  --press: 90ms cubic-bezier(0.3, 0, 0.4, 1);
+  --settle: 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* The same yard on an overcast day. */
+  --bg: #dfe4e2;
+  --bg-deep: #ced5d3;
+  --surface: #fbfcfa;
+  --surface-alt: #eef1ef;
+  --surface-hover: #e2e7e5;
+  --button: #fbfcfa;
+  --ink: #171c1e;
+  --ink-soft: #313a3d;
+  --muted: #4f5a5d;
+  --line: #aab4b3;
+  --line-soft: #ccd4d2;
+  --edge: #a9b3b1;
+  --code: #eef1ef;
+  --term-bg: #fbfcfa;
+  --blue: #17589f;
+  --green: #0c6b3e;
+  --green-soft: #0c6b3e14;
+  --red: #b3261e;
+  --red-soft: #b3261e12;
+  --red-strong: #a3211a;
+  --amber: #8f4a00;
+  --amber-soft: #8f4a0014;
+  --mark: #171c1e;
+  --mark-soft: #ffc21f52;
+  --shadow-sheet:
+    0 1px 1px #1f2b2e26, 0 3px 5px -2px #1f2b2e1f, 0 14px 24px -16px #1f2b2e59;
+  --shadow-steel:
+    0 1px 1px #1f2b2e59, 0 5px 6px -2px #1f2b2e4d, 0 18px 22px -13px #1f2b2e80;
+  --shadow-float:
+    0 0 0 1px #1f2b2e1f, 0 12px 18px -8px #1f2b2e4d, 0 40px 60px -20px #1f2b2e80;
+  --paint-0-text: #46565b;
+  --paint-1-text: #17589f;
+  --paint-2-text: #0a625e;
+  --paint-3-text: #96420a;
+  --paint-4-text: #9a2b26;
+  --paint-5-text: #4c5a15;
+}
+
+/* One paint per course phase. White lettering passes 4.5:1 on every one. */
+.paint-0 {
+  --paint: #536469;
+  --paint-text: var(--paint-0-text);
+}
+.paint-1 {
+  --paint: #1d62b0;
+  --paint-text: var(--paint-1-text);
+}
+.paint-2 {
+  --paint: #0c726d;
+  --paint-text: var(--paint-2-text);
+}
+.paint-3 {
+  --paint: #b04e10;
+  --paint-text: var(--paint-3-text);
+}
+.paint-4 {
+  --paint: #a4322c;
+  --paint-text: var(--paint-4-text);
+}
+.paint-5 {
+  --paint: #5b691f;
+  --paint-text: var(--paint-5-text);
+}

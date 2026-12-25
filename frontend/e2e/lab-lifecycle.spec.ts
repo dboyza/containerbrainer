@@ -197,6 +197,8 @@ test('a Docker lab starts beside its task, survives everything in between, and c
     await expect(lab.dock).toBeHidden();
     await page.getByRole('button', { name: /Show the terminal, 1 shell open/ }).click();
     await expect(lab.dock).toBeVisible();
+    // Showing the terminal focuses it a frame later; let that land before moving away.
+    await expect(lab.dock.locator('.xterm-helper-textarea').first()).toBeFocused();
     await page.locator('.workspace-lesson').focus();
     await page.keyboard.press('Control+Backquote');
     await expect(lab.dock.locator('.xterm-helper-textarea').first()).toBeFocused();

@@ -15,6 +15,8 @@ This is a living document: keep it accurate, concise, durable, and deduplicated 
 - CKS preparation was added at the user's request on 2026-10-03; [the CKS track](docs/cks-track.md) is its design contract.
 - Keep all teaching, hints, assessment, and progress deterministic and local; include no AI, accounts, telemetry, or cloud service dependency.
 - Use a bold, polished visual design with accessible dark and light themes, and no gamification such as points, streaks, or confetti (user decision, 2026-11-14).
+- The look is a container yard: follow [the design guide](docs/design.md), with one paint per course phase and yellow only for the next step or the current place (2026-12-25).
+- Avoid generic styling: no gradient text or buttons, uppercase labels above headings, nested panels, or rows of equal cards (user request, 2026-12-25).
 - Keep a lesson's explanation and its task in view together beside the terminal; do not split them into tabs (user decision, 2026-11-14).
 - Show the learner's place on every page: the course path in the top bar, the next lesson in the sidebar, and the labs that exist on this computer.
 - A lesson becomes the place to continue when the learner stays on it, writes a note, or prepares its lab, not when they glance at it.

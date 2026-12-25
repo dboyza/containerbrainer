@@ -44,7 +44,6 @@ export function ReferencePage({ model }: { model: Workbench }) {
             )}
           </div>
         )}
-        <div className="eyebrow">Reference</div>
         <h1>A reference you can work with.</h1>
         <p className="intro">
           Look up an unfamiliar word or work through a short guide. You can
@@ -59,7 +58,6 @@ export function ReferencePage({ model }: { model: Workbench }) {
       >
         <button
           aria-pressed={!glossary}
-          className={!glossary ? "primary" : ""}
           onClick={() => setReferenceFocus(`primer/${primer.id}`)}
         >
           Foundations{" "}
@@ -67,7 +65,6 @@ export function ReferencePage({ model }: { model: Workbench }) {
         </button>
         <button
           aria-pressed={glossary}
-          className={glossary ? "primary" : ""}
           onClick={() => setReferenceFocus("term/")}
         >
           Glossary{" "}
@@ -79,7 +76,7 @@ export function ReferencePage({ model }: { model: Workbench }) {
       ) : (
         <div className="reference-layout">
           <label className="reference-mobile-picker">
-            <span className="eyebrow">CHOOSE A PRIMER</span>
+            <span className="eyebrow">Choose a primer</span>
             <select
               aria-label="Foundation primer"
               value={primer.id}
@@ -102,9 +99,9 @@ export function ReferencePage({ model }: { model: Workbench }) {
                 aria-current={item.id === primer.id ? "page" : undefined}
                 onClick={() => setReferenceFocus(`primer/${item.id}`)}
               >
-                <span className="eyebrow">{item.minutes} MIN READ</span>
                 <strong>{item.title}</strong>
                 <span className="small muted">{item.summary}</span>
+                <span className="small muted">{item.minutes} min read</span>
               </button>
             ))}
           </nav>
@@ -113,7 +110,7 @@ export function ReferencePage({ model }: { model: Workbench }) {
             aria-label={primer.title}
           >
             <span className="eyebrow">
-              FOUNDATION PRIMER · {primer.minutes} MIN
+              Foundation primer, {primer.minutes} min read
             </span>
             <Markdown key={primer.id}>{primer.content}</Markdown>
           </article>
@@ -163,16 +160,18 @@ function Glossary({ model }: { model: Workbench }) {
         {matching.map((term) => (
           <article
             key={term.id}
-            className="panel glossary-term"
+            className="glossary-term"
             id={`term-${term.id}`}
           >
             <h2>{term.term}</h2>
-            <p>{term.definition}</p>
-            <p className="term-caution">
-              <strong>Watch for</strong> {term.watch_for}
-            </p>
+            <div>
+              <p>{term.definition}</p>
+              <p className="term-caution">
+                <strong>Watch for:</strong> {term.watch_for}
+              </p>
+            </div>
             <div className="term-practice">
-              <span className="eyebrow">SEE IT IN PRACTICE</span>
+              <span className="eyebrow">See it in practice</span>
               {term.units.map((id) => {
                 const unit = catalog?.units.find((item) => item.id === id);
                 return (
@@ -188,13 +187,13 @@ function Glossary({ model }: { model: Workbench }) {
                   )
                 );
               })}
+              <button
+                className="text-button muted"
+                onClick={() => setReferenceFocus(`primer/${term.primer}`)}
+              >
+                <BookOpen size={15} /> Read the related primer
+              </button>
             </div>
-            <button
-              className="text-button muted"
-              onClick={() => setReferenceFocus(`primer/${term.primer}`)}
-            >
-              <BookOpen size={15} /> Read the related primer
-            </button>
           </article>
         ))}
       </div>

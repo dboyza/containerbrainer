@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, Activity } from "lucide-react";
+import { Search } from "lucide-react";
+import { paintOf } from "./Load";
 import type { Workbench } from "./useWorkbench";
 import { UnitRow } from "./UnitRow";
 
@@ -20,7 +21,6 @@ export function IncidentsPage({ model }: { model: Workbench }) {
   return (
     <>
       <div className="page-heading">
-        <div className="eyebrow">Troubleshooting practice</div>
         <h1>Follow the evidence.</h1>
         <p className="intro">
           A reported symptom, a real broken environment, and room to
@@ -28,16 +28,13 @@ export function IncidentsPage({ model }: { model: Workbench }) {
           project work.
         </p>
       </div>
-      <section className="panel incident-guide">
-        <Activity size={24} aria-hidden="true" />
-        <div>
-          <h2>Find the cause, then try a repair.</h2>
-          <p className="muted">
-            Read what is broken and what needs to stay working. Inspect the lab
-            before changing it. Use a hint if you get stuck, then try a fresh
-            attempt when you’re ready to work without help.
-          </p>
-        </div>
+      <section className="incident-guide">
+        <h2>Find the cause, then try a repair.</h2>
+        <p>
+          Read what is broken and what needs to stay working. Inspect the lab
+          before changing it. Use a hint if you get stuck, then try a fresh
+          attempt when you’re ready to work without help.
+        </p>
       </section>
       <section className="panel" aria-label="Incident scenarios">
         <div className="incident-filters">
@@ -73,6 +70,7 @@ export function IncidentsPage({ model }: { model: Workbench }) {
             progress={model.state.progress[unit.id]}
             onOpen={model.openLesson}
             showModule
+            paint={paintOf(model.catalog?.modules, unit.module)}
           />
         ))}
         {!visible.length && (
