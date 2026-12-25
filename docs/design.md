@@ -42,6 +42,7 @@ Keep steel for things that hold something: phases, modules, activities, and labs
 - Atkinson Hyperlegible Next is for reading.
   Its zeros are slashed and its letters are hard to confuse, which helps beside commands.
 - JetBrains Mono is for commands, code, and the terminal.
+  It also supplies the arrows, check marks, and crosses that the other two fonts lack.
 - Let size and weight build the hierarchy.
   Do not add an uppercase label above a heading.
 

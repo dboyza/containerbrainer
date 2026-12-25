@@ -85,8 +85,10 @@
   --gate-ink: #eceee8;
   --gate-muted: #a0a8a6;
   --gate-line: #2c3132;
-  --font: "Atkinson Hyperlegible Next", -apple-system, "Segoe UI", sans-serif;
-  --display: "Archivo", "Arial Narrow", var(--font);
+  --font:
+    "Atkinson Hyperlegible Next", "JetBrainsMono Nerd Font", -apple-system,
+    "Segoe UI", sans-serif;
+  --display: "Archivo", "JetBrainsMono Nerd Font", "Arial Narrow", var(--font);
   --mono: "JetBrainsMono Nerd Font", ui-monospace, Menlo, Consolas, monospace;
   --radius: 4px;
   --gutter: 48px;
