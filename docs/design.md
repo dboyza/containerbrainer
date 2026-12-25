@@ -46,6 +46,14 @@ Keep steel for things that hold something: phases, modules, activities, and labs
 - Let size and weight build the hierarchy.
   Do not add an uppercase label above a heading.
 
+## Logo
+
+- The logo is a yellow container drawn in the yard's projection.
+  One line forms the ribs of its side and folds like a brain, for the two halves of the name.
+- It is the one yellow thing that is not a next step or a current place.
+- `Brand.tsx` and `docs/assets/containerbrainer.svg` hold the same drawing; keep them the same.
+- `frontend/public/favicon.svg` is a simpler version with fewer, bolder folds, so it stays clear at 16 pixels.
+
 ## Depth, controls, and motion
 
 - Light comes from above: a thin highlight on top, a solid lower edge, and a shadow that falls straight down.

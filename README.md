@@ -1,10 +1,12 @@
 <p align="center">
-  <img src="docs/assets/containerbrainer.svg" width="88" height="88" alt="ContainerBrainer container workbench logo">
+  <img src="docs/assets/containerbrainer.svg" width="88" height="88" alt="ContainerBrainer logo: a yellow shipping container">
 </p>
 <h1 align="center">ContainerBrainer</h1>
 <p align="center"><strong>Learn Docker and Kubernetes by operating a real system.</strong></p>
 <p align="center">A personal learning workbench for macOS, Linux, and Windows through WSL 2, with browser lessons beside a real terminal and an evolving Dispatch application.</p>
 <p align="center"><a href="#start-learning">Start learning</a> · <a href="docs/user-guide.md">User guide</a> · <a href="docs/curriculum.md">Curriculum</a> · <a href="docs/runtime-evidence.md">Runtime evidence</a></p>
+
+[![The ContainerBrainer overview: the course drawn as a yard of stacked containers, with a crane lifting the next module](docs/assets/overview.png)](docs/assets/overview.png)
 
 ## Start learning
 

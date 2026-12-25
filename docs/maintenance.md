@@ -35,6 +35,8 @@ Neither has arrows, check marks, or crosses, so JetBrains Mono comes next in bot
 Figures use these fonts too, so replacing one changes every reviewed figure image.
 [Interface design](design.md) explains how the colors, type, and surfaces fit together.
 
+The README image `docs/assets/overview.png` shows the overview of a new, empty profile, in the dark theme, cropped to the top 720 of 1440 by 1000 pixels.
+Recapture it after visible changes to the overview, the sidebar, or the logo.
 The README image `docs/assets/workbench.png` shows a real passing `m01-processes` lab beside its terminal, in the dark theme at 1440 by 1000 pixels.
 Recapture it from a disposable profile after visible workspace changes: start Dispatch in the terminal, request `/healthz`, and choose **Check work**.
 
