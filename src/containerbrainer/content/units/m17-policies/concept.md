@@ -8,7 +8,8 @@ Rules about content belong to **admission control**.
 
 Every request that creates or changes an object passes through several stages in the API server.
 It is authenticated, then authorized, then handed to admission controllers, and only then stored.
-An admission controller can change the object, called mutating, or check it and refuse it, called validating.
+An admission controller is a check that runs at that last stage before storage.
+A **mutating** one can change the object, and a **validating** one can only accept or refuse it.
 You have already used one validating admission controller: Pod Security Admission, which enforces the Restricted standard.
 
 ```figure
@@ -40,9 +41,12 @@ spec:
     message: Every container needs a memory limit.
 ```
 
-`matchConstraints` says which requests the policy looks at, here creating or updating Deployments.
-The expression reads like a sentence: for all containers `c`, `c` has resources, has limits, and its limits include `memory`.
-When it is false, the request fails the check and the message explains why.
+- `matchConstraints` says which requests the policy looks at, here creating or updating Deployments.
+- `expression` reads like a sentence: for all containers `c`, `c` has resources, has limits, and its limits include `memory`. When it is false, the request fails the check.
+- `message` is what the person making the request sees when the check fails.
+- `failurePolicy: Fail` refuses the request if the rule itself cannot be evaluated, for example because of a mistake in the expression.
+
+The `>-` after `expression:` is YAML for “the indented lines below are one long line of text”.
 
 A policy on its own does nothing.
 A **ValidatingAdmissionPolicyBinding** puts it into effect and says where and how:
@@ -63,7 +67,7 @@ spec:
 
 `validationActions` decides what a failed check does: `Deny` refuses the request, `Warn` lets it through with a warning, and `Audit` only records it in the audit log.
 `matchResources` narrows where the binding applies; without it, the binding applies to the whole cluster.
-Every namespace carries the label `kubernetes.io/metadata.name` with its own name, which makes selecting one namespace easy.
+The `kubernetes.io/metadata.name` label is the automatic one you used in the NetworkPolicy lesson.
 
 ## Test without creating anything
 
@@ -79,13 +83,13 @@ A warning starts with `Warning:` and the command still succeeds.
 
 ## The situation in this lab
 
-The platform team wrote the policy in `policy.yaml`, but limitless Deployments are still being created in `dispatch`.
+The platform team wrote the policy in `policy.yaml`, but Deployments without a memory limit are still being created in `dispatch`.
 The policy is correct; the binding is not.
 It only warns, and it has no namespace selection, so it would also apply to the `sandbox` namespace, where experiments are allowed to skip limits.
 
 ## Fix it
 
-1. Try the dry run above in `dispatch` and in `sandbox`, and read what each returns.
+1. Try the dry run above, then repeat it with `-n sandbox`, and read what each returns.
 2. In `policy.yaml`, change the binding to `validationActions: [Deny]`.
 3. Add `matchResources.namespaceSelector` so the binding applies only to `dispatch`.
 4. Run `sh run.sh`, then repeat both dry runs.

@@ -1,6 +1,6 @@
 ## Confine the document processor with AppArmor
 
-The processor in `processing` parses untrusted files as root, with no AppArmor profile.
+The processor in `processing` parses untrusted files as root, with only the container runtime's general-purpose AppArmor profile.
 
 1. Confirm it can write to `/etc` inside its container.
 2. Install and load the supplied `brainer-processor` profile on both nodes, so it also survives a reboot.

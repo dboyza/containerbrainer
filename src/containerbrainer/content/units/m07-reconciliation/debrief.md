@@ -9,4 +9,4 @@ Then explain why two Pods on this one node would both be affected if the node st
 
 A passing check confirms two working copies owned by this Deployment, a working Service, and that the ReplicaSet replaced a Pod you removed.
 It cannot tell whether you watched the replacement appear.
-If you only deleted the Pod and checked, delete another one and watch it with kubectl get pods --watch before moving on.
+If you only deleted the Pod and checked, delete another one and watch its replacement with `kubectl get pods -w` before moving on.

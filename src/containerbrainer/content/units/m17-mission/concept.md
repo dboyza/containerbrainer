@@ -1,7 +1,7 @@
 ## Secure, and still working
 
-This mission combines the whole security module.
-Four separate controls protect Dispatch, and each one is currently weaker than it should be:
+This mission combines four controls from the security module.
+Each one protects Dispatch, and each one is currently weaker than it should be:
 
 - **API permissions**: an identity can read Secrets it does not need.
 - **Network rules**: a frontend peer is too broad, and DNS is only partly allowed.

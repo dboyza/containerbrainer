@@ -1,6 +1,7 @@
 ## What you delivered
 
-Dispatch now runs an exact, published release; its application containers are locked down; background jobs finish; and you have shown that a backup really restores.
+Dispatch now runs an exact, published release, and background jobs finish.
+Its application containers are locked down, and you have shown that a backup really restores.
 Your runbook explains how someone else can repeat all of it.
 
 Check your understanding:

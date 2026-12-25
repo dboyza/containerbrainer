@@ -20,22 +20,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: One member of a three-voter etcd cluster is down, and two voters are healthy. What else is
-    necessary for a client write?
+  question: One of three etcd members is down, and the other two are healthy. What else does kubectl need
+    before it can change something?
   options:
-  - A working route to an API server connected to the surviving majority.
-  - Removing the failed member from membership immediately.
-  - Disabling API certificate verification.
+  - A route to an API server that is still running.
+  - The failed member removed from the member list.
+  - Certificate checks turned off.
   correct: 0
-  explanation: The surviving majority can accept writes, but clients still need a route to an API server
-    connected to it.
+  explanation: Two of three members are a majority, so etcd can accept the change. The request must still
+    reach a working API server first.
 hints:
-- Inspect primary CRI containers and the worker load balancer before assuming the surviving datastore
-  is unavailable.
-- The first control plane is down on purpose, but the other two still have quorum; the load balancer must
-  send traffic to at least one of them.
-- Render lb-config, install it as the worker guest HAProxy configuration, validate syntax, and reload
-  HAProxy while leaving the primary outage in place.
+- Look at the server lines in /etc/haproxy/haproxy.cfg on the worker. Which control-plane nodes can HAProxy
+  send traffic to?
+- The first control-plane node is down on purpose. The load balancer must know about at least one of the
+  other two.
+- Write lb-config to haproxy.cfg, copy it to /etc/haproxy/haproxy.cfg on the worker with sudo tee, check
+  it with haproxy -c -f, and reload HAProxy.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster/
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/
@@ -62,9 +62,9 @@ prepare:
   timeout: 150
 checks:
 - id: bootstrap-outage
-  title: The primary’s API server and etcd are still stopped
-  explanation: The lesson proves failover, so the primary control-plane node’s API server and etcd must
-    stay stopped.
+  title: The first node’s API server and etcd are still stopped
+  explanation: The lesson proves that the cluster survives without them, so the API server and etcd on
+    the first control-plane node must stay stopped.
   command:
     args:
     - python
@@ -76,12 +76,12 @@ checks:
   json_path:
   - outage
   expected: 'true'
-  diagnostic: 'The primary’s API server or etcd is running again. Leave their manifests outside /etc/kubernetes/manifests
-    on the primary: this exercise is about working without them.'
+  diagnostic: 'The API server or etcd is running again on the first control-plane node. Keep their manifests
+    outside /etc/kubernetes/manifests there: this exercise is about working without them.'
 - id: bootstrap-quorum
-  title: The two surviving etcd members are healthy, and all three remain members
-  explanation: The surviving etcd members must report healthy, and the membership must still list all
-    three original voters.
+  title: Two etcd members are healthy, and all three are still listed
+  explanation: The two remaining etcd members must report that they are healthy, and the member list must
+    still hold all three.
   command:
     args:
     - python
@@ -93,11 +93,12 @@ checks:
   json_path:
   - quorum
   expected: 'true'
-  diagnostic: Quorum is not as required. Do not remove the failed member. If a surviving member is unhealthy,
+  diagnostic: The etcd group is not as required. Do not remove the failed member. If one of the other two is unhealthy,
     check its etcd container with sudo crictl ps and sudo crictl logs on that control-plane VM.
 - id: bootstrap-endpoint
   title: The load-balanced API accepts a write
-  explanation: Through the shared endpoint, ContainerBrainer must be able to create, read, and delete a ConfigMap.
+  explanation: Through the load balancer’s address, ContainerBrainer must be able to create, read, and
+    delete a ConfigMap.
   command:
     args:
     - python
@@ -109,7 +110,7 @@ checks:
   json_path:
   - endpoint
   expected: 'true'
-  diagnostic: Requests through the shared endpoint still fail. Check /etc/haproxy/haproxy.cfg on the worker
+  diagnostic: Requests through the load balancer still fail. Check /etc/haproxy/haproxy.cfg on the worker
     lists at least one healthy control-plane API server with check, validate it with sudo haproxy -c -f
     /etc/haproxy/haproxy.cfg, and reload HAProxy.
 - id: bootstrap-workflow
@@ -127,8 +128,8 @@ checks:
   json_path:
   - workflow
   expected: 'true'
-  diagnostic: A cross-node job did not complete. Make sure sh bootstrap.sh finished, then check kubectl
-    get pods -o wide for anything not ready, and read kubectl logs deployment/worker.
+  diagnostic: A cross-node job did not complete. Make sure kubectl get --raw=/readyz prints ok, then check
+    kubectl get pods -o wide for anything not ready, and read kubectl logs deployment/worker.
 capabilities:
 - limactl
 - kubectl

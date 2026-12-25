@@ -7,11 +7,11 @@ Dispatch now has four kinds of workload, each with the controller that suits it:
 - a node agent, which must run on every node;
 - a maintenance task, which must run on a schedule and finish.
 
-In this mission all of them are broken in some way.
+In this mission, more than one of them is broken.
 There are no step-by-step commands; use what you learned in this module.
 Take each controller in turn: look at what it asks for, what is actually running, and why they differ.
 
-Remember that a list of green Pods is not the goal.
+Remember that a list of running Pods is not the goal.
 Submit a real job and watch it finish, and check the maintenance task’s row in the database.
 
 ## A limitation to write down

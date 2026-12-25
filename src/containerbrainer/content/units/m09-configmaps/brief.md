@@ -8,7 +8,8 @@ The `dispatch-settings` ConfigMap holds `environment: learning` and the correct 
 4. Run `sh run.sh`, wait for the rollout, and check `/config` through the Service.
 5. Choose **Check work**.
 
-Optional experiment: change the banner in the ConfigMap with `kubectl edit configmap dispatch-settings`, then request `/config` every few seconds, for up to two minutes, until it changes.
+Optional experiment: change the banner with `KUBE_EDITOR=nano kubectl edit configmap dispatch-settings`.
+Then request `/config` every few seconds, for up to two minutes, until it changes.
 Do not restart anything.
-Put the original banner back before checking.
+Run `sh run.sh` to put the original banner back, and wait until `/config` shows it before checking.
 Think about why the same experiment would not work for `DISPATCH_ENV`.

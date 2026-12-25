@@ -11,7 +11,8 @@ That is not encryption: anyone who can read the Secret can decode it in one comm
 ```figure
 secret-encoding
 ```
-Real protection comes from who is allowed to read Secrets, encrypting the cluster’s storage, and the application not printing them.
+
+Real protection comes from limiting who may read Secrets, encrypting the cluster’s storage, and writing applications that never print them.
 The security modules look at those controls.
 
 ## Creating a Secret
@@ -51,11 +52,16 @@ volumes:
 
 Here the Secret’s `password` key becomes a file called `password` in whatever folder the volume is mounted at.
 `defaultMode` sets the files’ permissions; `0444` means read-only for everyone.
-When Kubernetes prints the YAML back, it shows the same value in decimal, `292`, which looks odd but means the same thing.
+The digits work as in the file permissions lesson in module 4.
+Kubernetes prints the same value back in decimal, as `292`, and this lab’s `platform.yaml` uses that form too.
 
-Files are usually the safer choice: environment variables are easy to leak through logs and error reports, and, as with ConfigMaps, they never update while the container runs.
+Files are usually the safer choice.
+Environment variables are easy to leak through logs and error reports.
+As with ConfigMaps, they also never update while the container runs.
 
-To put several sources in one folder, use a **projected** volume.
+## Several sources in one folder
+
+This lab does not need it, but the exams may ask for a **projected** volume.
 It combines Secrets, ConfigMaps, and a few other sources into a single mount:
 
 ```yaml
@@ -92,19 +98,38 @@ kubectl describe pod POD_NAME
 ```
 
 `describe secret` lists key names and sizes, never values.
+Replace `POD_NAME` with an API Pod that says `ContainerCreating`.
 The Events at the bottom of `describe pod` explain why a volume could not be mounted.
+Here they include `references non-existent secret key: missing-password`.
 
 After fixing the key and running `sh run.sh`, confirm the file exists and the API can reach its database:
 
 ```sh
 kubectl rollout status deployment/dispatch --timeout=90s
 kubectl exec deployment/dispatch -c api -- test -r /var/run/dispatch/password && echo readable
-kubectl logs deployment/dispatch --tail=20
+kubectl port-forward service/dispatch 18080:8080 &
 ```
 
 `test -r` checks the file is readable without showing its contents.
+Wait for `Forwarding from 127.0.0.1:18080`, then ask whether the API is ready, and give it a job:
+
+```sh
+curl http://127.0.0.1:18080/readyz
+curl -H 'Content-Type: application/json' -d '{"title":"secret works"}' http://127.0.0.1:18080/jobs
+curl http://127.0.0.1:18080/jobs
+kill %1
+```
+
+The first answer should include `"database": "available"`.
+The last should list your job with the status `done`; run it again if the job is still `queued`.
 
 ## Changing a password is more than editing a Secret
 
 If this password changed, PostgreSQL itself would need the new password too, and the API would need to pick it up.
 Coordinating that is called **credential rotation**, and a later security lesson practices it.
+
+## If something goes wrong
+
+- **The Pod stays in `ContainerCreating`**: the volume still asks for a key the Secret does not have. Compare `key` in `platform.yaml` with the names in `kubectl describe secret`.
+- **The Pod is `Running` but stays `0/1`**: the API started but cannot log in to its database. Check that `path` is `password`, because the API looks for that exact file name.
+- **`rollout status` keeps waiting**: the new Pods are not ready yet. Read their status with `kubectl get pods` while it waits.

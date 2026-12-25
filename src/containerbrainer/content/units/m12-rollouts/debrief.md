@@ -1,7 +1,7 @@
 ## Two places to fix
 
 `rollout undo` restored the running Deployment; editing `platform.yaml` stopped the next apply from breaking it again.
-Because the update could not remove old Pods until new ones were ready, users kept being served throughout.
+The new update settings mean the next bad image would leave both old Pods serving while the new one fails.
 
 Check your understanding:
 With four replicas, `maxSurge: 1` and `maxUnavailable: 1`, what is the most Pods that can exist, and the fewest that must be available, during an update?

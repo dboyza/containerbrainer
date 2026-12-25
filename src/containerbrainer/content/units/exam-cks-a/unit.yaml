@@ -183,11 +183,12 @@ checks:
   json_path:
   - binaries
   expected: 'true'
-  diagnostic: Review sha512sum -c against the official checksums.
+  diagnostic: Review sha512sum -c against the official checksums. An extra file in the staged folder also
+    counts as not matching.
 - id: cksa-audit
   title: Auditing is on and the reader is identified
   explanation: The API server must write a rotated audit log, Secret access must be logged at Metadata
-    only, and finding.txt must name the reader.
+    only, and finding.txt must hold only the reader’s full username.
   command:
     args:
     - python
@@ -199,7 +200,8 @@ checks:
   json_path:
   - audit
   expected: 'true'
-  diagnostic: Review audit policy order, the audit flags and mounts, and filtering the log.
+  diagnostic: Review audit policy order, the audit flags and their mounts, and how to filter the log.
+    The log path must be the same in the container and on the node.
 - id: cksa-preserved
   title: The original cluster and its data are still there
   explanation: The namespace, Node objects, marker ConfigMap, and the stored job must all be the originals.

@@ -1,10 +1,13 @@
 # Exam technique for the CKA, CKAD, and CKS
 
-The CKA, CKAD, and CKS are hands-on exams.
-You get a real terminal, a set of clusters, and about two hours to complete a series of tasks.
+The CKA, CKAD, and CKS are hands-on Kubernetes certification exams: administrator, application developer, and security specialist.
+You get a real terminal, a set of clusters, and two hours to complete a series of tasks.
 Knowing Kubernetes is necessary but not enough: you also need to work quickly, carefully, and in the right place.
 This guide collects the habits that make the difference.
 Practice them in the lessons and the timed practice exams until they are automatic.
+
+This guide uses Kubernetes terms that modules 7 to 30 teach, so read it when you start preparing for an exam.
+Words in capitals, such as `NAME` or `NAMESPACE`, are placeholders: replace each one with a value from the task.
 
 ```figure
 exam-task-loop
@@ -13,11 +16,24 @@ exam-task-loop
 Exam rules and the exam environment change over time.
 Before booking, read the current Linux Foundation candidate handbook and the instructions for your exam, including which documentation sites you may use.
 
-## Before every task: context and namespace
+## Before every task: the right place
 
-Each task names a cluster context, and often a namespace.
-Working in the wrong one is the easiest way to lose marks for work you did correctly.
-Make the task’s context switch the first thing you do, every time:
+Each exam task names the host to work on, and often a namespace.
+Working in the wrong place is the easiest way to lose marks for work you did correctly.
+In the exam, you start on a base machine and connect to the task’s host with `ssh`:
+
+```sh
+ssh HOST_NAME
+```
+
+Type `exit` to return to the base machine when the task is done.
+Always return before connecting to the next host, because the exam does not support going from one host straight to another.
+
+In ContainerBrainer’s practice exams there is no `ssh` step: the lab terminal is already connected to the exam’s cluster.
+You still need to check the namespace.
+
+A kubeconfig can also hold several **contexts**, each combining a cluster, a login, and a default namespace.
+These commands choose a context, set its namespace, and list what you have:
 
 ```sh
 kubectl config use-context CONTEXT_NAME
@@ -34,7 +50,8 @@ kubeconfig-contexts
 
 ## Generate YAML instead of typing it
 
-Never write a manifest from memory if kubectl can write it for you.
+A **manifest** is a YAML file that describes Kubernetes objects.
+Never write one from memory if kubectl can write it for you.
 Generate a starting file, edit what you need, and apply it:
 
 ```sh
@@ -43,7 +60,11 @@ kubectl create deployment web --image=nginx --replicas=3 --dry-run=client -o yam
 kubectl apply -f deploy.yaml
 ```
 
-Many tasks can be finished entirely with imperative commands:
+`--dry-run=client` builds the object without sending it to the cluster, and `-o yaml` prints it as YAML.
+`>` saves that output in a file.
+
+Many tasks need no file at all.
+These are called **imperative** commands, because each one tells the cluster what to do right now:
 
 | Goal | Command |
 | --- | --- |
@@ -69,6 +90,7 @@ Many tasks can be finished entirely with imperative commands:
 | Debug a running Pod | `kubectl debug -it POD --image=busybox --target=CONTAINER -- sh` |
 | Logs from before a restart | `kubectl logs POD --previous` |
 
+Everything after `--` is the command to run inside the container.
 `kubectl create --help` lists every type that `create` can make; `kubectl create deployment --help` shows its examples.
 
 ## Look things up without leaving the terminal
@@ -87,8 +109,9 @@ Short names save typing: `po` for pods, `deploy`, `svc`, `cm` for ConfigMaps, `s
 
 ## Edit files quickly in vim
 
-The exam terminal has `vim` and usually `nano`; practice in whichever you will use.
-If you use vim, these commands cover most needs:
+You edit files inside the terminal in the exam, so practice with a terminal editor now.
+`nano` shows its commands at the bottom of the screen.
+`vim` is faster once you know it, and these keys cover most needs:
 
 | Keys | Effect |
 | --- | --- |
@@ -102,11 +125,13 @@ If you use vim, these commands cover most needs:
 | `/text` | search for text |
 | `:set paste` | paste YAML without vim re-indenting it |
 
-A small `~/.vimrc` helps with YAML:
+A small `~/.vimrc` file, which vim reads when it starts, helps with YAML:
 
 ```text
 set expandtab tabstop=2 shiftwidth=2
 ```
+
+It makes the Tab key insert two spaces, because YAML does not allow tab characters for indentation.
 
 When an object has no file, `kubectl edit deployment NAME` opens the live object in your editor.
 Some fields cannot be changed on a running Pod.
@@ -115,10 +140,11 @@ Run `kubectl replace --force -f THAT_FILE` to delete the Pod and create it again
 
 ## Work safely on a node
 
+A **node** is one machine in the cluster.
 Some tasks change a node instead of an object in the API.
 Most of these are in the CKA and CKS.
-Examples are the kubelet's configuration, a static Pod manifest, or a file that exists only on that machine.
-In the exam you reach the node with `ssh`; in ContainerBrainer you use `limactl shell` with the node named in the lesson.
+Examples are the kubelet’s configuration, a static Pod manifest, or a file that exists only on that machine.
+In the exam you are already on the task’s host after `ssh`; in ContainerBrainer you use `limactl shell` with the node named in the lesson.
 A mistake on a node can stop the kubelet or the API server, so follow the same steps every time.
 
 ```figure
@@ -156,15 +182,15 @@ kubectl get pods --sort-by=.metadata.creationTimestamp
 
 ## Managing the clock
 
-- Read each task fully before starting; note its context, namespace, names, and any file you must write.
+- Read each task fully before starting; note its host, namespace, names, and any file you must write.
 - Do quick tasks first. If one is taking much longer than its share of the time, flag it and move on.
 - Tasks carry different weights; a partly finished heavy task can be worth less than two finished light ones.
 - Leave a few minutes at the end to revisit flagged tasks.
-- Delete a stuck Pod with `kubectl delete pod NAME --grace-period=0 --force` only when you are sure it is yours and safe to remove; waiting for graceful shutdown can cost time.
+- Waiting for a Pod to shut down can cost time. `kubectl delete pod NAME --grace-period=0 --force` removes it at once; use it only when you are sure the Pod is yours and safe to remove.
 
 ## Practicing in ContainerBrainer
 
-Every lesson in this course practices these commands on a real cluster.
-The six timed practice exams, two for each certification, give you the same pressure: two hours, many tasks, and a score at the end.
+From module 7 on, the lessons practice these commands on a real cluster.
+The six timed practice exams, two for each certification, give you similar pressure: two hours, eight tasks, and a score at the end.
 They are original practice, not copies of the real exams, and a score here is not a prediction of your result.
 When a practice exam shows a weak area, the results link back to the lessons that teach it.

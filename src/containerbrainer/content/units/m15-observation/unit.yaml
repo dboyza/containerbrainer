@@ -9,7 +9,7 @@ runtime: kubernetes
 minutes: 45
 outcomes:
 - Choose between events, logs, and metrics for a question.
-- Use kubectl logs, events, top, and debug quickly.
+- Use kubectl logs, events, and top quickly.
 - Scrape each Pod separately and follow one request through the logs.
 prerequisites:
 - m14-mission

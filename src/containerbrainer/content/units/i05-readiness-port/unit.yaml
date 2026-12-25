@@ -10,7 +10,7 @@ runtime: kubernetes
 minutes: 35
 outcomes:
 - Use probe events to tell startup, readiness, and dependency failures apart.
-- Explain how a named probe port is resolved.
+- Explain what each probe checks, and where it sends its request.
 - Restore readiness without weakening the probes, and confirm with a real job.
 prerequisites:
 - m12-mission
@@ -21,20 +21,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: Startup passes and direct requests work, but readiness fails with connection refused. What
-    is the most likely cause?
+  question: Both API Pods start and answer direct requests, but never become Ready. What should you look
+    at first?
   options:
-  - The readiness probe is aimed at a port nothing listens on.
-  - The database is down.
-  - The image is missing.
+  - The readiness probe’s settings and its recent failures.
+  - The jobs stored in the database.
+  - The Service’s port.
   correct: 0
-  explanation: Connection refused means nothing answered at that port at all. A database problem would
-    give an answer saying not ready.
+  explanation: The readiness probe alone decides whether a started Pod is Ready. Its failure message also
+    shows whether the application answered at all.
 hints:
-- Compare startup, readiness, Pod events, and the named container ports.
-- A named HTTP probe port resolves against the target container, not the Service.
-- Point the readiness probe at port 8080, where the API really listens, keep the /readyz path, and wait
-  for two ready replicas.
+- Run kubectl describe pod -l app=dispatch --show-events. Read the Startup, Liveness, and Readiness lines, then the
+  messages under Events. Which probe fails, and what does the message say?
+- The readiness probe uses a port name, not a number. Kubernetes looks that name up in the container’s
+  own ports list, not in the Service. Which number does it stand for?
+- Run kubectl edit deployment dispatch and set the readiness probe’s port to 8080, where the API really
+  listens. Keep the /readyz path, and wait for two ready replicas.
 sources:
 - https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/
 - https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
@@ -94,7 +96,7 @@ checks:
   json_path:
   - available
   expected: 'true'
-  diagnostic: The API Pods are still not ready. Run kubectl describe pod -l app=dispatch and read the
+  diagnostic: The API Pods are still not ready. Run kubectl describe pod -l app=dispatch --show-events and read the
     readiness probe line and its failure events.
 - id: incident-route
   title: The Service reaches exactly the two API Pods

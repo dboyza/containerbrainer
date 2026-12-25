@@ -26,6 +26,9 @@ kubectl get pods -l app=worker
 kubectl describe pod POD_NAME | grep -A5 "Last State"
 ```
 
+Replace `POD_NAME` with a name from the first command.
+`grep -A5` prints the matching line and the five lines after it.
+
 A memory **request** only affects scheduling; the **limit** is what the container is killed for exceeding.
-The worker in this lab deliberately keeps an 80 MiB working set in memory, on top of what Python itself needs.
-Pick a limit with room for all of that.
+A program’s **working set** is the memory it is actively using.
+The worker in this lab deliberately keeps 80 MiB of data in memory, on top of what Python itself needs.

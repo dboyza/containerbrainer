@@ -28,12 +28,12 @@ prediction:
   explanation: Reading working while writing fails points at write permission, not at the network or the
     process.
 hints:
-- Try saving a job with curl and read the error. Then compare the app’s user with the owner and permissions
-  of /data/jobs.db.
-- In ls -ln, the first column shows permissions. rw- means the owner can read and write; r-- means read
-  only.
-- Give the file’s owner write permission again with chmod u+w, using a short-lived labeled container on
-  the same volume, then save a new job.
+- Try saving a job with curl and read the reason in the reply. Then compare the user the app runs as with
+  the owner and permissions of /data/jobs.db.
+- Run docker exec "$BRAINER_CONTAINER" ls -ln /data. In the first column, rw- means the owner can read
+  and write, and r-- means the owner can only read.
+- Give the file’s owner write permission with chmod u+w /data/jobs.db. Run it in a short-lived labeled
+  container that mounts the same volume at /data, then save a new job.
 sources:
 - https://docs.docker.com/engine/storage/bind-mounts/
 - https://docs.docker.com/engine/storage/volumes/
@@ -185,7 +185,7 @@ checks:
     logs are empty, the app may still be starting.
   points: 1
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -212,7 +212,7 @@ checks:
     with -p "127.0.0.1:$BRAINER_PORT:8080".
   points: 1
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -286,7 +286,7 @@ checks:
   diagnostic: The new job did not appear in the volume. Confirm the API writes to the same volume that
     is mounted at /data.
 - id: incident-preserved
-  title: The original job remains present
+  title: The original job is still there
   explanation: Fixing the incident must not lose the job that existed before it.
   command:
     args:

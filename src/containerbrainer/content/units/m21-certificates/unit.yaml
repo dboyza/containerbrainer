@@ -3,7 +3,7 @@ revision: 1
 module: 21
 order: 3
 title: Renew the API server certificate
-summary: Renew the API server’s serving certificate and make the running server use it.
+summary: Renew the API server’s serving certificate and prove that the running server uses it.
 kind: lesson
 runtime: linux
 nodes: 2
@@ -12,7 +12,7 @@ minutes: 40
 outcomes:
 - Inspect certificate expiry, serial, and issuer.
 - Renew a kubeadm certificate under the existing CA.
-- Restart a static Pod so it serves the new certificate.
+- Restart a static Pod, and check which certificate a server really sends.
 prerequisites:
 - m21-upgrade
 objectives:
@@ -21,19 +21,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: A certificate file has a new serial number. What further observation establishes effective
-    renewal?
+  question: You renewed the API server’s certificate, and the file has a new serial number. What would show
+    that clients really receive the new certificate?
   options:
-  - A fresh trusted connection receives that new leaf under the original CA.
-  - A client succeeds only with verification disabled.
-  - The private key appears in a note.
+  - A new connection to the API server that receives the new serial number.
+  - The file’s new expiry date.
+  - A request that works with certificate checks turned off.
   correct: 0
-  explanation: A fresh trusted connection receives that new leaf under the original CA.
+  explanation: A running program may still hold the old certificate in memory. Only a connection shows which
+    certificate it is really using.
 hints:
-- Inspect public certificate identity and the original CA before changing anything.
-- Renew only the apiserver leaf and reconcile the actual static API process.
-- Use kubeadm certs renew apiserver, identify its CRI container, stop that container, then verify API
-  readiness and the certificate served over trusted TLS.
+- Work inside the control-plane VM. Write down the serial number before you renew, so that you can tell
+  whether it changed.
+- A renewed file does not prove that the running server uses it. Restart the API server, then ask it which
+  certificate it sends.
+- After sudo kubeadm certs renew apiserver, find the container with sudo crictl ps --name kube-apiserver
+  and stop it with sudo crictl stop. Then wait for kubectl get --raw=/readyz to print ok.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
@@ -75,8 +78,8 @@ checks:
     if objects were deleted or the cluster was recreated, reset the lab and try again.
 - id: maintenance-renewed
   title: The API server serves the renewed certificate
-  explanation: A new, verified TLS connection to the API must receive a certificate with a new serial
-    number, signed by the original CA.
+  explanation: A new connection to the API server, with certificate checks on, must receive a certificate
+    that has a new serial number and is signed by the original CA.
   command:
     args:
     - python
@@ -88,9 +91,9 @@ checks:
   json_path:
   - renewed
   expected: 'true'
-  diagnostic: The API server is not serving a renewed certificate yet. After kubeadm certs renew apiserver,
-    stop the running kube-apiserver container with sudo crictl stop so the kubelet starts a new one, then
-    wait for kubectl get --raw=/readyz.
+  diagnostic: The API server is not serving a renewed certificate yet. Run sudo kubeadm certs renew apiserver
+    in the control-plane VM. Then stop the kube-apiserver container with sudo crictl stop so the kubelet
+    starts a new one, and wait for kubectl get --raw=/readyz to print ok.
 - id: maintenance-workflow
   title: A job from the frontend completes after maintenance
   explanation: A real job submitted from the frontend must cross the nodes, be processed, and be saved.

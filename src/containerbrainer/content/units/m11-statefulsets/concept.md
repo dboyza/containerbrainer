@@ -1,49 +1,83 @@
 ## Pods that need a name of their own
 
 Deployment Pods are interchangeable: they get random names like `dispatch-7f6f9-k7c5s`, and any one can be replaced by any other.
-Databases and other clustered software often need more: each copy needs a stable name and its own storage that follows it.
+Databases often need more: each copy needs a stable name, and its own storage that follows it.
 A **StatefulSet** provides exactly that.
 
 - Pods are named with a number: `db-0`, `db-1`, `db-2`. If `db-0` is replaced, the new Pod is also called `db-0`.
 - Pods start in order, `db-0` first, and stop in reverse order.
-- `volumeClaimTemplates` create a separate claim for each Pod, named after it, such as `data-db-0`. A replacement `db-0` gets the same claim back.
+- `volumeClaimTemplates` create a separate claim for each Pod, named after the template and the Pod, such as `data-db-0`. A replacement `db-0` gets the same claim back.
+
+In the last lesson you wrote one claim by hand; here the StatefulSet makes them for you.
 
 ```figure
 statefulset-identity
 ```
 
-What a StatefulSet does **not** do is copy data between Pods.
-Setting PostgreSQL’s replicas to 3 would give you three unrelated, empty databases, not one replicated database.
-Replication is the database software’s job.
+A StatefulSet does **not** copy data between Pods.
+Setting PostgreSQL’s replicas to 3 would give you three unrelated databases, not one database with three copies.
+Copying data between servers, called **replication**, is the database software’s job.
 
-## Headless Services give each Pod a DNS name
+## A headless Service gives each Pod a DNS name
 
-A StatefulSet is paired with a **headless Service** (`clusterIP: None`), named in the StatefulSet’s `serviceName`.
-It gives each Pod its own DNS name, such as `db-0.db-headless.dispatch.svc.cluster.local`, so peers can find a specific copy.
-Dispatch itself still connects through the ordinary `db` Service; the two Services serve different purposes.
+A StatefulSet’s `serviceName` names a **headless Service**, one with `clusterIP: None`.
+Through it, each Pod gets a DNS name of its own: `db-0.db-headless.dispatch.svc.cluster.local`.
+Read it as the Pod, the headless Service, the namespace, and the usual cluster ending.
+Other programs can then reach one particular copy.
+
+Dispatch does not need a particular copy, so it still connects through the ordinary `db` Service.
 
 ## What happens to the claims?
 
 Two separate settings control whether data is kept:
 
-- The StatefulSet’s `persistentVolumeClaimRetentionPolicy` decides whether its claims are deleted when the StatefulSet is deleted (`whenDeleted`) or scaled down (`whenScaled`). `Retain` keeps them; `Delete` removes them.
-- Each PV’s **reclaim policy** decides whether the storage is deleted once its claim is deleted.
+- The StatefulSet’s `persistentVolumeClaimRetentionPolicy` decides what happens to its *claims*. `whenDeleted` applies when the StatefulSet is deleted, and `whenScaled` when it is scaled down. `Retain` keeps the claims; `Delete` removes them.
+- Each PV’s **reclaim policy**, from the last lesson, decides what happens to the *storage* once its claim is deleted.
 
-In this lab the storage class uses `Delete`, so if a claim goes, its data goes with it.
-Keeping claims with `Retain` is what protects the data here.
+In this lab the storage class uses the reclaim policy `Delete`, so if a claim goes, its data goes with it.
+Keeping the claims with `Retain` is what protects the data here.
 
-## Look before and after
+## See what the starter asks for
+
+The database StatefulSet asks for zero replicas, so there is no `db-0` yet, and Dispatch’s API Pods are not ready without it.
 
 ```sh
-kubectl get statefulset db -o jsonpath='{.spec.persistentVolumeClaimRetentionPolicy}'
-kubectl get service db-headless -o jsonpath='{.spec.clusterIP}'
-kubectl get pvc,pv
-kubectl get pod db-0 -o jsonpath='{.metadata.uid}'
+kubectl get statefulset db
+kubectl get statefulset db -o jsonpath='{.spec.persistentVolumeClaimRetentionPolicy}{"\n"}'
+kubectl get service db-headless -o jsonpath='{.spec.clusterIP}{"\n"}'
 ```
 
-`-o jsonpath` prints just the field you name, which is quicker to read than searching the whole YAML.
-Run the last command before and after `python storage-proof.py`.
-The name stays `db-0`, the claim stays `data-db-0`, but the UID changes, because it is a new Pod.
-The marker the proof reads back shows the data survived.
+`-o jsonpath` prints just the field you name, and `{"\n"}` ends the line after it.
+The retention policy shows `Delete` for both settings, and the Service’s address is `None`.
 
-A single database Pod on one node is still not highly available; if the node fails, the database is down until it comes back.
+Edit `platform.yaml`, then bring the database back:
+
+```sh
+sh run.sh
+kubectl rollout status statefulset/db --timeout=120s
+```
+
+## Replace the Pod and compare
+
+Look at the Pod’s UID and its storage, run the proof from the last lesson, then look again:
+
+```sh
+kubectl get pod db-0 -o jsonpath='{.metadata.uid}{"\n"}'
+kubectl get pvc,pv
+python storage-proof.py
+kubectl get pod db-0 -o jsonpath='{.metadata.uid}{"\n"}'
+kubectl get pvc,pv
+```
+
+The name stays `db-0`, and the claim `data-db-0` and its PV stay the same.
+The UID changes, because it is a new Pod.
+The proof read its marker back, so the data survived.
+
+One database Pod is still a single point of failure: if its node fails, the database is down until the node comes back.
+
+## If something goes wrong
+
+- **`pods "db-0" not found`**: the StatefulSet still asks for zero replicas. Set `replicas: 1` in `platform.yaml`, save it, and run `sh run.sh`.
+- **`The database Pod did not become Ready within 120 seconds.`**: the proof found no working database. Run `kubectl get pods`; if `db-0` is listed but not ready, describe it and read its events.
+- **`The StatefulSet "db" is invalid`, ending in `field is immutable`**: you changed a part that cannot change after creation, such as `volumeClaimTemplates`. Put that part back as it was; this task needs only the replicas and the retention policy.
+- **The retention policy still shows `Delete`**: the file was not saved or applied, or only one of the two settings changed. Run `sh run.sh`, then read the live setting again.

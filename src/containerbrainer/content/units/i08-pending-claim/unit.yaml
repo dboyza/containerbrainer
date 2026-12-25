@@ -10,8 +10,8 @@ runtime: kubernetes
 minutes: 35
 outcomes:
 - Read claim and Pod events together to find why storage is not provisioned.
-- Explain how wait-for-consumer binding depends on scheduling.
-- Fix the placement and prove the claim stores and shares a file.
+- Explain why a claim can wait for the Pod that uses it.
+- Fix the cause and prove the claim stores and shares a file.
 prerequisites:
 - m11-mission
 objectives:
@@ -22,24 +22,24 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: A claim using WaitForFirstConsumer is Pending, and its only Pod is also Pending. Where should
-    you look first?
+  question: A claim and the only Pod that uses it are both Pending. What should you do first?
   options:
-  - Why the Pod cannot be scheduled.
+  - Read the events of both the claim and the Pod.
   - Restart the storage provisioner.
   - Delete and recreate the claim.
   correct: 0
-  explanation: With wait-for-consumer binding, the claim waits for its Pod to be scheduled. Find out what
-    is stopping the Pod.
+  explanation: Events say what each object is waiting for. With this StorageClass, a claim can be waiting
+    for its Pod, so read both before changing either.
 hints:
-- Read the claim events, StorageClass binding mode, and consumer scheduling events together.
-- WaitForFirstConsumer needs an eligible consumer node. Compare the archiver node selector with actual
-  node labels.
-- Schedule the archiver onto the node with the warm storage tier (or another valid placement fix), then
-  check the original claim binds and keeps a new file.
+- Run kubectl describe pvc archive and kubectl describe pod -l app=archiver --show-events, and read the Events of each.
+  The claim is waiting for its Pod. What is the Pod waiting for?
+- The Pod cannot be scheduled. Compare its Node-Selectors line in kubectl describe pod with the labels
+  in kubectl get nodes --show-labels.
+- Run kubectl edit deployment archiver and change the storage tier in its nodeSelector from cold to warm.
+  Then check the original claim becomes Bound and keeps a new file.
 sources:
-- https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/
-- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+- https://kubernetes.io/docs/concepts/storage/storage-classes/
+- https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
 starter: {}
 reference: {}
 prepare:
@@ -97,7 +97,7 @@ checks:
   - available
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch.
+    describe pods -l app=dispatch --show-events.
 - id: incident-route
   title: The Service reaches exactly the two API Pods
   explanation: The dispatch Service must still select exactly the two ready API Pods.
@@ -145,7 +145,7 @@ checks:
   - contract
   expected: 'true'
   diagnostic: The archive claim is not bound or not shared. Run kubectl describe pvc archive and kubectl
-    describe pod -l app=archiver, and read the Events. Compare the archiver’s nodeSelector with kubectl
+    describe pod -l app=archiver --show-events, and read the Events. Compare the archiver’s nodeSelector with kubectl
     get nodes --show-labels. Keep the original claim; do not swap in an emptyDir.
 capabilities:
 - docker

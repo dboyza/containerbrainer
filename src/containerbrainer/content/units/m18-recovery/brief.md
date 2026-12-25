@@ -2,8 +2,8 @@
 
 The original database has been stopped, with its storage kept.
 
-1. Read `restore.py`.
-2. Run `python restore.py`.
+1. Look at the stopped database with the commands in Understand, and read `restore.py`.
+2. Run `python restore.py`. It prints nothing until it finishes, usually within a minute.
 3. Check the new StatefulSet and claim, and that the `db` Service now selects the restored database.
 4. Choose **Check work**.
 

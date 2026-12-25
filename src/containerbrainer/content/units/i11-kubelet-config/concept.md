@@ -21,9 +21,7 @@ A node is `Ready` only while its kubelet keeps reporting in.
 Containers that were already running can keep going for a while after the kubelet stops, so "the Pods are still there" does not mean the node is healthy.
 
 The kubelet reads its settings from `/var/lib/kubelet/config.yaml` when it starts.
-If a value in that file is invalid, the kubelet exits straight away, and systemd keeps trying to restart it.
-Restarting it again will fail the same way until the file is fixed.
-Settings that take a length of time expect a **duration**, written like `30s`, `5m`, or `0s`.
+It runs as a systemd service, and its messages go to the system journal:
 
 ```sh
 kubectl get nodes
@@ -32,5 +30,8 @@ limactl shell --workdir=/tmp "$BRAINER_WORKER" systemctl status kubelet
 limactl shell --workdir=/tmp "$BRAINER_WORKER" sudo journalctl -u kubelet -n 30 --no-pager
 ```
 
+Run these in the lab terminal, replacing `NODE_NAME` with a name from the first command.
+`limactl shell` runs the last two inside the worker's VM.
+
 Deleting the Node, resetting it with kubeadm, or rejoining it would throw away the node's identity and everything scheduled there.
-The bad setting would still be waiting in the file.
+It would also hide the cause.

@@ -6,7 +6,7 @@ There is no worked example; use what you learned about containers, logs, and Doc
 The report from the team:
 
 - A new start-up script, `launch.sh`, was added to the Dispatch image just before the problem began.
-- Every launch prints “Launch wrapper completed successfully”.
+- Every launch prints “Launch wrapper completed successfully” in the container’s logs.
 - The container then shows `Exited (0)`, and nobody can reach Dispatch.
 
 ## How to approach an incident
@@ -23,8 +23,10 @@ Hints and the reference solution are available, but using them marks this attemp
 ## Useful reminders
 
 A **wrapper script** is a small shell script that starts the real program, often after some preparation.
-In a shell script, `&` at the end of a line starts that program in the background and moves straight on to the next line.
-The container lives only as long as its main process, which here is the shell running `launch.sh`.
+A shell runs a script’s lines from top to bottom, and ends after the last one.
+If a line ends with `&`, the shell starts that command in the background and does not wait for it.
+The signals lesson in module 1 explains when a container stops.
 
-The script is baked into the image.
-After editing it, rebuild the image with the `BASE_IMAGE` argument, as in the Dockerfile lesson, and replace the stopped container.
+The script is copied into the image when the image is built.
+After you edit it, rebuild the image with the `BASE_IMAGE` argument, as in the Dockerfile lesson.
+Then remove the stopped container and create a new one.

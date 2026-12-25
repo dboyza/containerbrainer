@@ -21,19 +21,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: Both nodes show Ready. Which additional check best establishes useful cross-node networking?
+  question: Both nodes show Ready. What would best show that Pods on different nodes can reach each other?
   options:
-  - A fresh frontend job through Service DNS that completes on the other node.
-  - Counting YAML files.
-  - Reading the kubeadm version.
+  - A new job, sent from a Pod on one node, that completes on the other.
+  - The nodes still showing Ready a minute later.
+  - The kubeadm version being the same on both nodes.
   correct: 0
-  explanation: A fresh job from the frontend, through Service DNS, completed on the other node.
+  explanation: Ready says that each node is reporting in. Only a real request between Pods on different
+    nodes tests the network between them.
 hints:
-- Compare the API node list with the two recorded guests; inspect CoreDNS and CNI state separately.
-- The worker needs a bootstrap token and the CA certificate hash to join, and both nodes need the Calico
-  network before Pods can talk to each other.
-- Generate join-config for the worker, run kubeadm join there, apply network-manifest, wait for CNI and
-  DNS, then run bootstrap.sh.
+- Run kubectl get nodes to see how far you are. One node means the worker has not joined; two NotReady
+  nodes mean there is no Pod network yet.
+- Join first, then install the network. kubeadm join runs inside the worker, and kubectl apply runs in
+  your lab terminal.
+- Send join.yaml into sudo kubeadm join on the worker, apply calico.yaml, wait for the nodes, Calico, and
+  CoreDNS, then run sh bootstrap.sh.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster/
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/

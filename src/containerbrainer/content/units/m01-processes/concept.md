@@ -41,7 +41,7 @@ dispatch-journey
 In this lesson, Dispatch is only its API, and the API can’t take jobs yet.
 It answers two addresses:
 
-- `/` replies that Dispatch is ready to accept jobs.
+- `/` returns a short greeting. It says `Ready to accept jobs`, but this first version has no way to receive one yet.
 - `/healthz` replies that the service is healthy.
 
 An address like `/healthz` is called a **health endpoint**.
@@ -116,6 +116,12 @@ Try the main address too:
 curl "http://127.0.0.1:$BRAINER_PORT/"
 ```
 
+It returns the greeting, in the same format:
+
+```text
+{"service": "dispatch", "message": "Ready to accept jobs."}
+```
+
 ## Running is not the same as working
 
 A running container and a successful response tell you different things.
@@ -132,7 +138,8 @@ docker stop "$BRAINER_CONTAINER"
 curl "http://127.0.0.1:$BRAINER_PORT/healthz"
 ```
 
-The request should now fail, because nothing is listening behind the published port.
+The request should now fail with `Failed to connect`, because nothing is listening behind the published port.
+Older versions of `curl` say `Connection refused` instead.
 Run `docker ps -a`: the container still exists, in the `Exited` state, and the image is still on your computer.
 
 Start the same container again, then repeat the health request:
@@ -147,7 +154,9 @@ The next lesson looks more closely at what stays the same when you stop and star
 
 ## If something goes wrong
 
-If Docker reports a name conflict, this lab’s container already exists.
-Inspect it with `docker ps -a` before deciding what to do; you may only need `docker start`.
-If it exits straight away, check its logs and the command it was given.
-If it runs but the request fails, compare `docker port "$BRAINER_CONTAINER"` with the `-p` option above, and look for errors in the logs.
+- **`is already in use by container`**: this lab’s container already exists. Look at it with `docker ps -a`. If it has only stopped, run `docker start "$BRAINER_CONTAINER"`.
+- **The container is missing from `docker ps`**: it stopped. Read `docker logs "$BRAINER_CONTAINER"`. If the message starts `can't open file`, Python did not find `app.py`, so check the `-v` and `-w` options.
+- **`Empty reply from server`**: Dispatch may still be starting, so wait a second and try again. If it continues, check that your `-p` option ends in `8080`.
+- **`Failed to connect`**: nothing is listening on your assigned port. Check that the container is running, then compare `docker port "$BRAINER_CONTAINER"` with the `-p` option above.
+
+To change an option, remove the container with `docker rm -f "$BRAINER_CONTAINER"` and run the full command again.

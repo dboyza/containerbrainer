@@ -9,7 +9,7 @@ runtime: docker
 minutes: 30
 outcomes:
 - Use the container’s state, command, and logs to find why it stops.
-- Explain why a script that backgrounds the server ends the container.
+- Explain which process keeps a container running, and what happens when it ends.
 - Fix the image so Dispatch stays running, and confirm it with a fresh request.
 prerequisites:
 - m02-dockerfile
@@ -28,11 +28,11 @@ prediction:
   explanation: The launch already exits with code 0 and that is exactly the problem. Only a working, lasting
     service shows the fix.
 hints:
-- 'Look at what the container actually runs: docker inspect --format ''{{json .Config.Cmd}}'' "$BRAINER_CONTAINER",
-  then read launch.sh in the workspace.'
-- In launch.sh, the & after python app.py sends the server to the background, and the script then finishes.
-  The container stops when the script does.
-- Change the line to exec python app.py (without &) and rebuild the image with the BASE_IMAGE argument.
+- 'Look at what the container actually runs: docker inspect --format ''{{json .Config.Cmd}}'' "$BRAINER_CONTAINER".
+  Then read that file in the workspace, one line at a time.'
+- In launch.sh, the & after python app.py starts the server in the background, so the script carries on
+  and finishes. The container stops when the script does.
+- Change the line to exec python app.py, without the &, and rebuild the image with the BASE_IMAGE argument.
   Then remove the stopped container, and run a new one with the same name, label, and port.
 sources:
 - https://docs.docker.com/engine/containers/run/
@@ -142,7 +142,7 @@ checks:
     logs are empty, the app may still be starting.
   points: 1
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -169,7 +169,7 @@ checks:
     with -p "127.0.0.1:$BRAINER_PORT:8080".
   points: 1
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:

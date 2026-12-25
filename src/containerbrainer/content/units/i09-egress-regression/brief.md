@@ -1,10 +1,12 @@
-## Restore DNS and the dependency paths
+## Restore Dispatch without opening up the network
 
-Recover name lookups and both application dependency paths without weakening the network boundary.
+Requests to Dispatch fail, and jobs do not finish.
+Find out which connections are blocked by mistake, and allow them again without weakening the network boundary.
+The policies to repair are in namespace `dispatch`.
 
+- The Understand section lists which paths must work and which must stay blocked. All of them are checked.
 - Keep the default-deny policy, the namespace, the database’s storage, and its stored job.
-- Keep the working RBAC, admission, and process settings.
-- The clients and outside target that are blocked now must stay blocked.
-- A new job from the trusted frontend must complete and be saved in PostgreSQL.
+- Change only NetworkPolicies. The permissions, Pod security settings, and workloads are not part of the problem.
+- A new job from `trusted-client` in namespace `frontend` must complete and be saved in PostgreSQL.
 
-In your notes, record which observation told a DNS problem apart from a port problem, and why one successful connection was not enough evidence.
+In your notes, record the observation that revealed each blocked path, and why one successful connection was not enough evidence.

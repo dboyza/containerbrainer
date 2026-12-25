@@ -1,7 +1,7 @@
 ## Who is this Pod, and what may it do?
 
 Most applications never talk to the Kubernetes API.
-Some do: a dashboard that lists Pods, an operator, a CI tool.
+Some do, such as a dashboard that lists Pods, or a tool that deploys new releases.
 Kubernetes answers two separate questions for every API request:
 
 1. **Authentication**: who is making this request?
@@ -11,7 +11,8 @@ Kubernetes answers two separate questions for every API request:
 
 A **ServiceAccount** is an identity a Pod uses when it calls the API.
 Each Pod runs as one ServiceAccount, set with `serviceAccountName` in its spec, or `default` if none is given.
-Kubernetes gives the Pod a short-lived **token** file proving that identity, at `/var/run/secrets/kubernetes.io/serviceaccount/token`.
+Kubernetes gives the Pod a short-lived **token** that proves this identity.
+The token is a file at `/var/run/secrets/kubernetes.io/serviceaccount/token`.
 
 A ServiceAccount’s full name includes its namespace:
 
@@ -22,7 +23,8 @@ system:serviceaccount:dispatch:dispatch-reader
 So `dispatch-reader` in another namespace is a completely different identity.
 
 Pods that never call the API should not carry a token at all.
-Setting `automountServiceAccountToken: false` stops Kubernetes mounting it; Dispatch’s API and workers use a `dispatch-app` account with that setting.
+Setting `automountServiceAccountToken: false` stops Kubernetes mounting it.
+Dispatch’s API and workers use a `dispatch-app` account with that setting.
 
 Treat tokens as passwords: never paste one into notes or logs.
 
@@ -36,7 +38,27 @@ Permissions come from **RBAC**, role-based access control:
 
 Both are needed.
 A perfect Role that is bound to the wrong subject grants nothing.
-(ClusterRoles and ClusterRoleBindings do the same across the whole cluster; the security module covers them.)
+
+A RoleBinding has two important parts, `subjects` and `roleRef`:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: demo-pod-reader
+  namespace: dispatch
+subjects:
+- kind: ServiceAccount
+  name: demo-reader
+  namespace: dispatch
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: demo-pod-reader
+```
+
+Read it as “give `demo-reader` whatever the Role `demo-pod-reader` allows.”
+ClusterRoles and ClusterRoleBindings do the same across the whole cluster; the security module covers them.
 
 ```figure
 rbac-request
@@ -104,3 +126,25 @@ for path in ["/api/v1/namespaces/dispatch/pods", "/api/v1/namespaces/dispatch/se
 A timeout or connection error would be a network problem, which is a different thing entirely.
 
 After your fix you should see `200` for Pods in `dispatch`, and `403` for both Secrets and `kube-system` Pods.
+
+## This lab
+
+The Role is already correct, but the inventory Pod cannot use it.
+Compare the account the Pod runs as with the account the RoleBinding names:
+
+```sh
+kubectl get deployment inventory -o jsonpath='{.spec.template.spec.serviceAccountName}'
+kubectl describe rolebinding dispatch-pod-reader
+```
+
+`describe` lists the Role first, then the subjects that receive it.
+After editing `identity.yaml`, send it to the cluster with `sh run.sh`.
+Permission changes take effect at once, so the Pod does not need to restart.
+
+## If something goes wrong
+
+- **`can-i` still says `no` for Pods**: check the account in `subjects`, and the spelling after `--as`. A wrong name there also gives `no`, not an error.
+- **`403` for Pods in `dispatch`**: the Pod’s identity was recognized but is not bound to the Role. Look at `kubectl describe rolebinding dispatch-pod-reader` again.
+- **`serviceaccount must be <namespace>:<name>`**: `--serviceaccount` needs the namespace too, as in `dispatch:demo-reader`.
+- **`InvalidImageName` on an inventory Pod**: `identity.yaml` was applied directly. Run `sh run.sh`, which fills in the image name.
+- **A Python `IndentationError`**: the script lost its spaces. Type the indentation exactly as shown.

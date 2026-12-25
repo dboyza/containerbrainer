@@ -11,7 +11,7 @@ minutes: 40
 outcomes:
 - Explain what kubeadm init creates, and what it leaves for later.
 - Initialize a control plane with a Pod network separate from the node network.
-- Use the new administrator credentials safely.
+- Connect to the new cluster while keeping its administrator credentials private.
 prerequisites:
 - m19-mission
 objectives:
@@ -21,20 +21,20 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: After kubeadm initializes successfully, the node is NotReady and CoreDNS is pending. What
-    is still missing?
+  question: kubeadm init succeeds, but the node is NotReady and CoreDNS, the cluster’s DNS server, is
+    Pending. What is the most likely reason?
   options:
-  - The Pod networking implementation can still be absent.
-  - The control plane must be completely absent.
-  - Another init should be run immediately.
+  - No Pod network has been installed yet.
+  - The control plane was not created.
+  - kubeadm init must be run a second time.
   correct: 0
   explanation: The node needs a Pod network (CNI), which kubeadm init does not install.
 hints:
-- Inspect the prepared runtime and the two kubeadm configuration documents before initialization.
-- The control plane needs its actual node IP, containerd CRI socket, certificate SANs, and a non-overlapping
-  Pod subnet.
-- Render init-config, run kubeadm init inside the primary guest with that file on standard input, then
-  use refresh-client and inspect the API.
+- Generate init.yaml in your lab terminal first, and read it before you run anything inside the VM.
+- kubeadm init runs in the VM named in $BRAINER_CONTROL_PLANE, and it needs sudo. Add < init.yaml at the
+  end so that it can read your file.
+- After kubeadm init succeeds, your lab terminal still has no credentials. Run python -m containerbrainer.native
+  refresh-client, then kubectl get nodes.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster/
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/

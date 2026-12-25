@@ -17,8 +17,8 @@ FENCE = re.compile(r"```.*?```", re.DOTALL)
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 BRITISH = re.compile(
     r"behaviour|authoris|recognis|initialis|neighbour|\blabelled(?!by)|practis|colour|"
-    r"\banalys(e|ed|ing)\b|travell(ed|ing)|cancell(ed|ing)|organis(e|ed|ing|ation)|"
-    r"favourite|centre\b|licence|catalogue",
+    r"\banalys(e|ed|er|ers|ing)\b|travell(ed|ing)|cancell(ed|ing)|organis(e|ed|ing|ation)|"
+    r"favour|honour|centre\b|licence|catalogue",
     re.IGNORECASE,
 )
 # Learner-facing text avoids these words and spellings; the exam objectives quote official wording.

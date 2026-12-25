@@ -139,6 +139,7 @@ checks:
   - schedule
   expected: 'true'
   diagnostic: Review cron syntax, timeZone, concurrencyPolicy, and kubectl create job --from=cronjob/NAME.
+    The audit calls Service dispatch, so its Job fails until the new release answers there.
 - id: exam-route
   title: Service dispatch reaches exactly the two ready API Pods
   explanation: The Service must keep port 8080 and its endpoints must be exactly the two ready API Pods.
@@ -223,7 +224,7 @@ checks:
 - id: exam-network
   title: Only the audit reader can reach the audit target
   explanation: From audit-reader a connection to an audit-target Pod on TCP 8080 must succeed, and from
-    audit-outsider it must be refused.
+    audit-outsider it must be blocked.
   command:
     args:
     - python
@@ -235,7 +236,8 @@ checks:
   json_path:
   - network
   expected: 'true'
-  diagnostic: 'Review NetworkPolicy ingress rules with a podSelector for role: audit-reader.'
+  diagnostic: 'Review NetworkPolicy ingress rules with a podSelector for role: audit-reader. Policies
+    add up, so check that no other rule still allows everyone.'
 capabilities:
 - docker
 - kind

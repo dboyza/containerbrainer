@@ -36,8 +36,9 @@ hints:
   the database is fine.
 - The objects must keep their original UIDs, so reapplying YAML will not do. Use the snapshot at /var/lib/etcd/brainer-recovery.db
   on the control-plane node.
-- Restore into a new directory with --bump-revision=1000000000 --mark-compacted, switch etcd’s data hostPath
-  to it, run python wait-control-plane.py, and wait for the frontend rollout.
+- Restore into a new directory with --bump-revision=1000000000 --mark-compacted, and change the data hostPath
+  in the etcd manifest to that directory. Then run python wait-control-plane.py and wait for the frontend’s
+  Pods.
 sources:
 - https://etcd.io/docs/v3.6/op-guide/recovery/
 - https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/
@@ -63,7 +64,7 @@ checks:
 - id: recovery-preserved
   title: The original cluster, sentinel, and database row are still there
   explanation: The namespace, Node objects, and maintenance-sentinel ConfigMap must have their original
-    UIDs, and the database row stored before the fault must still exist.
+    UIDs. That ConfigMap is a marker this lab made. The database row stored before the fault must still exist.
   command:
     args:
     - python

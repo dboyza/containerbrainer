@@ -3,7 +3,8 @@
 There were two separate faults.
 The Service selected `track: retired`, a label no running Pod had, so requests went nowhere even though the API Pods were healthy.
 With the route fixed, jobs were accepted but stayed `queued`, because the worker Deployment had been scaled to zero.
-Neither fix alone was enough, and the second fault only showed once the first was fixed.
+Neither fix alone was enough.
+Users could only see the second fault once the first was fixed.
 
 ## Check your understanding
 

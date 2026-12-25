@@ -11,3 +11,4 @@ Then show the allowed and blocked paths across both nodes, a compliant and a rej
 A submitted job must still complete through the API, queue, worker, and database.
 
 Write `SECURITY-NOTES.md`: for each control, the thing it protects, one allowed and one blocked observation, and what this local exercise does not prove about production security.
+Then choose **Check work**.

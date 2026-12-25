@@ -28,12 +28,15 @@ prediction:
   - Cordoning deletes every Pod immediately.
   - The API cannot report cordoned nodes.
   correct: 0
-  explanation: Cordoning blocks new scheduling but does not evict existing Pods.
+  explanation: Cordoning only keeps new Pods away. Pods already on the node stay until something evicts
+    them, which is what a drain does.
 hints:
-- Inspect the target worker, workload owners, placement, and the disruption budget.
-- The budget currently protects both replicas; change it to keep one available so one eviction is allowed.
-- Set minAvailable to one, drain only worker2 with the documented flags, and wait for two API replicas
-  elsewhere.
+- Run kubectl get pdb dispatch-maintenance and read ALLOWED DISRUPTIONS. While it is 0, a drain cannot evict
+  either API copy.
+- The budget protects both copies. Change its minAvailable so that only one must stay, then look at ALLOWED
+  DISRUPTIONS again.
+- After setting minAvailable to 1, run kubectl drain on the worker2 node with --ignore-daemonsets and --delete-emptydir-data.
+  Then wait for kubectl rollout status deployment/dispatch.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
@@ -93,8 +96,8 @@ checks:
   - drained
   expected: 'true'
   diagnostic: The drain is not complete. Wait for kubectl rollout status deployment/dispatch so both API
-    copies are running elsewhere. Then check kubectl get pods -A --field-selector spec.nodeName=NODE for
-    anything left. Check kubectl get nodes for SchedulingDisabled. Check that the budget still has minAvailable
+    copies are running elsewhere. Then list the Pods on worker2 as the worked example shows; only DaemonSet
+    Pods should be left. Check kubectl get nodes for SchedulingDisabled. Check that the budget still has minAvailable
     1 for the stable API.
 - id: maintenance-workflow
   title: A job from the frontend completes after maintenance
@@ -110,8 +113,8 @@ checks:
   json_path:
   - workflow
   expected: 'true'
-  diagnostic: A job did not complete. Check every node is Ready and uncordoned, run sh bootstrap.sh to
-    wait for Dispatch to recover, and read kubectl logs deployment/worker.
+  diagnostic: A job did not complete. Check that every node is Ready, but leave worker2 cordoned. Then check
+    kubectl get pods -o wide for anything not ready, and read kubectl logs deployment/worker.
 capabilities:
 - docker
 - limactl

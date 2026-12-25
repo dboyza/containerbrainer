@@ -29,8 +29,8 @@ prediction:
   explanation: A name belongs to a container until that container is removed or renamed, regardless of
     whether its process is running.
 hints:
-- Check all lifecycle states with docker ps -a.
-- The prepared resource already exists, so use docker start rather than docker run.
+- Run docker ps -a. What state is your lab's container in?
+- The prepared container already exists, so use docker start rather than docker run.
 - Run docker start "$BRAINER_CONTAINER", then curl "http://127.0.0.1:$BRAINER_PORT/healthz".
 sources:
 - https://docs.docker.com/engine/containers/run/
@@ -115,12 +115,12 @@ checks:
   expected: dispatch
   diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
     curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
-    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
-    logs are empty, the app may still be starting.
+    docker logs. The app listens on 8080 inside the container, and your assigned port on this computer
+    is $BRAINER_PORT. If the logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
-  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
-    host port.
+  title: Your assigned port leads to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your
+    assigned port.
   command:
     args:
     - docker
@@ -139,7 +139,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -156,8 +156,9 @@ checks:
   - 8080/tcp
   - '0'
   - HostIp
-  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
-    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port
+    "$BRAINER_CONTAINER"; if it shows 0.0.0.0 or ::, the address was left out of -p. Replace the
+    container using -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: original-container
   title: The running container is the one ContainerBrainer prepared
   explanation: This lesson is about starting an existing container. A container made again with docker
@@ -175,8 +176,8 @@ checks:
   - io.brainer.prepared
   expected: 'true'
   diagnostic: The container named {{container}} is not the one ContainerBrainer prepared. It has been
-    removed and made again, probably with docker run, so it has a new ID. Choose Reset to get the prepared
-    container back, then bring it online with docker start.
+    removed and made again, probably with docker run, so it has a new ID. Choose Reset lab in the terminal's
+    menu to get the prepared container back, then start it with docker start.
 capabilities:
 - docker
 - python-image

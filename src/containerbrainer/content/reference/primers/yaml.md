@@ -1,7 +1,7 @@
 # Reading YAML
 
 **YAML** is a text format for writing structured settings.
-Docker Compose files and Kubernetes files are both written in YAML, so learning to read it pays off quickly.
+Docker Compose files, from module 5, and Kubernetes files, from module 7, are both written in YAML.
 
 ## The three building blocks
 
@@ -19,13 +19,14 @@ service:
 ```
 
 1. A **mapping** is a set of `key: value` pairs. `service:` is a key whose value is everything indented beneath it.
-2. A **list** is a series of items, each starting with `- `. `ports` holds a list with one item.
+2. A **list** is a series of items, each starting with a dash and a space. `ports` holds a list with one item, which is itself a mapping with two keys.
 3. A **scalar** is a single value: text, a number, or `true`/`false`.
 
 **Indentation is meaning.**
 Everything indented under a key belongs to it.
 Use spaces, never tabs, and keep items at the same level lined up exactly.
-Moving `labels:` two spaces to the left would make it a sibling of `service` instead of part of it, and YAML would not warn you.
+If you moved `labels:` and the line under it two spaces to the left, they would sit beside `service` instead of inside it.
+YAML would not warn you, because the file is still valid.
 
 ```figure
 yaml-building-blocks
@@ -36,7 +37,7 @@ YAML guesses the type of unquoted values.
 When in doubt, quote values that must stay as text.
 
 A key must appear only once in each mapping.
-If you accidentally write the same key twice, such as two `livenessProbe:` entries in one container, most tools keep only the last one without any warning.
+If you accidentally write the same key twice, such as two `replicas:` lines side by side, many tools keep only the last one without any warning.
 
 Lists can also be written on one line in square brackets: `[python, worker.py]` means the same as a two-item list.
 
@@ -49,7 +50,8 @@ There are three separate questions:
 3. **Does it work?** Does the running system behave as you intended?
 
 A file can pass the first two and still fail the third.
-For example, Kubernetes will happily accept a Service that points at labels no Pod has.
+For example, a Kubernetes **Service** sends traffic to programs it finds by their labels.
+Kubernetes accepts a Service that asks for labels nothing has, and every request to it then fails.
 Always check the running result, not just that the file was accepted.
 
 ```figure
@@ -58,7 +60,12 @@ yaml-three-checks
 
 ## How Kubernetes files are laid out
 
-Every Kubernetes object has the same outline:
+Skip this section until you reach module 7, where Kubernetes begins.
+
+Kubernetes stores a description, called an **object**, of each thing it should run.
+Two kinds appear below: a **Deployment** keeps copies of a program running, and each copy runs in a **Pod**.
+Almost every object has the same outline.
+This one is shortened, so it shows the layout but cannot be applied as it is:
 
 ```yaml
 apiVersion: apps/v1
@@ -83,6 +90,7 @@ Notice there are two sets of labels.
 `owner: practice` labels the Deployment itself.
 `app: example`, inside `spec.template`, labels the Pods the Deployment will create.
 A Service that should find those Pods must look for `app: example`.
+The part of a Service that says which labels to look for is its **selector**.
 
 ```figure
 yaml-two-label-sets
@@ -93,7 +101,10 @@ yaml-two-label-sets
 ## More than one object in a file
 
 A line containing only `---` separates one YAML document from the next, so one file can hold several objects.
-If applying a file fails partway through, the objects already created stay created; nothing is rolled back automatically.
+`kubectl apply -f FILE` sends every object in the file to Kubernetes.
+If it fails partway through, the objects already created stay created; nothing is undone automatically.
+
+## Longer text and comments
 
 A value starting with `|` keeps its line breaks exactly, which is useful for embedding a small file:
 
@@ -107,11 +118,13 @@ config.ini: |
 
 ## Placeholders are not filled in automatically
 
-Text such as `${BRAINER_IMAGE}` inside a YAML file stays as those exact characters unless something replaces it.
-Docker Compose fills these in, but `kubectl apply -f file` does not.
-Where a ContainerBrainer lab needs this, it supplies a helper such as `python render.py FILE`; look at its output if a value surprises you.
+Text such as `${BRAINER_IMAGE}` inside a YAML file is a placeholder for an environment variable’s value.
+It stays as those exact characters unless something replaces it.
+Docker Compose fills these in, but `kubectl apply -f FILE` does not.
+Where a ContainerBrainer lab needs this, it supplies a helper: `python render.py FILE` prints the file with the values filled in.
+Look at that output if a value surprises you.
 
 ## Check your understanding
 
-In one of the lab’s Kubernetes files, find the Deployment’s own labels, its Pod template labels, and the Service’s selector.
+In the Deployment above, which label belongs to the Deployment itself, and which belongs to its Pods?
 Why could a perfectly valid file still produce a Service that sends traffic nowhere?

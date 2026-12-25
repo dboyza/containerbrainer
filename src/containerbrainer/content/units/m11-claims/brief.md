@@ -2,9 +2,9 @@
 
 The claim `dispatch-data` exists, but the database Deployment still uses `emptyDir`.
 
-1. Look at the claim with `kubectl describe pvc dispatch-data` and explain in your notes why it may be Pending.
-2. In `platform.yaml`, change the database’s `data` volume to use claim `dispatch-data`, and set its update strategy to `Recreate`. Keep the mount path `/var/lib/postgresql/data` and one replica.
-3. Apply `claim.yaml`, then run `sh run.sh`, and wait for the database to be ready.
+1. Look at the claim with `kubectl describe pvc dispatch-data` and explain in your notes why it is Pending.
+2. In `platform.yaml`, change the `db` Deployment’s `data` volume to use claim `dispatch-data`, and set its update strategy to `Recreate`. Keep the mount path `/var/lib/postgresql/data` and one replica.
+3. Run `sh run.sh`, which applies `claim.yaml` too, and wait for the database to be ready.
 4. Run `python storage-proof.py` and confirm the replacement Pod read the original marker.
 5. Choose **Check work**.
 

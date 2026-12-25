@@ -103,8 +103,8 @@ checks:
   json_path:
   - credential
   expected: 'true'
-  diagnostic: Review DB_PASSWORD_FILE against the mounted Secret’s path and key, and automountServiceAccountToken
-    in the Pod spec.
+  diagnostic: Compare DB_PASSWORD_FILE with the path and key of the mounted Secret. Set automountServiceAccountToken
+    in the Deployment’s Pod template, and check inside a new Pod.
 - id: exam-workflow
   title: A new job completes and is saved
   explanation: A job sent through Service dispatch must be processed by a worker and saved in PostgreSQL.
@@ -168,8 +168,8 @@ checks:
   diagnostic: Review kubectl set image and the rollingUpdate settings.
 - id: exam-listener
   title: The report listener answers through its Service
-  explanation: report-listener must set PORT to 8090, Service reports must map port 8080 to 8090, and
-    a request to http://reports:8080/ must succeed.
+  explanation: report-listener must set PORT to 8090, Service reports must map port 8080 to targetPort
+    8090, written as a number, and a request to http://reports:8080/ must succeed.
   command:
     args:
     - python

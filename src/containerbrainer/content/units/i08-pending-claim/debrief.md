@@ -1,8 +1,9 @@
 ## Compare your diagnosis
 
-The archiver required a node labeled for a `cold` storage tier, and no node had that label.
-With nothing to schedule, the claim waited for its first consumer forever.
-Pointing the archiver at the existing `warm` tier let the Pod schedule, and the claim was bound and provisioned on that node.
+The archiver’s `nodeSelector` required a node labeled for a `cold` storage tier, and no node had that label.
+The Pod could not be scheduled, so the claim waited forever for the first Pod that would use it.
+Pointing the archiver at the existing `warm` tier let the Pod schedule.
+The provisioner then created storage on that node, and the claim was bound to it.
 
 Check your understanding:
 Which event showed the problem was scheduling, not storage?

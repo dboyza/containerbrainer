@@ -30,10 +30,11 @@ prediction:
   explanation: Routes set up earlier can outlive kube-proxy, so only a new Service tests whether it is
     working.
 hints:
-- Inspect the CoreDNS zone and the desired/running kube-proxy images separately.
-- Compare the Corefile's domain with cluster.local, and note that the kube-proxy v1.37.1 image is already
-  on the nodes.
-- Restore the cluster.local zone, restart CoreDNS, restore the kube-proxy image, and wait for both rollouts
+- Check the two systems separately. Read the Corefile for CoreDNS, and list the kube-proxy Pods to see
+  which one is not running.
+- The Corefile's kubernetes line should name cluster.local. The failed kube-proxy Pod's events name the
+  image it cannot find; the v1.37.1 image is already on the nodes.
+- Restore the Corefile, restart CoreDNS, set the kube-proxy image back to v1.37.1, and wait for both rollouts
   before testing a new Service.
 sources:
 - https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
@@ -92,7 +93,7 @@ checks:
   expected: 'true'
   diagnostic: Traffic between the nodes is still blocked. Check where the frontend and API Pods run with
     -o wide. Then look for rules dropping UDP 4789 with sudo iptables -t raw -nvL PREROUTING on each VM.
-    Check that net.ipv4.ip_forward is 1 on the worker.
+    Also run sysctl net.ipv4.ip_forward on the worker; it must be 1, so Linux passes Pod traffic along.
 - id: infrastructure-dns
   title: A new Service name resolves to its ClusterIP
   explanation: ContainerBrainer creates a new Service and checks its full DNS name, resolved from the trusted

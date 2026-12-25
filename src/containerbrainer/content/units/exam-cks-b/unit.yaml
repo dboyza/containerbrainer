@@ -108,7 +108,7 @@ checks:
 - id: cksb-detect
   title: Falco detects the shell-starting workload
   explanation: Falco must run as a service on the worker with a valid custom rule, and alerts must name
-    the storefront catalog Pod.
+    the namespace and Pod of the workload that starts shells.
   command:
     args:
     - python
@@ -139,8 +139,8 @@ checks:
   diagnostic: Review revoking access and isolating a Pod with a NetworkPolicy.
 - id: cksb-immutable
   title: The uploader is immutable and the changed replica found
-  explanation: tampered-pod.txt must name the changed replica, every uploader must have a read-only root
-    filesystem and no escalation, and uploads must keep flowing.
+  explanation: tampered-pod.txt must name the changed replica, and that Pod must be gone. Every uploader
+    must have a read-only root filesystem and no escalation, and uploads must keep flowing.
   command:
     args:
     - python
@@ -168,10 +168,12 @@ checks:
   json_path:
   - tokens
   expected: 'true'
-  diagnostic: Review automountServiceAccountToken, legacy token Secrets, and resourceNames.
+  diagnostic: Review automountServiceAccountToken, legacy token Secrets, and resourceNames. Running Pods
+    keep a token until they are replaced.
 - id: cksb-footprint
   title: The worker carries no leftovers
-  explanation: The report share must be off and stay off, and the backup account must be retired.
+  explanation: The service that shares files must be off and stay off, and the extra sudo account must
+    have no login shell and no sudo rights.
   command:
     args:
     - python

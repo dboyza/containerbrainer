@@ -7,7 +7,7 @@ Before you change anything, find out what that container actually ran.
 Save its exact command in `finding.txt` in the workspace.
 The command is different in every lab, so it has to come from the container itself.
 
-Then get a Dispatch API running that keeps running, using this lab’s container name, label, and host port.
+Then get a Dispatch API running that keeps running, using this lab’s container name, label, and assigned port.
 Publish it only on `127.0.0.1`, and make sure `/healthz` answers with service `dispatch`.
 Leave other containers and the supplied image alone, and leave your repaired container running.
 

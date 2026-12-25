@@ -33,6 +33,6 @@
     "id": "exam",
     "title": "Exam technique",
     "minutes": 14,
-    "summary": "Contexts, generating YAML, quick lookups, vim basics, checking your work, working safely on nodes, and managing the clock in the CKA, CKAD, and CKS."
+    "summary": "Working in the right place, writing YAML quickly, finding answers, vim basics, checking your work, and using your time well in the CKA, CKAD, and CKS."
   }
 ]

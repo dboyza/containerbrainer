@@ -28,9 +28,10 @@ prediction:
   explanation: Control-C targets the foreground log-viewing command. The detached application is controlled
     separately.
 hints:
-- First make a real HTTP request while the process is running.
-- Use docker logs to find the request, then docker stop to request graceful shutdown.
-- Inspect .State.Running and .State.ExitCode. The target is false and 0, with the container still present.
+- Before you stop anything, request /healthz with curl and find the request in docker logs.
+- Once the 200 line is in the logs, stop the container with docker stop, and do not remove it.
+- Run docker inspect --format '{{.State.Running}} {{.State.ExitCode}}' "$BRAINER_CONTAINER". It should print
+  false 0.
 sources:
 - https://docs.docker.com/engine/containers/run/
 starter: {}
@@ -71,7 +72,7 @@ checks:
   diagnostic: The container is still running. Stop it with docker stop "$BRAINER_CONTAINER" and confirm
     with docker ps -a that its status begins with Exited.
 - id: clean-exit
-  title: Shutdown completed successfully
+  title: Dispatch shut down cleanly
   explanation: Exit code 0 means the application received the stop signal and shut down cleanly rather
     than being killed or crashing.
   command:

@@ -12,4 +12,5 @@ Rolling back, or setting a working image, let the rollout complete, and a new jo
 
 ## Beyond this lab
 
-Most teams set `progressDeadlineSeconds` and alert when a Deployment reports `Progressing=False`, so a stuck release is noticed without anyone watching a terminal.
+After its progress deadline passed, this Deployment’s conditions included `Progressing=False`.
+Many teams send an alert when that happens, so a stuck release is noticed without anyone watching a terminal.

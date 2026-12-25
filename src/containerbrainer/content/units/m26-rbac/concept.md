@@ -1,21 +1,18 @@
 ## Access that grew without anyone noticing
 
-RBAC permissions tend to grow.
-A pipeline fails, someone grants `cluster-admin` "for now", and it stays.
-A team asks for access, someone writes a role with `*` everywhere, and nobody revisits it.
-Each grant looked harmless when it was made; together they mean a stolen CI token or one compromised laptop controls the whole cluster.
+Permissions tend to grow.
+A pipeline fails, someone grants it `cluster-admin`, the built-in role that allows everything, "for now", and it stays.
+A team asks for access, someone writes a role with `*`, which matches anything, and nobody revisits it.
+Each grant looked harmless when it was made.
+Together they mean that one stolen token from the CI system, which builds and deploys the software, controls the whole cluster.
 
 This lesson is about finding that kind of access and cutting it back to what each team agreed it needs, written down in `access-requirements.md`.
 
 ## Reading who has what
 
-Remember the four RBAC objects:
-
-- A **Role** lists permissions inside one namespace; a **ClusterRole** lists permissions that can apply everywhere.
-- A **RoleBinding** grants a role to subjects inside one namespace; a **ClusterRoleBinding** grants a ClusterRole across the whole cluster.
-
-Subjects are users, groups, or ServiceAccounts.
-Start with the cluster-wide grants, because they are the widest:
+You met the four RBAC objects in module 17.
+A Role or ClusterRole lists permissions; a RoleBinding or ClusterRoleBinding grants them to **subjects**: users, groups, or ServiceAccounts.
+Start with the ClusterRoleBindings, because they apply in every namespace:
 
 ```sh
 kubectl get clusterrolebindings -o wide
@@ -48,9 +45,12 @@ The second answers `yes` or `no` for one action.
 A ServiceAccount's username is always `system:serviceaccount:NAMESPACE:NAME`.
 For a group, any made-up user name works, because the check is about the group.
 
-Some permissions deserve extra suspicion even when they look narrow.
-These are anything on `secrets`, `pods/exec`, and `nodes/proxy`, and the verbs `escalate`, `bind`, and `impersonate`.
-Each of them can be turned into more access.
+Some permissions deserve extra suspicion even when they look narrow, because each can be turned into more access:
+
+- Reading `secrets` gives away passwords and tokens.
+- `pods/exec` runs commands inside other Pods, as those Pods.
+- `nodes/proxy` reaches the kubelet API through the API server.
+- The verbs `escalate` and `bind` let a subject create or grant roles stronger than its own, and `impersonate` lets it act as someone else.
 
 ## Narrowing the scope
 
@@ -62,8 +62,19 @@ rbac-scope
 
 A RoleBinding in `dispatch` can refer to a ClusterRole.
 The ClusterRole's permissions then apply only inside `dispatch`.
-That makes the built-in `view` ClusterRole, which reads almost everything but deliberately excludes Secrets, a ready-made answer for read-only access to one namespace.
+Kubernetes' built-in `view` ClusterRole reads almost everything in a namespace but deliberately leaves out Secrets.
+So a RoleBinding to `view` is a ready-made answer for read-only access to one namespace.
 For the deployer, write a small Role with only the Deployment verbs it needs.
+
+Two commands can print most of the YAML for you to adjust:
+
+```sh
+kubectl create role NAME -n dispatch --verb=get,list --resource=deployments.apps --dry-run=client -o yaml
+kubectl create rolebinding NAME -n dispatch --clusterrole=view --group=GROUP --dry-run=client -o yaml
+```
+
+`--dry-run=client` prints the object without creating it.
+`deployments.apps` means Deployments in the `apps` API group.
 
 ## Fix it
 
@@ -76,4 +87,5 @@ For the deployer, write a small Role with only the Deployment verbs it needs.
 
 - **A subject still can do too much**: another binding still grants it. Search all bindings with `kubectl get clusterrolebindings,rolebindings -A -o wide | grep -E 'deployer|dispatch-operators'`.
 - **The deployer cannot patch Deployments**: Deployments are in the `apps` API group, so the Role's `apiGroups` must be `["apps"]`, not `[""]`.
+- **`roleRef: Invalid value` and `field is immutable`**: a binding's role cannot be changed after it is created. Delete the binding with `kubectl delete rolebinding NAME -n dispatch`, then apply again.
 - **`can-i` for the group says no to everything**: check the RoleBinding's subject has `kind: Group` and `apiGroup: rbac.authorization.k8s.io`.

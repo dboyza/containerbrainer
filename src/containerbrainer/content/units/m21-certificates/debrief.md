@@ -1,6 +1,6 @@
 ## A new certificate, actually in use
 
-The renewed file had a new serial, but only after the API server restarted did clients receive it.
+The file had a new serial number, and you confirmed that the running API server sends the same one to its clients.
 
 Check your understanding:
 Why is a renewed certificate file not proof that the server uses it?

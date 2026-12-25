@@ -22,18 +22,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: The host kubectl reports 1.37, but the server remains 1.36. What was upgraded?
+  question: kubectl on your computer is version 1.37, but the API server is still 1.36. What was upgraded?
   options:
-  - The client alone may have changed; inspect the server and every kubelet separately.
+  - Only the kubectl on that computer.
   - Every cluster component automatically changed.
   - The database must have been deleted.
   correct: 0
-  explanation: The client alone may have changed; inspect the server and every kubelet separately.
+  explanation: kubectl is a separate program from the cluster. Check the API server and every kubelet
+    separately.
 hints:
-- Separate kubeadm, static control-plane components, and each node kubelet.
-- Stage target archives, update primary kubeadm, inspect the plan, then apply the adjacent upgrade.
-- Drain each node before changing its kubelet; use upgrade node on the worker, restore holds, restart
-  kubelet, uncordon, and verify preserved state.
+- Finish the control-plane node completely before you touch the worker. Start with the kubeadm package,
+  because kubeadm performs the rest.
+- 'After kubeadm upgrade apply, the control plane is new but the kubelet is not. Drain the node, then unhold,
+  install, and hold the kubelet and kubectl packages.'
+- On the worker, use kubeadm upgrade node, then drain and upgrade its kubelet. Restart the kubelet, wait
+  with wait-upgraded-node, and uncordon lima-$BRAINER_WORKER.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/
 - https://v1-35.docs.kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/

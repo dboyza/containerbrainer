@@ -1,12 +1,13 @@
 ## Add a worker and inspect real work
 
-Scale the supplied worker service to at least two running replicas.
-Keep the database and queue private and leave the API available on its assigned local port.
-Submit several jobs and inspect their completed results and worker identities.
+Use the commands in Understand as you work through these steps.
 
-Run the optional `inspect` service through the `tools` profile and observe its database name lookup.
-Then follow the lesson’s guided PostgreSQL backup and separate restore exercise.
-Find one of your completed jobs in the restored database.
+1. Run two workers, and confirm that both are listed by `docker compose ps worker`.
+2. Submit several jobs in the dashboard, and see which worker finished each one.
+3. Run the `inspect` service through the `tools` profile, and read the address it prints.
+4. Back up the live database with `pg_dump`, then restore it into a separate database named `restored`.
+5. Find one of your finished jobs in the restored copy.
+6. Leave both workers running and choose **Check work**.
 
-The checker verifies replicas and background processing.
-Review the diagnostic output and backup exercise yourself; the later capstone checks restoration directly.
+Check work tests the two workers and submits a job of its own.
+It does not look at steps 3 to 5, so review those yourself.

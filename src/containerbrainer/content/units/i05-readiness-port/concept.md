@@ -16,12 +16,11 @@ Hints and the reference solution are available, but using them marks this attemp
 
 ## Useful reminders
 
-A probe’s `port` can be a number or the **name** of one of the container’s ports, such as `port: http`.
-A name is looked up in that container’s own `ports` list, not in the Service.
-If the name points at a port nothing listens on, the probe fails even though the application is fine.
-
-`kubectl describe pod` shows each probe’s target and recent failures in its Events.
-A “connection refused” error means nothing was listening at that port, which is different from the application answering that it is not ready.
+Each probe asks a different question and has its own settings, so one can pass while another fails.
+`kubectl describe pod` shows where each probe sends its request, and lists recent failures under Events.
+Read the failure message closely.
+“Connection refused” means nothing was listening at that address.
+An HTTP error such as 503 means the application answered, and said it was not ready.
 
 `kubectl get endpointslices` lists every selected Pod’s address, including Pods that are not ready.
-Use `kubectl describe endpointslice NAME` to see each address’s `Ready` condition.
+Get a slice’s name from that list, then use `kubectl describe endpointslice NAME` to see each address’s `Ready` condition.

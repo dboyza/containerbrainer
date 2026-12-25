@@ -9,8 +9,8 @@ runtime: linux
 nodes: 2
 minutes: 50
 outcomes:
-- Tell a failed node agent apart from a failed control plane.
-- Find a kubelet configuration error in its journal and fix it.
+- Tell a failed kubelet apart from a failed control plane.
+- Use the kubelet’s journal to find why it is not reporting, and fix the cause.
 - Recover the same node without deleting or rejoining it.
 prerequisites:
 - m23-mission
@@ -21,21 +21,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: The API works and old containers run, but the worker is NotReady. What should be inspected
+  question: The API works and old containers still run, but the worker is NotReady. What should you inspect
     first?
   options:
-  - The worker kubelet service journal and configuration.
+  - The worker’s kubelet service and its journal.
   - The image registry password.
-  - A replacement cluster installation.
+  - How to install a replacement cluster.
   correct: 0
-  explanation: Node readiness depends on kubelet reports; existing containers can outlive a node-agent
-    failure.
+  explanation: A node is Ready only while its kubelet keeps reporting. Containers that were already running
+    can continue after the kubelet stops.
 hints:
-- 'Compare kubectl get nodes with kubectl get --raw=/readyz: which part is unhealthy?'
-- Inside the worker VM, read systemctl status kubelet and sudo journalctl -u kubelet -n 30; the log names
-  the setting it cannot read.
-- Give shutdownGracePeriod in /var/lib/kubelet/config.yaml a valid duration such as 0s, restart the kubelet,
-  and wait for the node and Dispatch to recover.
+- Compare kubectl get nodes with kubectl get --raw=/readyz. The control plane answers, so look at the
+  kubelet on the worker.
+- Inside the worker VM, run systemctl status kubelet and sudo journalctl -u kubelet -n 30 --no-pager.
+  The log names the setting it cannot read.
+- In /var/lib/kubelet/config.yaml, set shutdownGracePeriod to a valid length of time, such as 0s. Run
+  sudo systemctl restart kubelet, then wait for the node and Dispatch to recover.
 sources:
 - https://kubernetes.io/docs/tasks/administer-cluster/kubelet-config-file/
 - https://kubernetes.io/docs/tasks/debug/debug-cluster/
@@ -60,7 +61,7 @@ checks:
 - id: recovery-preserved
   title: The original cluster, sentinel, and database row are still there
   explanation: The namespace, Node objects, and maintenance-sentinel ConfigMap must have their original
-    UIDs, and the database row stored before the fault must still exist.
+    UIDs. That ConfigMap is a marker this lab made. The database row stored before the fault must still exist.
   command:
     args:
     - python

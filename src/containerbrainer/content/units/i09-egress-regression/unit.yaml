@@ -10,7 +10,7 @@ runtime: kubernetes
 nodes: 2
 minutes: 40
 outcomes:
-- Tell a DNS failure apart from a blocked dependency port.
+- Test each network path separately to find which ones are blocked.
 - Restore outgoing traffic with narrow rules that keep everything else blocked.
 - Prove the fix with a real job and the blocked paths.
 prerequisites:
@@ -23,20 +23,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: The frontend reaches the API by address, but names do not resolve. What is the most likely
-    cause?
+  question: The trusted frontend can open a connection to the API, but its requests fail. What should
+    you do next?
   options:
-  - DNS egress on port 53 is blocked.
-  - The API is down.
-  - The database password changed.
+  - Test name lookups and each dependency connection, one at a time.
+  - Remove every NetworkPolicy and see whether the requests work.
+  - Conclude that the network is fine.
   correct: 0
-  explanation: A working connection by address rules out the API being down; failing lookups point at
-    DNS traffic being blocked.
+  explanation: One working connection says nothing about the others. Testing each path by itself shows
+    which are blocked, without opening the boundary.
 hints:
-- Separate numeric-address connections from DNS queries and trace API and worker egress independently.
-- Check both DNS transports, then compare each allowed dependency port with its Service and actual listener.
-- Allow DNS (UDP and TCP 53) to CoreDNS and TCP 6379 from the workers to the queue, keeping the default-deny
-  policy and the other rules as they are.
+- 'From an API Pod and from a worker Pod, test two things separately: looking up a Service name such as
+  db, and connecting to each dependency. Note which steps fail.'
+- Two rules are wrong. Read the DNS rule and compare its protocols with the boundary list. Then compare
+  the port in each egress rule with the port of the Service it is for.
+- Allow DNS to CoreDNS on port 53 over both UDP and TCP, and allow the workers to reach the queue on TCP
+  port 6379. Keep the default-deny policy and the other rules as they are.
 sources:
 - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 - https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -83,10 +85,10 @@ checks:
   json_path:
   - network
   expected: 'true'
-  diagnostic: At least one connection is allowed or blocked wrongly. Use --json with Check work to see
-    which. If the wrong-namespace client gets through, check that the namespaceSelector and podSelector
-    are in the same from item. If an allowed path fails, check the matching egress and ingress rules and
-    their exact ports.
+  diagnostic: At least one connection is allowed or blocked wrongly. Open Measured state under this result
+    to see each connection that was tried. If a path that should work fails, check the egress and ingress
+    rules for it, including their exact ports. If the client in the wrong namespace gets through, check
+    that namespaceSelector and podSelector are in the same from item.
 - id: security-dns
   title: DNS works over both UDP and TCP
   explanation: Real DNS lookups for the database must succeed over UDP and over TCP under the default-deny
@@ -154,7 +156,8 @@ alternatives:
   denied paths agree.
 - A different non-root API UID is accepted when process restrictions and application behavior remain correct.
 failure_modes:
-- Separate peer items broaden selectors from an intersection to alternatives.
+- Two separate items under from mean either one may match; one item with both selectors means both must
+  match.
 - UDP-only DNS can fail when a TCP query is needed.
 - Changing admission policy does not repair existing Pods.
 starter_failure_checks:

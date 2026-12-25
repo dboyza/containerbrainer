@@ -8,24 +8,25 @@
 
 ## Start learning
 
-This checkout includes a local launcher after installation.
-A local Docker Engine provides the practical lab environment, and each lab's shell runs on this computer.
-See [platform setup](docs/platforms.md) for macOS, Linux, and Windows/WSL prerequisites.
-The source installer also needs Node/npm and uv; it downloads application dependencies, builds the browser assets, and installs into this repository's private environment.
-It does not alter shell configuration or Docker Desktop settings.
+You need Docker, Git, Node.js with npm, and uv.
+See [platform setup](docs/platforms.md) for the exact versions and for macOS, Linux, and Windows instructions.
+Then download, install, check the setup, and start:
 
 ```sh
+git clone https://github.com/dboyza/containerbrainer.git
+cd containerbrainer
 ./scripts/install.sh
 ./containerbrainer doctor
 ./containerbrainer
 ```
 
-The browser opens a local workbench with a one-time sign-in.
+Everything is installed inside this folder; your shell configuration and Docker settings do not change.
+The last command opens the workbench in your browser and signs you in.
 Choose **Your course → Find your starting point** if you already work with containers, or **Start learning** for the complete sequence.
-Prepare a lab, and its terminal opens beside the lesson; then check the behavior you created.
+Select **Prepare lab** in a lesson, and its terminal opens beside the text; when you finish the task, select **Check work**.
 Prefer your own terminal, an editor terminal, or tmux?
 The terminal menu opens the same lab shell there; see [terminal compatibility](docs/terminals.md) for details.
-Tools, container images, and native VM packages download as required; Lab Manager can prefetch a module or track.
+Tools and images download when a lab needs them; **Lab manager** can download a whole module or track in advance.
 Each lab says how much it still has to download, and ContainerBrainer removes downloads once nothing needs them.
 Images that only clusters use stay out of your own `docker images` list.
 
@@ -33,10 +34,10 @@ Images that only clusters use stay out of your own `docker images` list.
 
 ## The learning loop
 
-Read a short explanation, make a prediction, operate the real environment, and inspect the evidence.
+Read a short explanation, predict what will happen, try it on a real system, and check the result.
 The explanation, the task, and the terminal stay in view together, and the workbench always shows where you are in the course.
-Checks examine files, resource identity, and running behavior rather than command history.
-Hints and reference solutions stay separate from independent demonstrations.
+Checks look at your files and at what is really running, not at which commands you typed.
+Hints and solutions are there when you want them, and your progress shows which missions you passed without them.
 
 The course contains 129 teaching labs and missions across 31 modules, 12 incident scenarios, and six original timed practice exams oriented to the CKA, CKAD, and CKS.
 It begins with illustrated container foundations.
@@ -44,21 +45,21 @@ Then it introduces Dispatch, which grows from one process into a distributed app
 Along the way you learn Compose, Kubernetes, delivery automation, security, native kubeadm administration, and cluster and workload hardening.
 The [objective map](docs/sources/objective-map.md) connects the published objectives to explanations, practice, and assessment.
 
-Successful missions create immutable source checkpoints.
-Carry selected files into later missions, keep a portfolio of infrastructure and operational evidence, and revisit skills through spaced review.
-Progress archives move notes and historical evidence between profiles while preserving current workspaces.
+Each mission you pass saves a copy of your files.
+You can carry files into later missions, download them as a portfolio, and return to older skills through scheduled reviews.
+You can also export your progress and import it on another computer.
 
 No AI service, account, telemetry, cloud credentials, or paid infrastructure is required.
-Local labs and original practice exams do not reproduce production failure domains or certification proctoring.
+The labs run on one computer, so they cannot show every way a large production system fails, and the practice exams have no proctor.
 
 ## Working locally
 
-The browser and CLI share one assessment service.
-The ordinary external shell has your user privileges; resource ownership checks are not an operating-system sandbox.
-ContainerBrainer scopes cleanup to recorded, verified resources and keeps native VM labs and application clusters mutually exclusive.
+You can prepare, check, and clean up labs from the browser or from the command line, with the same results.
+Lab terminals can do anything your user account can do, so use them only for the lab.
+ContainerBrainer removes only what it created itself, and it runs one cluster or VM lab at a time to save memory.
 
 Lessons and saved progress work offline.
-Lab Manager reports pinned cache availability and identifies remaining network-dependent build or bootstrap steps.
+**Lab manager** shows what is already downloaded and which steps still need the internet.
 See [operation and recovery](docs/user-guide.md#operate-your-labs) before resetting or cleaning a lab.
 
 ## Development

@@ -25,7 +25,7 @@ spec:
         image: ${BRAINER_IMAGE}
         imagePullPolicy: Never
         securityContext:
-          # Our own profile: everything the runtime default allows except changing permissions.
+          # Our own profile: allows everything except changing file permissions.
           seccompProfile:
             type: Localhost
             localhostProfile: profiles/no-chmod.json

@@ -15,12 +15,13 @@ There are no step-by-step commands.
 
 ## The drain rehearsal
 
-`drain-proof.py` picks one application worker, notes the current API Pods, and drains the worker using the eviction API, which respects disruption budgets.
-While it drains, it checks readiness through the NodePort, then uncordons the worker and waits for everything to settle.
+`drain-proof.py` picks one application worker, notes the current API Pods, and drains the worker in the normal way, which respects disruption budgets.
+Meanwhile it keeps asking Dispatch whether it is ready, through a NodePort.
+Afterwards it lets the worker accept Pods again and waits for everything to settle.
 It writes what it saw to `drain-evidence.json`.
 Those are samples taken during one rehearsal, not proof that no request anywhere failed.
 
-The commands it relies on are ones you will use in cluster administration:
+These are the commands behind it, which you will use again in cluster administration:
 
 ```sh
 kubectl cordon NODE_NAME
@@ -28,7 +29,13 @@ kubectl drain NODE_NAME --ignore-daemonsets --delete-emptydir-data
 kubectl uncordon NODE_NAME
 ```
 
-`cordon` stops new Pods being scheduled on a node; `drain` cordons it and evicts its Pods; `uncordon` makes it schedulable again.
+- `cordon` stops new Pods being placed on a node.
+- `drain` cordons the node, then evicts its Pods.
+- `uncordon` lets the node accept Pods again.
+
+`drain` refuses to start if it finds Pods that need a decision from you, so it has two extra options.
+`--ignore-daemonsets` leaves DaemonSet Pods where they are, because their controller would only put them back.
+`--delete-emptydir-data` accepts that evicted Pods lose their `emptyDir` contents.
 
 ## Working on your own
 

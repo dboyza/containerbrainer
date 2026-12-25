@@ -4,12 +4,13 @@ This is a two-hour, hands-on practice exam in the style of the CKAD.
 You work in your own terminal on a real practice environment, completing several weighted tasks, and ContainerBrainer scores the result when time runs out or you submit.
 
 Before you start, read the **Exam technique** guide in the Reference Desk.
-It covers switching context, generating YAML, looking things up quickly, checking each task, and managing your time.
+It covers working in the right place, generating YAML, looking things up quickly, checking each task, and managing your time.
 
 ## The rules for this attempt
 
 - Work on your own. ContainerBrainer’s hints and reference solutions are not available during the exam.
-- You may use command help (`--help`, `kubectl explain`, man pages), the Kubernetes documentation and blog, and the Helm documentation, and any official documentation linked from a task.
+- You may use command help (`--help`, `kubectl explain`, and man pages).
+  You may also use the Kubernetes documentation and blog, the Helm documentation, and any official page that a task links to.
 - Use the lab terminal, which is already connected to the exam’s own cluster.
 - The two-hour timer starts once the environment is ready. Closing the browser does not pause it.
 - Keep the ContainerBrainer launcher running, so it can record the final state when time is up.

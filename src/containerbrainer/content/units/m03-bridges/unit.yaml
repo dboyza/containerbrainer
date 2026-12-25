@@ -29,7 +29,8 @@ prediction:
   explanation: Each network has its own set of names. Containers must share a network for its names to
     work between them.
 hints:
-- Check which networks each container is attached to with docker inspect --format '{{json .NetworkSettings.Networks}}'.
+- Check which networks each container is attached to with docker inspect --format '{{json .NetworkSettings.Networks}}'
+  "$BRAINER_CONTAINER".
 - Create the labeled network first, then connect both existing containers to it.
 - Add --alias dependency when you connect the dependency container, then test the name from inside the
   API.
@@ -128,12 +129,12 @@ checks:
   expected: dispatch
   diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
     curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
-    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
-    logs are empty, the app may still be starting.
+    docker logs. The app listens on 8080 inside the container, and your assigned port on this computer
+    is $BRAINER_PORT. If the logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
-  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
-    host port.
+  title: Your assigned port leads to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your
+    assigned port.
   command:
     args:
     - docker
@@ -152,7 +153,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -169,10 +170,11 @@ checks:
   - 8080/tcp
   - '0'
   - HostIp
-  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
-    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port
+    "$BRAINER_CONTAINER"; if it shows 0.0.0.0 or ::, the address was left out of -p. Replace the
+    container using -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: network-owned
-  title: Both services and their bridge belong to this lab
+  title: Both containers and their network belong to this lab
   explanation: Both containers and their network must carry this lab's label so ContainerBrainer can recognize
     them.
   command:
@@ -189,7 +191,7 @@ checks:
     one with docker inspect. Networks and containers cannot be relabeled, so recreate whichever is unlabeled
     with --label "io.brainer.lab=$BRAINER_LAB".
 - id: network-shared-bridge
-  title: Both services attach to the assigned bridge
+  title: Both containers are attached to this lab's network
   explanation: Containers can only talk by name when they are attached to the same user-defined network.
   command:
     args:
@@ -205,9 +207,9 @@ checks:
     inspect "$BRAINER_NETWORK" and look for both container names under Containers. Attach a missing one
     with docker network connect.
 - id: network-dns
-  title: The dependency name resolves to its actual container
-  explanation: Inside the API container, the name dependency must resolve to the dependency container's
-    address on the shared network.
+  title: The name dependency leads to the dependency container
+  explanation: Inside the API container, looking up the name dependency must give the dependency
+    container's address on the shared network.
   command:
     args:
     - python
@@ -218,12 +220,12 @@ checks:
   json_path:
   - dns
   expected: 'true'
-  diagnostic: The name dependency did not resolve to the dependency container. Test it from inside the
-    API with docker exec "$BRAINER_CONTAINER" python -c 'import socket; print(socket.gethostbyname("dependency"))'.
-    The alias must be set on the dependency's connection to the network (docker network connect --alias
-    dependency).
+  diagnostic: Looking up the name dependency did not give the dependency container's address. Test it
+    from inside the API with docker exec "$BRAINER_CONTAINER" python -c 'import socket;
+    print(socket.gethostbyname("dependency"))'. The alias must be set on the dependency's connection to
+    the network (docker network connect --alias dependency).
 - id: network-dependency-private
-  title: The dependency has no published host ports
+  title: The dependency has no published ports
   explanation: The API reaches its dependency over the Docker network, so the dependency needs no port
     on your computer.
   command:
@@ -236,12 +238,12 @@ checks:
   json_path:
   - dependency_private
   expected: 'true'
-  diagnostic: The dependency container publishes a host port. Run docker port on it to confirm. Recreate
-    it without -p; the API does not need a published port to reach it.
+  diagnostic: The dependency container publishes a port on your computer. Run docker port on it to
+    confirm. Recreate it without -p; the API does not need a published port to reach it.
 - id: network-reached-peer
-  title: Dispatch reaches the actual dependency through its service name
-  explanation: The API's /dependency route makes a real request to the peer and reports which container
-    answered, so this confirms the whole path works.
+  title: Dispatch gets an answer from the dependency by name
+  explanation: The API's /dependency route makes a real request to the dependency and reports which
+    container answered, so this confirms the whole path works.
   command:
     args:
     - python
@@ -253,7 +255,8 @@ checks:
   - reached_peer
   expected: 'true'
   diagnostic: 'The API could not reach the dependency container. Request http://127.0.0.1:$BRAINER_PORT/dependency
-    and read the error. Then check the API''s UPSTREAM_URL with docker inspect: it should be http://dependency:8080/healthz.
+    and read the error. Then check the API''s settings with docker inspect. If
+    UPSTREAM_URL is listed, it should be http://dependency:8080/healthz.
     localhost inside the API container means the API itself, not the dependency.'
 capabilities:
 - docker

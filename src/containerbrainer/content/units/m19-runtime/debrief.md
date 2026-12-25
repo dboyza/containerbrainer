@@ -5,4 +5,4 @@ The containers were never affected; only the inspection tool was broken.
 
 Check your understanding:
 Why could Dispatch keep working while `crictl` was broken?
-What is the difference between a container ID, a process ID, and a Pod name?
+You have a Pod’s name. Which commands lead you from there to its process ID?

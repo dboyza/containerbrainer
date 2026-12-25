@@ -1,7 +1,8 @@
 ## What you’re walking into
 
 A new release was published to the lab’s private registry without trouble.
-Then the registry’s credentials were rotated, and now new API Pods cannot start: they are stuck pulling the image.
+Then the registry’s password was replaced with a new one, which is called **rotating** it.
+Now new API Pods cannot start: they are stuck pulling the image.
 
 ## How to approach an incident
 
@@ -20,7 +21,7 @@ A registry that requires a login needs Kubernetes to present credentials when a 
 Those credentials live in a Secret of type `kubernetes.io/dockerconfigjson`, and the Pod lists it under `imagePullSecrets` (or its ServiceAccount does).
 The Secret must be in the Pod’s namespace, and its entry must be for the **exact** registry address in the image name, including the port.
 
-The standard way to create one, which you will also use in the exams, is:
+The standard way to create one is:
 
 ```sh
 kubectl create secret docker-registry NAME \
@@ -30,7 +31,9 @@ kubectl create secret docker-registry NAME \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
-Using `--dry-run=client -o yaml | kubectl apply -f -` lets you update a Secret that already exists.
+The words in capitals are values you supply.
+`--dry-run=client -o yaml` prints the Secret instead of creating it, and `kubectl apply -f -` reads that output.
+Together they let you update a Secret that already exists.
 Refer to the password through a variable, as shown, rather than typing it, so it never lands in your shell history or notes.
 
 Logging in with `docker login` on your own computer does nothing for the cluster’s nodes.

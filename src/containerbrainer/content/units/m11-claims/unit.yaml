@@ -31,7 +31,7 @@ prediction:
 hints:
 - Follow /var/lib/postgresql/data from the container’s volumeMounts to the Pod’s volumes list.
 - 'Replace emptyDir with persistentVolumeClaim: {claimName: dispatch-data}, and set strategy type Recreate.'
-- Apply claim.yaml, run sh run.sh, wait for the database, then run python storage-proof.py.
+- Run sh run.sh, wait for the database, then run python storage-proof.py.
 sources:
 - https://kubernetes.io/docs/concepts/storage/persistent-volumes/
 - https://kubernetes.io/docs/concepts/storage/storage-classes/

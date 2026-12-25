@@ -8,7 +8,7 @@ Several problems have happened at once, and each needs a different fix:
 - someone edited the frontend’s network policy directly in the cluster, and it now names a client label that has been retired. The file in your workspace was not changed.
 
 Some of these produce the same symptom, such as “the dashboard does not work”.
-Look at the evidence (Pods, the Service’s selector, the policy’s peers, the backup’s details) before deciding which to fix first, and in what order.
+Look at the evidence (Pods, the Service’s selector, the policy’s peers, the details in `backup.json`) before deciding which to fix first, and in what order.
 Keep the original database storage until the restored one is verified.
 
 You are done when:

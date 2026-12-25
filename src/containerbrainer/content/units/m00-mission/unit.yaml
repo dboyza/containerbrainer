@@ -8,7 +8,7 @@ kind: mission
 runtime: docker
 minutes: 30
 outcomes:
-- Diagnose an unreachable container by comparing its published port with the port its server listens on.
+- Find out why a container that is running cannot be reached.
 - Replace a container whose port or mount settings are wrong.
 - Serve files read-only on a loopback-only port without step-by-step instructions.
 prerequisites:
@@ -20,16 +20,15 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: docker ps shows the welcome container as Up, with 127.0.0.1:PORT->80/tcp, yet requests to
-    that port never get a page. Which explanation fits best?
+  question: docker ps shows the welcome container as Up, yet its page never loads. What does Up tell
+    you?
   options:
-  - Requests are forwarded to port 80 in the container, but the server is listening on a different port.
-  - The container stopped, and docker ps is showing an old status.
-  - The image is missing, so the server has nothing to run.
+  - Only that the container's main process is running.
+  - That requests from your computer can reach the server.
+  - That the server is sharing the right folder.
   correct: 0
-  explanation: Up means the main process is running, and the port mapping shows where Docker forwards
-    traffic. If nothing listens on the container side of that mapping, every request fails even though
-    the container looks healthy.
+  explanation: Up describes one process, not the path a request takes to it. To learn why the page never
+    loads, follow a request from your computer to the server and check each step.
 hints:
 - Compare where Docker forwards traffic, from docker port "$BRAINER_CONTAINER", with the port in the
   container's command, from docker ps --no-trunc.

@@ -16,8 +16,7 @@ The team has set these limits for the Dispatch API, across all its copies togeth
 - total memory **limits** of at most 1 GiB;
 - every container's limit at least as large as its request.
 
-Remember the difference.
-The **request** is what the scheduler reserves on a node for the container.
+As a reminder, the **request** is what the scheduler reserves on a node for the container.
 The **limit** is the most it may use before it is throttled (CPU) or killed (memory).
 
 ### Worked example: do the sums before scaling
@@ -37,8 +36,8 @@ A fifth copy would still fit the requests, but it is outside the 2 to 4 range th
 capacity-sums
 ```
 
-These numbers are the team's rules for this lab, not measurements.
-In real life you would base them on how much the application actually uses, with `kubectl top` and monitoring.
+The team's limits are rules for this lab, not measurements.
+In real life you would base them on how much the application actually uses, with `kubectl top` and monitoring, which this lab does not include.
 
 Two copies also do not protect against losing the worker node: both run there, next to the database's volume.
 They help during a rolling update or when one Pod crashes.
@@ -57,7 +56,9 @@ kubectl create pdb dispatch-operations --selector=app=dispatch,track=stable --mi
 kubectl get pdb dispatch-operations
 ```
 
-With two ready copies, `ALLOWED DISRUPTIONS` should show 1.
+`--selector` lists the labels to match, separated by commas.
+`ALLOWED DISRUPTIONS` shows how many Pods may be evicted now.
+It is 0 while only one copy runs, and should become 1 once two are ready.
 
 ## Limit 3: least privilege
 
@@ -66,7 +67,7 @@ All it needs is to list Pods in the `dispatch` namespace.
 It must not read Secrets, change Deployments, or create RoleBindings.
 Its Role, `dispatch-pod-reader`, has been changed to allow everything.
 
-Look at the Role and test what the account can do:
+Look at the Role, then ask what the account can do, using `--as` as you did in the RBAC lesson:
 
 ```sh
 kubectl get role dispatch-pod-reader -o yaml
@@ -74,6 +75,12 @@ kubectl auth can-i list pods --as=system:serviceaccount:dispatch:dispatch-reader
 kubectl auth can-i get secrets --as=system:serviceaccount:dispatch:dispatch-reader
 kubectl auth can-i patch deployments --as=system:serviceaccount:dispatch:dispatch-reader
 ```
+
+In the Role, read the `rules:` at the end: `'*'` means every group, resource, and verb.
+The annotation near the top only records an older version of the Role.
+
+All three answers are `yes` now.
+After your fix, only the first should be.
 
 The correct Role is in `identity.yaml`.
 That file contains a `${BRAINER_IMAGE}` placeholder, so apply it with `python render.py identity.yaml | kubectl apply -f -`.
@@ -84,4 +91,12 @@ Check work goes further than `auth can-i`: it uses the inventory Pod's own token
 
 ## Finish
 
-Scale the API to your chosen number of copies, wait for `kubectl rollout status deployment/dispatch`, and confirm a new job still completes.
+Scale the API to your chosen number of copies with `kubectl scale deployment/dispatch --replicas=N`.
+Wait for `kubectl rollout status deployment/dispatch`, and confirm a new job still completes.
+
+## If something goes wrong
+
+- **`ALLOWED DISRUPTIONS` stays 0 with two ready copies**: the budget may select no Pods. Compare its selector with the labels from `kubectl get pods -l app=dispatch --show-labels`.
+- **The budget already exists, but is wrong**: change it with `kubectl edit pdb dispatch-operations`, or delete it with `kubectl delete pdb dispatch-operations` and create it again.
+- **`can-i` still says `yes` for Secrets**: the Role still has a `*` in it. Print it again with `kubectl get role dispatch-pod-reader -o yaml`.
+- **`can-i` says `no` to listing Pods**: the rule is too narrow. It needs `pods`, in the plural, in the `""` API group.

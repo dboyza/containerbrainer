@@ -78,8 +78,7 @@ checks:
   - replicas
   expected: 'true'
   diagnostic: 'The Deployment does not have exactly two available copies. Run kubectl get deployment dispatch
-    and compare READY with what you asked for. If it shows 0/0, check replicas: in deployment.yaml and
-    apply it. If Pods are not becoming ready, run kubectl describe pods -l app=dispatch and read the Events
+    and compare READY with what you asked for. If it shows 0/0, check replicas: in deployment.yaml, then run sh run.sh. If Pods are not becoming ready, run kubectl describe pods -l app=dispatch --show-events and read the Events
     at the bottom.'
 - id: kube-owned-pods
   title: Both Pods were created by the Dispatch Deployment

@@ -10,5 +10,5 @@ Use the sequence in Understand to make a small, visible release change.
    Keep its lab label and local port mapping, and do not mount the workspace.
 5. Confirm that `/healthz` now reports `dispatch-2`, then check your work.
 
-Explain why the first two requests still returned the old version.
-The checker tests the final release and its packaged files; your intermediate observations are for self-review.
+In your notes, explain why the first two requests still returned the old version.
+Check work tests only the final release and the files inside its image, so those two observations are for you to review.

@@ -24,11 +24,29 @@ for pod in $(kubectl get pods -n uploads -l app=uploader -o name); do
 done
 ```
 
-`find ... -exec md5sum {} +` checksums every regular file in those folders, `-xdev` stays on the container's own filesystem, and the final `md5sum` condenses the sorted list into one value.
+Read it in pieces:
+
+- `for pod in $(...); do ... done` runs the middle line once for each `uploader` Pod.
+- `find ... -exec md5sum {} +` calculates a checksum for every regular file in those folders. `md5sum` works like `sha512sum`, with shorter checksums.
+- `-xdev` stays on the container's own filesystem, and `2>/dev/null` hides error messages.
+- `sort` puts the list in the same order everywhere, and the final `md5sum` turns the whole list into one value.
+
 Kubernetes writes three files into every container itself, `/etc/hosts`, `/etc/hostname`, and `/etc/resolv.conf`, each holding that Pod's own name and addresses.
 They differ in every replica by design, so the three `! -path` tests leave them out.
+Each line of the result is a fingerprint followed by a Pod's name.
 Identical replicas print the same fingerprint; a changed one stands out.
-To see what changed in it, compare its file list with a healthy replica's.
+
+To see what changed, save the list of checksums from a healthy replica and from the odd one, then compare them.
+Replace `GOOD_POD` and `ODD_POD` with their names:
+
+```sh
+kubectl exec -n uploads GOOD_POD -- sh -c 'find /usr /etc /bin /sbin -xdev -type f -exec md5sum {} + | sort' > good.txt
+kubectl exec -n uploads ODD_POD -- sh -c 'find /usr /etc /bin /sbin -xdev -type f -exec md5sum {} + | sort' > odd.txt
+diff good.txt odd.txt
+```
+
+`diff` prints only the lines that differ: `<` marks the first file and `>` the second.
+Ignore the three files Kubernetes writes; any other line is a change someone made.
 
 ```figure
 replica-fingerprints
@@ -45,10 +63,11 @@ securityContext:
 ```
 
 `readOnlyRootFilesystem: true` makes every write to the image's files fail with "Read-only file system", even for root.
-`allowPrivilegeEscalation: false` stops a process gaining more privileges than its parent, for example through a setuid program.
+`allowPrivilegeEscalation: false` stops a process gaining more privileges than the one that started it, for example through a setuid program.
 
 Most applications still need to write somewhere.
-Find out where, then give each place its own `emptyDir` volume, which is writable and is deleted with the Pod:
+Find out where, then give each place its own `emptyDir` volume, which is writable and is deleted with the Pod.
+`volumeMounts` goes in the container, and `volumes` in the Pod's `spec`:
 
 ```yaml
 volumeMounts:
@@ -79,6 +98,6 @@ Record the tampered Pod's name before you apply; the rollout replaces it.
 
 ## If something goes wrong
 
-- **The new Pods crash with `Read-only file system`**: the uploader writes somewhere without a volume. Read `kubectl logs` for the path and add an `emptyDir` for it.
+- **The new Pods show `Error`**: read the log of one of them by name, with `kubectl logs -n uploads POD`. A line such as `Read-only file system: '/var/cache/uploads'` names a folder that needs an `emptyDir`.
 - **All three fingerprints differ**: the command included files that differ in every Pod by design. Leave out the three files Kubernetes writes into `/etc`, and fingerprint only program and configuration folders, such as `/usr /etc /bin /sbin`, never `/tmp` or a volume.
-- **You applied before recording the name**: `kubectl get events -n uploads` and the ReplicaSet history show the old Pod names, but you can no longer inspect its files.
+- **You applied before recording the name**: the tampered Pod is gone, and nothing left in the cluster says which one it was. Choose **Reset lab** in the terminal's options menu and start again.

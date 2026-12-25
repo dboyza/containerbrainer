@@ -1,7 +1,8 @@
 ## Maintenance without losing capacity
 
-Relaxing the budget to one allowed exactly one eviction at a time, the Deployment replaced the evicted copy on the other worker, and the database never moved.
+The new budget allowed one eviction at a time.
+The Deployment replaced the evicted copy on the other worker, and the database never moved.
 
 Check your understanding:
-Why did the drain wait forever while the budget required both copies?
-What would stop the replacement Pod from starting if the API used *required* anti-affinity?
+Why could the drain not finish while the budget required both copies?
+What would stop the replacement Pod from starting if the API *required* its copies to be on separate nodes?

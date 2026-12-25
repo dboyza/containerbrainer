@@ -1,7 +1,8 @@
 ## Restore all four paths to Dispatch
 
 The internal Service targets the wrong port, the LoadBalancer selects no Pods, and both the Ingress and the Gateway route have broken references.
-Fix `platform.yaml`, `loadbalancer.yaml`, `ingress.yaml`, and `gateway.yaml`, keeping the supplied names, hostnames, ports, and TLS Secret.
+Fix `platform.yaml`, `loadbalancer.yaml`, `ingress.yaml`, and `gateway.yaml`, keeping the supplied names and hostnames, and the existing TLS Secret `dispatch-tls`.
+`sh run.sh` applies all of them.
 
 When you are done:
 

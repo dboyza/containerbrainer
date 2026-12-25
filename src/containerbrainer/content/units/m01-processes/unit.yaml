@@ -104,12 +104,12 @@ checks:
   expected: dispatch
   diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
     curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
-    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
-    logs are empty, the app may still be starting.
+    docker logs. The app listens on 8080 inside the container, and your assigned port on this computer
+    is $BRAINER_PORT. If the logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
-  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
-    host port.
+  title: Your assigned port leads to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your
+    assigned port.
   command:
     args:
     - docker
@@ -128,7 +128,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -145,8 +145,9 @@ checks:
   - 8080/tcp
   - '0'
   - HostIp
-  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
-    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port
+    "$BRAINER_CONTAINER"; if it shows 0.0.0.0 or ::, the address was left out of -p. Replace the
+    container using -p "127.0.0.1:$BRAINER_PORT:8080".
 checkpoint: dispatch-process-v1
 alternatives:
 - docker run or docker create followed by docker start are both accepted.

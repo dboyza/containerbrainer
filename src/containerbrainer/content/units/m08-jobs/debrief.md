@@ -4,5 +4,6 @@ The CronJob describes *when* maintenance should happen; the Job you created show
 
 Check your understanding:
 What does `Forbid` protect against if one maintenance run takes longer than five minutes?
+When does the next run start?
 What can one successful run *not* tell you about next month’s runs?
 Write the schedule for “at 23:45 every Friday”.

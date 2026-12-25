@@ -16,4 +16,4 @@ Let’s narrow its access without breaking Dispatch.
 
 Before moving on, explain why a successful request made as the administrator would not prove that the reader account works.
 Also explain why a timeout is not the same as a forbidden response.
-These explanations belong in your notes; the checker tests the permissions and application behavior.
+These explanations belong in your notes; Check work tests the permissions and the application’s behavior.

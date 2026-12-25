@@ -1,8 +1,8 @@
 ## Start the controller and watch it repair drift
 
-The CRD and the `dispatch` WorkerPool exist, but the controller Deployment is scaled to zero, so nothing acts on the pool.
+The CRD and the `dispatch` WorkerPool exist, but the controller’s Deployment is scaled to zero, so nothing acts on the pool.
 
-1. Look at the WorkerPool and the controller’s ServiceAccount and Role. Notice that `dispatch-workers` does not exist yet: nothing has acted on the pool.
+1. Look at the WorkerPool and the controller’s ServiceAccount and Role. Notice that `dispatch-workers` does not exist yet.
 2. Set the controller to one replica in `operator.yaml`, apply it with `python render.py operator.yaml | kubectl apply -f -`, and wait for the WorkerPool’s `Ready` condition.
 3. Check who owns the new `dispatch-workers` Deployment, then run `python operator-proof.py` and read what it recorded.
 4. Choose **Check work**.

@@ -1,8 +1,8 @@
 ## Explain the whole request path
 
-Your computer can reach the API’s published port, and the API can reach its peer by name on the shared bridge.
-The peer needs no published host port for this relationship.
+Your computer can reach the API’s published port, and the API can reach its dependency by name on the shared network.
+The dependency needs no published port, because only the API calls it.
 
-Sketch those two connections and label which environment makes each request.
-Then predict the effect of giving the peer the wrong alias while leaving both processes running.
-Use the layered checks from the diagnosis lesson to explain how you would find that mistake.
+Sketch those two connections, and label where each request starts: your computer, or the API’s container.
+Then predict what would happen if the dependency had the wrong alias while both containers kept running.
+Which tests from the diagnosis lesson would find that mistake?

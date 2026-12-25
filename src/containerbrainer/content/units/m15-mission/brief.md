@@ -2,7 +2,7 @@
 
 1. Run `python measure-slo.py before` before changing anything.
 2. Fix per-Pod scraping in `prometheus.yaml`, the latency query in `dashboard.json`, and the alert in `rules.yaml`, then run `sh monitoring.sh`.
-3. Set `delay_ms` back to `20`, apply it, restart the API, and wait for the rollout.
+3. Set `delay_ms` back to `20` in `settings.yaml`, apply it, restart the API, and wait for the rollout.
 4. Run `python alert-proof.py`; it must see the alert fire under induced slowness and clear afterwards.
 5. Run `python measure-slo.py after`, keeping the 95% / 250 ms objective.
 6. Choose **Check work**.

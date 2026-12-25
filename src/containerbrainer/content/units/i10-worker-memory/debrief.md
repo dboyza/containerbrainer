@@ -7,5 +7,5 @@ The workers never lived long enough to finish jobs.
 A limit with room for the working set and Python’s own needs let the workers run steadily.
 
 Check your understanding:
-Why did raising only the memory request not help?
+Why would raising only the memory request not have helped?
 A few minutes of stability is encouraging, but what would you measure over days before trusting a production memory limit?

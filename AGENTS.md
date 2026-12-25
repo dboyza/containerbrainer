@@ -42,6 +42,8 @@ This is a living document: keep it accurate, concise, durable, and deduplicated 
 - Teach container fundamentals before Dispatch; introduce Dispatch as the supplied background job application and distinguish its current stage from components added later.
 - Explain the central ideas of each lesson and reference primer with embedded figures as well as prose, introducing one new idea at a time.
 - Make prerequisites, workspace files, command placeholders, and completion criteria visible where they are needed.
+- Confirm quoted output and error messages in a real lab, and tell learners to wait for a rollout before they check.
+- Write `kubectl describe pods -l ... --show-events`; without that option kubectl hides events when several Pods match.
 - Give lesson code blocks no copy button; learners type every command themselves (user decision, 2026-10-19).
 - Keep learner walkthroughs without hints or reference solutions separate from automated fixture audits.
 - Describe passes as observed task results, not proof of reasoning, retention, or unaided work outside the app.

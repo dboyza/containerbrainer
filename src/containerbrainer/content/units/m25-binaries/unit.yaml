@@ -37,7 +37,7 @@ hints:
 - sha512sum -c - reads a line of the form CHECKSUM, two spaces, then FILE from standard input and reports
   OK or FAILED.
 - For each binary, run echo "$(cat release-checksums/NAME.sha512)  /opt/brainer/staged/NAME" | limactl
-  shell "$BRAINER_CONTROL_PLANE" sha512sum -c -, and sudo rm the staged file if it fails.
+  shell --workdir=/tmp "$BRAINER_CONTROL_PLANE" sha512sum -c -, and sudo rm the staged file if it fails.
 sources:
 - https://kubernetes.io/releases/download/
 - https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/

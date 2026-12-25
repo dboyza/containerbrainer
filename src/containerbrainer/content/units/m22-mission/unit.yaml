@@ -24,19 +24,20 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: Which observation best establishes recovered service rather than a plausible configuration?
+  question: Which observation best shows the service has recovered, not just that the settings look right?
   options:
-  - The original data remains and a new cross-node application transaction completes.
+  - The original data is still there, and a new job crossing the nodes completes.
   - All YAML files have matching indentation.
   - The browser opened successfully.
   correct: 0
   explanation: Only intact original data and a new job crossing the nodes show real recovery.
 hints:
-- Separate host forwarding, the frontend resolver policy, and the database storage chain.
-- Inspect net.ipv4.ip_forward on the worker, dnsPolicy on trusted-client, and database placement relative
-  to the CSI node.
-- Restore forwarding to 1, use ClusterFirst on the trusted frontend, and place the database on its original
-  CSI worker before validating the full path.
+- Check three things separately. They are the worker’s forwarding setting, the frontend’s DNS policy, and
+  the node the database is placed on.
+- Read net.ipv4.ip_forward on the worker, and dnsPolicy on the trusted-client Deployment. Compare the db
+  StatefulSet’s nodeSelector with the node that has the CSI driver.
+- Set forwarding to 1 with sysctl, set dnsPolicy to ClusterFirst on trusted-client, and place the database
+  on the worker again. Then test the whole path.
 sources:
 - https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
 - https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/
@@ -94,7 +95,7 @@ checks:
   expected: 'true'
   diagnostic: Traffic between the nodes is still blocked. Check where the frontend and API Pods run with
     -o wide. Then look for rules dropping UDP 4789 with sudo iptables -t raw -nvL PREROUTING on each VM.
-    Check that net.ipv4.ip_forward is 1 on the worker.
+    Also run sysctl net.ipv4.ip_forward on the worker; it must be 1, so Linux passes Pod traffic along.
 - id: infrastructure-dns
   title: A new Service name resolves to its ClusterIP
   explanation: ContainerBrainer creates a new Service and checks its full DNS name, resolved from the trusted

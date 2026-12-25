@@ -1,19 +1,20 @@
 ## Give the database storage that outlives its Pod
 
 Until now, Dispatch’s database has kept its data in an `emptyDir`, which is deleted with the Pod.
-In this lesson you’ll connect it to **persistent storage** and prove the data survives the Pod being replaced.
+In this lesson you’ll connect it to **persistent storage** and prove the data survives when the Pod is replaced.
 
 ## Three objects, one chain
 
 Kubernetes separates *asking for* storage from *providing* it:
 
-- A **PersistentVolumeClaim (PVC)** is a request: “I need 1 GiB that one node can read and write.” It lives in your namespace.
+- A **PersistentVolumeClaim (PVC)** is a request, such as “I need 1 GiB that one node can read and write.” It lives in your namespace.
 - A **PersistentVolume (PV)** is a real piece of storage that can satisfy one claim. It belongs to the whole cluster.
 - A **StorageClass** describes a kind of storage and how to create PVs of that kind automatically.
 
-When a claim names a StorageClass, the class’s **provisioner** creates a matching PV for it.
+A StorageClass names a **provisioner**, the program that creates the storage.
+When a claim asks for a StorageClass, its provisioner creates a matching PV.
 This is **dynamic provisioning**.
-The claim and PV are then **Bound** to each other.
+Kubernetes then pairs the two, and both show the status **Bound**.
 
 The chain from database to disk looks like this:
 
@@ -21,15 +22,18 @@ The chain from database to disk looks like this:
 storage-chain
 ```
 
-A claim that exists but is not referenced by the Pod does nothing for your data.
+A claim that the Pod does not use does nothing for your data.
+That is this lab’s fault: the claim `dispatch-data` exists, but the database still uses an `emptyDir`.
 
-The model below lets you remove each link in that chain and see which lifetime ends with it.
+The model below lets you remove each link in that chain and see which data is lost with it.
 
 ```figure
 storage-model
 ```
 
-## A claim in YAML
+## The claim and the Pod in YAML
+
+The workspace’s `claim.yaml` is already correct:
 
 ```yaml
 apiVersion: v1
@@ -44,7 +48,18 @@ spec:
       storage: 1Gi
 ```
 
-And the Pod side, replacing an `emptyDir`:
+The **access mode** says how the storage may be shared:
+
+| Mode | Who may mount it |
+| --- | --- |
+| **ReadWriteOnce (RWO)** | one *node* at a time, for reading and writing. Several Pods on that node could share it. |
+| **ReadOnlyMany (ROX)** | many nodes, for reading only |
+| **ReadWriteMany (RWX)** | many nodes, for reading and writing. The storage must support it, as a network file system does. |
+| **ReadWriteOncePod (RWOP)** | exactly one Pod, for reading and writing |
+
+None of these makes it safe for two database servers to write the same files.
+
+On the Pod’s side, a `persistentVolumeClaim` volume takes the place of `emptyDir: {}`:
 
 ```yaml
 volumes:
@@ -53,14 +68,7 @@ volumes:
     claimName: dispatch-data
 ```
 
-## Access modes
-
-- **ReadWriteOnce (RWO)**: mounted read-write by one *node* at a time. Several Pods on that node could share it.
-- **ReadOnlyMany (ROX)**: mounted read-only by many nodes.
-- **ReadWriteMany (RWX)**: mounted read-write by many nodes. Needs storage that supports it, such as a network file system.
-- **ReadWriteOncePod (RWOP)**: mounted read-write by exactly one Pod.
-
-None of these makes it safe for two database servers to write the same files; that needs coordination inside the database.
+The volume’s name stays `data`, so the container’s `volumeMounts` entry does not change.
 
 ## Why a claim can sit in Pending
 
@@ -69,20 +77,20 @@ kubectl get storageclass
 kubectl describe pvc dispatch-data
 ```
 
-This lab’s `standard` class uses `volumeBindingMode: WaitForFirstConsumer`.
-That means no PV is created until a Pod that uses the claim is scheduled.
-This way, the storage can be made on the node where the Pod will run.
-Until then, `describe pvc` shows an event such as “waiting for first consumer to be created before binding”.
+This lab’s `standard` class has the binding mode `WaitForFirstConsumer`.
+It creates no PV until a Pod that uses the claim is given a node, so the storage can be made on that same node.
+Until then the claim is `Pending`, and its events say `waiting for first consumer to be created before binding`.
 Pending is normal here; read the events before assuming something is broken.
 
 ```figure
 wait-first-consumer
 ```
 
-## Changing the database’s storage safely
+## Change the database’s storage safely
 
 A Deployment normally starts the new Pod before stopping the old one.
-For a database, two copies briefly using the same storage is dangerous, so set the strategy to **Recreate**, which stops the old Pod first:
+Two database servers using the same files, even briefly, could damage them.
+The **Recreate** strategy stops the old Pod first:
 
 ```yaml
 spec:
@@ -90,24 +98,39 @@ spec:
     type: Recreate
 ```
 
-## Proving the data survives
+This `spec` is the Deployment’s own, so `strategy` lines up with `replicas` and `template`, not with `containers`.
+
+Apply both changes and wait for the new database:
+
+```sh
+sh run.sh
+kubectl rollout status deployment/db --timeout=120s
+kubectl get pvc,pv
+```
+
+The claim and its new PV should both read `Bound`.
+
+## Prove the data survives
 
 The workspace includes `storage-proof.py`.
-It writes a unique marker into PostgreSQL along with the current Pod’s UID, deletes the database Pod, waits for its replacement, and reads the marker back.
-It deliberately interrupts the database, so only run it in this practice lab.
+It writes a unique marker into PostgreSQL and records the current Pod’s UID.
+Then it deletes the database Pod, waits for the replacement, and reads the marker back.
+It interrupts the database on purpose, so only run it in this practice lab.
 
 ```sh
 python storage-proof.py
-kubectl get pvc,pv
 kubectl get pods -l app=db -o wide
 ```
 
-A different Pod UID with the same marker shows the data outlived the Pod.
+Success prints `A different Pod UID reads the original durable database marker.`
+The data outlived the Pod.
 
-## Creating a PV yourself
+## Two objects to recognize for the CKA exam
 
-Sometimes there is no provisioner, and you create the PV by hand.
-This is **static provisioning**, and it comes up in the CKA exam:
+You do not need these for the task, so there is nothing to apply here.
+
+**A PV you create yourself.**
+If there is no provisioner, you write the PV by hand, which is called **static provisioning**:
 
 ```yaml
 apiVersion: v1
@@ -124,14 +147,11 @@ spec:
     path: /data/manual
 ```
 
-A claim binds to it if it asks for `storageClassName: manual`, a compatible access mode, and no more than 1Gi.
+A claim binds to it if it asks for `storageClassName: manual`, an access mode the PV offers, and no more than 1Gi.
 `hostPath` uses a folder on the node, which is fine for practice but not for real data.
+The **reclaim policy** decides what happens to a PV when its claim is deleted: `Delete` removes the storage, and `Retain` keeps it for an administrator to deal with.
 
-**Reclaim policy** decides what happens to a PV when its claim is deleted: `Delete` removes the storage, `Retain` keeps it for an administrator to deal with.
-
-## Writing a StorageClass
-
-A StorageClass names a provisioner and the settings it applies to every PV it creates:
+**A StorageClass of your own.**
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -146,20 +166,23 @@ volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
 ```
 
-- `provisioner` is the plugin that creates the storage; `kubectl get storageclass` shows which ones the cluster has.
-- `volumeBindingMode: WaitForFirstConsumer` waits until a Pod uses the claim, so the volume is created on the node where that Pod runs.
-- `allowVolumeExpansion: true` lets you grow a claim later by raising its `resources.requests.storage`; claims can grow but never shrink.
-- The annotation `storageclass.kubernetes.io/is-default-class: "true"` makes a class the **default**, used by claims that do not name one. `kubectl get storageclass` marks it `(default)`. Only one class should be the default.
+- `reclaimPolicy` is copied to every PV the class creates.
+- `allowVolumeExpansion: true` lets you grow a claim later by raising its `storage` request, if the provisioner supports it. A claim can never shrink.
+- The annotation, set to `"true"`, makes a class the **default**, used by claims that do not name one. Only one class should be the default.
 
-To change the default, remove the annotation from the old class and add it to the new one:
-
-```sh
-kubectl patch storageclass standard -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
-kubectl patch storageclass fast-local -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
-```
+`kubectl get storageclass` marks the default class with `(default)`.
+To move the default, set the annotation to `"false"` on the old class and `"true"` on the new one.
+For example, `kubectl annotate storageclass standard --overwrite storageclass.kubernetes.io/is-default-class=false` changes the old one.
 
 ## What this does not protect against
 
-This lab’s storage lives inside the kind node.
+This lab’s storage lives inside the cluster’s node.
 It survives Pod replacement, but deleting the cluster deletes it too.
-Protecting against that needs backups, which the backup lesson covers.
+Protecting against that needs backups, which come later in this module.
+
+## If something goes wrong
+
+- **`may not specify more than 1 volume type`**: the `data` volume still has `emptyDir: {}` as well as the claim. Delete the `emptyDir` line.
+- **`unknown field "spec.template.spec.strategy"`, at the end of a long message**: `strategy` is at the wrong indentation. It belongs in the Deployment’s own `spec`, level with `template`.
+- **The database Pod stays Pending**: describe it and read its events. `persistentvolumeclaim … not found` means `claimName` is misspelled.
+- **The claim is still Pending after you apply**: no Pod uses it yet. Check that you changed the `db` Deployment, not another one in the same file.

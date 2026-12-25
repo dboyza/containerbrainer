@@ -1,6 +1,6 @@
 ## Pull, permit, and spread
 
-Affinity pulled the API towards the worker pool, the toleration let it past the workers’ taint, and the spread rule put one copy on each.
+Affinity pulled the API toward the worker pool, the toleration let it past the workers’ taint, and the spread rule put one copy on each.
 Each rule did one job; none of them could do another’s.
 
 Check your understanding:

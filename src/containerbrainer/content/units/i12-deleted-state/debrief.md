@@ -2,7 +2,8 @@
 
 Both objects came back with their original UIDs, which only a restore from the snapshot can do; reapplying YAML would have made look-alikes.
 Restoring into a new directory kept the old data available if the restore had gone wrong.
-The revision bump and compaction made the controllers re-read everything, so the Deployment's Pods were recreated and the frontend worked again.
+`--bump-revision` and `--mark-compacted` made the controllers read everything again.
+They then recreated the Deployment's Pods, and the frontend worked again.
 The database was never in etcd, so its rows were unaffected either way.
 
 Check your understanding:

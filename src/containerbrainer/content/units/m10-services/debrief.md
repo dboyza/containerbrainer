@@ -5,4 +5,4 @@ Each of them still depends on the same two things: selecting the right Pods, and
 
 Check your understanding:
 Why does a working NodePort request not prove the LoadBalancer address works?
-A Service has endpoints but every request times out. Which setting would you check first?
+A Service has endpoints, but every request to it fails. Which setting would you check first?

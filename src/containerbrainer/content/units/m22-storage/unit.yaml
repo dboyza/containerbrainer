@@ -21,20 +21,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: The PVC is Bound, but a replacement database Pod cannot mount it on another node. What is
-    missing from that observation?
+  question: The PVC is Bound, but a replacement database Pod cannot use it on another node. What does Bound
+    not tell you?
   options:
-  - Driver registration, attachment, placement, and access to the actual backing data.
+  - Whether the driver, the attachment, and the data itself are available on that node.
   - Only the display name of the claim.
-  - Proof that a new empty claim should replace it.
+  - That a new, empty claim should replace it.
   correct: 0
   explanation: Bound only means a volume exists. The driver, attachment, placement, and the data’s location
     decide whether a Pod can use it.
 hints:
-- Follow the claim to its CSI PV and compare the volume's usable node with the database Pod selector.
-- The hostpath driver and original data remain on the worker; changing placement does not move storage.
-- Repair the StatefulSet template, delete only the failed database Pod if the rollout remains stalled,
-  and wait for the original claim to mount.
+- Follow the claim to its PV, and compare the PV’s node affinity with the nodeSelector in the db StatefulSet.
+- The hostpath driver and the original data are still on the worker. Changing where the Pod runs does not
+  move them.
+- Set the StatefulSet’s nodeSelector to the worker’s node name. If the rollout stays stuck, delete only
+  the db-0 Pod, then wait for the database, API, and workers.
 sources:
 - https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
 - https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/

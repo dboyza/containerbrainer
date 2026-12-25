@@ -29,11 +29,12 @@ prediction:
   explanation: Node status travels over the node network; Pod traffic travels inside VXLAN. Check that
     path directly.
 hints:
-- Compare direct Pod-IP and Service-name requests from the trusted frontend.
+- Find the API Pod’s IP and node with kubectl get pods -l app=dispatch -o wide, then request that IP from
+  the trusted frontend.
 - On the control-plane VM, list sudo iptables -t raw -nvL PREROUTING --line-numbers and watch the counter
   on the UDP 4789 DROP rule while you retry.
-- Delete only the DROP rule with this lab’s VXLAN comment, using iptables -t raw -D PREROUTING with the
-  same match, and leave the other rules alone.
+- From the lab terminal, delete only the DROP rule with this lab’s VXLAN comment. Use iptables -t raw -D
+  PREROUTING with the rule’s full match, not its number.
 sources:
 - https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements
 - https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/
@@ -91,7 +92,7 @@ checks:
   expected: 'true'
   diagnostic: Traffic between the nodes is still blocked. Check where the frontend and API Pods run with
     -o wide. Then look for rules dropping UDP 4789 with sudo iptables -t raw -nvL PREROUTING on each VM.
-    Check that net.ipv4.ip_forward is 1 on the worker.
+    Also run sysctl net.ipv4.ip_forward on the worker; it must be 1, so Linux passes Pod traffic along.
 - id: infrastructure-dns
   title: A new Service name resolves to its ClusterIP
   explanation: ContainerBrainer creates a new Service and checks its full DNS name, resolved from the trusted

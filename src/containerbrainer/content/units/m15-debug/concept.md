@@ -81,5 +81,7 @@ Separately, the platform team wants evidence of what actually runs inside an API
 ## If something goes wrong
 
 - **`ps` shows only `ps` itself**: the ephemeral container was started without `--target=api`. Start another one; each needs a new name, which kubectl picks for you.
-- **`kubectl debug` reports that the Pod was not found**: it needs a Pod name, not `deployment/worker`. Copy one from `kubectl get pods -l app=worker`.
+- **`"apps/v1, Kind=Deployment" not supported by debug`**: `kubectl debug` needs a Pod name, not `deployment/worker`. Copy one from `kubectl get pods -l app=worker`.
+- **`container not found ("worker")`** from `kubectl exec`: the worker is between restarts, so there is nothing to enter. Use a debugging copy.
+- **`pods "worker-debug" already exists`**: an earlier copy is still there. Delete it with `kubectl delete pod worker-debug`, then try again.
 - **The copy exits at once**: without `-it`, `sh` has no input and finishes immediately. Delete the copy and start it again with `-it`.

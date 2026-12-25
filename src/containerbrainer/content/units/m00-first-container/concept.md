@@ -102,7 +102,9 @@ ContainerBrainer downloaded it when you prepared the lab, so it is already on yo
 ## Run your first container
 
 Now create a container from the image and run one line of Python inside it.
-Each backslash at the end of a line continues the command on the next line, so you can paste the whole block at once.
+Type it as shown, pressing Enter after each line.
+The backslash at the end of a line tells the shell that the command continues, so nothing runs until you finish the last line.
+While the shell waits for the rest, its prompt changes to `>`.
 
 ```sh
 docker run \
@@ -167,7 +169,7 @@ This command starts a separate, throwaway container that prints a description of
 docker run --rm "$BRAINER_PYTHON_IMAGE" cat /etc/os-release
 ```
 
-It reports **Alpine Linux**, even if your computer runs macOS or Windows.
+It reports **Alpine Linux**, a small version of Linux, even if your computer runs macOS or Windows.
 The process inside the container sees the image’s files, not your computer’s.
 
 `--rm` tells Docker to remove the container as soon as its program finishes.
@@ -175,6 +177,8 @@ That is handy for quick experiments, but leave it out of the graded run above, o
 
 ## If something goes wrong
 
-- **“Cannot connect to the Docker daemon”**: the Docker Engine is not running. Start Docker Desktop or your Docker service, then try again.
-- **“The container name is already in use”**: you have already created this lab’s container. Run `docker ps -a` to look at it. If it printed the wrong message, remove it with `docker rm "$BRAINER_CONTAINER"` and run the command again.
+- **`failed to connect to the docker API`** or **`Cannot connect to the Docker daemon`**: the Docker Engine, also called the daemon, is not running. Start Docker Desktop or your Docker service, then try again.
+- **`is already in use by container`**: you have already created this lab’s container. Run `docker ps -a` to look at it. If it printed the wrong message, remove it with `docker rm "$BRAINER_CONTAINER"` and run the command again.
+- **`invalid reference format`**: Docker did not find an image name where it expected one. Check that no line has a space after its backslash, and that you are typing in the lab’s terminal.
+- **The prompt stays at `>` or `dquote>`**: the shell thinks your command is unfinished, usually because a quote is missing. Press Control-C, then type the command again.
 - **A Python error such as `SyntaxError`**: check the quotes. The Python code sits inside double quotes, and the message inside single quotes.

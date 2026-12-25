@@ -121,7 +121,7 @@ checks:
     docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
     logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -142,7 +142,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -204,7 +204,7 @@ checks:
     "http://127.0.0.1:$BRAINER_PORT/healthz" with the task. If you changed files, remember that a container
     keeps running the image it started from: rebuild the image, then replace the container.'
 - id: artifact-native
-  title: The selected image is native to this host processor
+  title: The image matches your computer's processor
   explanation: An image built for your computer's processor runs directly; a foreign one runs slowly under
     emulation or not at all.
   command:
@@ -218,11 +218,11 @@ checks:
   json_path:
   - native
   expected: 'true'
-  diagnostic: The running image was built for a different processor architecture than this computer. Compare
-    docker image inspect --format '{{.Architecture}}' on the running image with uname -m. Build without
-    forcing another --platform and recreate the container.
+  diagnostic: The running image was built for a different processor than this computer's. Compare docker
+    image inspect --format '{{.Os}}/{{.Architecture}}' "$BRAINER_IMAGE" with echo "$DOCKER_DEFAULT_PLATFORM".
+    Rebuild with --platform "$DOCKER_DEFAULT_PLATFORM", then replace the container.
 - id: artifact-excluded-secret
-  title: No final-image layer contains the fake secret file
+  title: No layer of the image contains the fake secret file
   explanation: Files copied into any image layer can be extracted later, so secrets must never reach the
     build context.
   command:

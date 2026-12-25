@@ -4,7 +4,7 @@ This is a two-hour, hands-on practice exam in the style of the CKS.
 You work in your own terminal on a real practice environment, completing several weighted tasks, and ContainerBrainer scores the result when time runs out or you submit.
 
 Before you start, read the **Exam technique** guide in the Reference Desk.
-It covers switching context, generating YAML, looking things up quickly, checking each task, and managing your time.
+It covers working in the right place, generating YAML, looking things up quickly, checking each task, and managing your time.
 
 ## The rules for this attempt
 

@@ -28,10 +28,9 @@ prediction:
   explanation: An emptyDir belongs to the Pod, not to one container, so it survives container restarts
     but not Pod deletion.
 hints:
-- kubectl describe pod on a worker Pod, then kubectl logs POD -c configure, shows the first problem.
+- kubectl describe pod on a worker Pod, then kubectl logs POD_NAME -c configure, shows the first problem.
 - All three containers must mount the same volume name at /shared.
-- Make configure write queue=redis://queue:6379/0 to /shared/worker.conf and exit 0, and mount shared
-  in worker and observer.
+- Make configure write queue=redis://queue:6379/0 to /shared/worker.conf and exit 0, mount shared in worker and observer, then run sh run.sh.
 sources:
 - https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 - https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
@@ -84,7 +83,7 @@ checks:
   - api
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch, and read the Events for the reason.
+    describe pods -l app=dispatch --show-events, and read the Events for the reason.
 - id: workload-workers
   title: Two workers are available
   explanation: The worker Deployment must ask for two copies and have both running.
@@ -99,8 +98,7 @@ checks:
   json_path:
   - workers
   expected: 'true'
-  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml,
-    apply it, and run kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
+  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml, run sh run.sh, then kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
     on one of them shows why.'
 - id: workload-processing
   title: A new job is completed by a worker
@@ -117,7 +115,7 @@ checks:
   - processing
   expected: 'true'
   diagnostic: A new job was not completed. Check the workers are running with kubectl get pods -l app=worker,
-    then read kubectl logs deployment/worker for database or Redis connection errors.
+    then read kubectl logs -l app=worker for database or Redis connection errors.
 - id: workload-patterns
   title: The init container and sidecar share the worker’s config file
   explanation: In each worker Pod, configure must have succeeded, and worker and observer must read the
@@ -133,8 +131,7 @@ checks:
   json_path:
   - patterns
   expected: 'true'
-  diagnostic: 'At least one worker Pod does not share the generated file correctly. Check kubectl logs
-    POD -c configure for errors, then compare the volumeMounts of configure, worker, and observer: all
+  diagnostic: 'At least one worker Pod does not share the generated file correctly. Check kubectl logs POD_NAME -c configure for errors, then compare the volumeMounts of configure, worker, and observer: all
     three must mount the same emptyDir volume name at /shared.'
 capabilities:
 - docker

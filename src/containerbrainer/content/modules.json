@@ -17,11 +17,11 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Process/image/container boundaries",
-      "lifecycle and inspection",
-      "logs, signals, exit codes"
+      "Processes, images, and containers",
+      "starting, stopping, and inspecting",
+      "logs, signals, and exit codes"
     ],
-    "mission": "Run and diagnose the first Dispatch API container"
+    "mission": "Find out why Dispatch stopped, and repair it"
   },
   {
     "id": 2,
@@ -29,11 +29,11 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Dockerfile and build context",
+      "Dockerfiles and build context",
       "layers and caching",
-      "multi-stage builds and non-root runtime"
+      "multi-stage builds and ordinary users"
     ],
-    "mission": "Build a small reproducible Dispatch image"
+    "mission": "Build a self-contained Dispatch image that runs as an ordinary user"
   },
   {
     "id": 3,
@@ -41,11 +41,11 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Port publication and loopback",
-      "bridge networks and DNS",
-      "connection diagnosis"
+      "Published ports and loopback",
+      "networks and container names",
+      "diagnosing failed connections"
     ],
-    "mission": "Connect Dispatch to an isolated dependency"
+    "mission": "Connect Dispatch to a private dependency"
   },
   {
     "id": 4,
@@ -53,11 +53,11 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Bind mounts and volumes",
-      "permissions and lifecycle",
-      "backup and verified restore"
+      "Shared folders and volumes",
+      "permissions and ownership",
+      "backup and tested restore"
     ],
-    "mission": "Preserve Dispatch data across replacement"
+    "mission": "Move a stored job into a volume without losing it"
   },
   {
     "id": 5,
@@ -65,11 +65,11 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Compose services and configuration",
-      "readiness and dependencies",
-      "profiles and scaling workers"
+      "Compose services and settings",
+      "health checks and start order",
+      "several workers and optional tools"
     ],
-    "mission": "Run API, PostgreSQL, Redis, and worker together"
+    "mission": "Write the whole Compose project, with health checks, saved data, and two workers"
   },
   {
     "id": 6,
@@ -77,11 +77,12 @@
     "phase": 1,
     "phase_title": "Container engineering",
     "topics": [
-      "Tags, digests, and local registry",
-      "architecture and supply-chain basics",
-      "resource limits and runtime hardening"
+      "Registries, tags, and digests",
+      "images for your processor",
+      "build secrets",
+      "limits and a locked-down container"
     ],
-    "mission": "Capstone: deliver, break, recover, and document the Compose stack"
+    "mission": "Capstone: repair, lock down, and restore a published Dispatch release"
   },
   {
     "id": 7,
@@ -89,11 +90,11 @@
     "phase": 2,
     "phase_title": "Kubernetes application development",
     "topics": [
-      "API and reconciliation",
-      "namespaces, labels, and selectors",
-      "contexts, declarative updates, and inspection"
+      "The API and reconciliation",
+      "labels, selectors, and inspection",
+      "contexts and declarative updates"
     ],
-    "mission": "Deploy Dispatch into a dedicated practice cluster"
+    "mission": "Make two copies of Dispatch reachable through their Service"
   },
   {
     "id": 8,
@@ -101,11 +102,11 @@
     "phase": 2,
     "phase_title": "Kubernetes application development",
     "topics": [
-      "Pods and Deployments",
-      "init/sidecar patterns",
+      "Deployments and DaemonSets",
+      "init containers and sidecars",
       "Jobs and CronJobs"
     ],
-    "mission": "Add a worker and scheduled maintenance job"
+    "mission": "Fix the API, workers, node agent, and maintenance schedule"
   },
   {
     "id": 9,
@@ -113,11 +114,12 @@
     "phase": 2,
     "phase_title": "Kubernetes application development",
     "topics": [
-      "ConfigMaps and environment",
-      "Secrets and delivery",
-      "service accounts and application access"
+      "ConfigMaps",
+      "Secrets",
+      "ServiceAccounts and API access",
+      "the Downward API"
     ],
-    "mission": "Configure isolated Dispatch environments"
+    "mission": "Run two copies of Dispatch with their own settings and passwords"
   },
   {
     "id": 10,
@@ -126,10 +128,10 @@
     "phase_title": "Kubernetes application development",
     "topics": [
       "Services, endpoints, and DNS",
-      "ingress routing and TLS",
-      "Gateway API and HTTP routing"
+      "Ingress and TLS",
+      "the Gateway API"
     ],
-    "mission": "Expose Dispatch and repair broken routing"
+    "mission": "Fix every route to Dispatch, inside and outside the cluster"
   },
   {
     "id": 11,
@@ -137,11 +139,11 @@
     "phase": 2,
     "phase_title": "Kubernetes application development",
     "topics": [
-      "PVs, PVCs, and StorageClasses",
-      "StatefulSets and storage lifecycle",
+      "Volumes, claims, and StorageClasses",
+      "StatefulSets",
       "backup and restore"
     ],
-    "mission": "Preserve database state through pod replacement"
+    "mission": "Keep the database's data and prove a separate restore"
   },
   {
     "id": 12,
@@ -149,11 +151,11 @@
     "phase": 2,
     "phase_title": "Kubernetes application development",
     "topics": [
-      "Probes and graceful termination",
+      "Probes and graceful shutdown",
       "rolling updates and rollback",
-      "canary/blue-green patterns"
+      "canary and preview releases"
     ],
-    "mission": "Capstone: deploy and recover a safe Dispatch release"
+    "mission": "Capstone: fix the stable release and preview a candidate beside it"
   },
   {
     "id": 13,
@@ -161,11 +163,12 @@
     "phase": 3,
     "phase_title": "Platform engineering and security",
     "topics": [
-      "Requests, limits, and QoS",
-      "affinity, topology, taints, and tolerations",
-      "HPA, metrics, quotas, and disruption budgets"
+      "Requests, limits, and quotas",
+      "node placement, taints, and tolerations",
+      "autoscaling and disruption budgets",
+      "Pod priority"
     ],
-    "mission": "Keep Dispatch available under load and node drain"
+    "mission": "Keep Dispatch available under load while a worker is drained"
   },
   {
     "id": 14,
@@ -175,9 +178,9 @@
     "topics": [
       "Kustomize overlays",
       "Helm values, releases, and rollback",
-      "CRDs and operator reconciliation"
+      "custom resources and operators"
     ],
-    "mission": "Package a repeatable environment-specific release"
+    "mission": "Fix a Kustomize overlay, a Helm release, and an operator"
   },
   {
     "id": 15,
@@ -186,10 +189,11 @@
     "phase_title": "Platform engineering and security",
     "topics": [
       "Events, logs, and metrics",
-      "dashboards and actionable alerts",
-      "SLOs and incident evidence"
+      "dashboards and alerts",
+      "service level objectives",
+      "debugging Pods without tools"
     ],
-    "mission": "Diagnose and explain a latency regression"
+    "mission": "Explain and fix a slowdown, with evidence"
   },
   {
     "id": 16,
@@ -197,11 +201,11 @@
     "phase": 3,
     "phase_title": "Platform engineering and security",
     "topics": [
-      "Local build/test/publish pipeline",
-      "GitOps reconciliation",
-      "drift, promotion, and rollback"
+      "A test gate before publishing",
+      "GitOps with Flux",
+      "promotion and rollback through Git"
     ],
-    "mission": "Release Dispatch from a local Git source"
+    "mission": "Repair the test gate and GitOps, then prove promotion and recovery"
   },
   {
     "id": 17,
@@ -210,10 +214,11 @@
     "phase_title": "Platform engineering and security",
     "topics": [
       "RBAC and least privilege",
-      "enforced NetworkPolicy",
-      "Pod Security Admission and runtime security contexts"
+      "NetworkPolicy",
+      "Pod security settings",
+      "admission policies"
     ],
-    "mission": "Restrict Dispatch without breaking its workflow"
+    "mission": "Restrict Dispatch without breaking it"
   },
   {
     "id": 18,
@@ -221,11 +226,11 @@
     "phase": 3,
     "phase_title": "Platform engineering and security",
     "topics": [
-      "Image scanning and SBOM interpretation",
-      "credentials, encryption concepts, and rotation",
-      "data recovery and operational runbooks"
+      "Image scanning",
+      "password rotation",
+      "encrypted backup and restore"
     ],
-    "mission": "Capstone: harden Dispatch and recover a compound failure"
+    "mission": "Capstone: recover and harden Dispatch after several failures at once"
   },
   {
     "id": 19,
@@ -233,11 +238,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "containerd, CRI, and cgroups",
-      "kubelet, systemd, and journald",
-      "certificates and control-plane components"
+      "The container runtime",
+      "the kubelet and systemd",
+      "kubeconfig, certificates, and the control plane"
     ],
-    "mission": "Locate a failure across host, runtime, and Kubernetes layers"
+    "mission": "Fix faults on two real machines and prove the application works"
   },
   {
     "id": 20,
@@ -245,11 +250,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "kubeadm initialization",
-      "CNI and worker join",
-      "HA topology and endpoint behavior"
+      "Creating a control plane with kubeadm",
+      "joining a worker and installing a Pod network",
+      "high availability"
     ],
-    "mission": "Bootstrap a working cluster from prepared Linux guests"
+    "mission": "Build a working cluster from prepared Linux machines"
   },
   {
     "id": 21,
@@ -257,11 +262,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "Drain and node lifecycle",
-      "supported version upgrades",
-      "certificate renewal and component configuration"
+      "Draining a node",
+      "upgrading Kubernetes",
+      "renewing certificates"
     ],
-    "mission": "Upgrade and validate a disposable cluster"
+    "mission": "Upgrade a cluster in place during a maintenance window"
   },
   {
     "id": 22,
@@ -269,11 +274,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "CNI and packet flow",
-      "CoreDNS and service proxy diagnosis",
-      "CSI behavior, scheduling, and storage failures"
+      "Traffic between nodes",
+      "CoreDNS and kube-proxy",
+      "storage and node placement"
     ],
-    "mission": "Restore an application affected by infrastructure faults"
+    "mission": "Fix three infrastructure faults and keep the original data"
   },
   {
     "id": 23,
@@ -281,11 +286,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "etcd snapshots and verified restore",
-      "failed kubelet and static-pod recovery",
-      "unavailable API and control-plane diagnosis"
+      "etcd snapshots and restore",
+      "static Pods and a stopped kubelet",
+      "diagnosing an API server that will not start"
     ],
-    "mission": "Recover cluster state and prove application continuity"
+    "mission": "Recover the control plane and a deleted object without rebuilding"
   },
   {
     "id": 24,
@@ -293,11 +298,11 @@
     "phase": 4,
     "phase_title": "Cluster administration",
     "topics": [
-      "Multi-layer triage under time pressure",
-      "capacity, reliability, and security decisions",
-      "runbooks, evidence, and exam workflow"
+      "Faults in more than one layer",
+      "resource, disruption, and access limits",
+      "stuck rollouts and handoff notes"
     ],
-    "mission": "Capstone: build, operate, recover, and hand off Dispatch independently"
+    "mission": "Capstone: run Dispatch through a control-plane outage, then hand it over"
   },
   {
     "id": 25,
@@ -305,9 +310,9 @@
     "phase": 5,
     "phase_title": "Security specialist",
     "topics": [
-      "CIS benchmark checks with kube-bench",
-      "node metadata and endpoints behind NetworkPolicy",
-      "verified platform binaries"
+      "Benchmark checks with kube-bench",
+      "node endpoints behind NetworkPolicy",
+      "verified Kubernetes binaries"
     ],
     "mission": "Bring a cluster to an agreed security baseline"
   },
@@ -317,9 +322,9 @@
     "phase": 5,
     "phase_title": "Security specialist",
     "topics": [
-      "anonymous access limited to health checks",
-      "ServiceAccount token hygiene",
-      "finding and trimming over-broad RBAC"
+      "Anonymous access",
+      "ServiceAccount tokens",
+      "trimming broad RBAC"
     ],
     "mission": "Close the access paths found in a security review"
   },
@@ -329,7 +334,7 @@
     "phase": 5,
     "phase_title": "Security specialist",
     "topics": [
-      "host footprint: services, ports, and accounts",
+      "Services, ports, and accounts on a node",
       "AppArmor profiles",
       "seccomp profiles"
     ],
@@ -341,9 +346,9 @@
     "phase": 5,
     "phase_title": "Security specialist",
     "topics": [
-      "Secret encryption at rest",
-      "sandboxed containers with gVisor and RuntimeClass",
-      "Pod-to-Pod encryption with Calico WireGuard"
+      "Encrypting Secrets at rest",
+      "sandboxed containers with gVisor",
+      "encrypting Pod traffic with WireGuard"
     ],
     "mission": "Isolate an untrusted workload on a shared cluster"
   },
@@ -353,8 +358,8 @@
     "phase": 5,
     "phase_title": "Security specialist",
     "topics": [
-      "minimal base images",
-      "static analysis with kubesec and KubeLinter",
+      "Minimal images",
+      "checking manifests with kubesec and KubeLinter",
       "signing images and admitting only verified releases"
     ],
     "mission": "Ship a signed, minimal, policy-compliant release"
@@ -366,8 +371,8 @@
     "phase_title": "Security specialist",
     "topics": [
       "Kubernetes audit logs",
-      "behavioral detection with Falco",
-      "immutable containers at runtime"
+      "detection with Falco",
+      "immutable containers"
     ],
     "mission": "Investigate an intrusion and contain it with evidence"
   }

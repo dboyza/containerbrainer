@@ -29,8 +29,8 @@ prediction:
   explanation: A digest names exact content. It never follows a tag to something new.
 hints:
 - The registry has its own port, $BRAINER_REGISTRY_PORT, separate from the API’s port.
-- After docker push, run docker image inspect --format '{{json .RepoDigests}}' on the pushed name and
-  pick the entry for this registry.
+- The last line of docker push shows the digest. You can also run docker image inspect --format '{{json
+  .RepoDigests}}' on the pushed name and pick the entry for this registry.
 - Pull that name@sha256:... reference, then docker run the API from it with the lab label and -p mapping.
 sources:
 - https://docs.docker.com/reference/cli/docker/image/push/
@@ -130,7 +130,7 @@ checks:
     docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
     logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -151,7 +151,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -213,7 +213,7 @@ checks:
     "http://127.0.0.1:$BRAINER_PORT/healthz" with the task. If you changed files, remember that a container
     keeps running the image it started from: rebuild the image, then replace the container.'
 - id: registry-pinned
-  title: The application container selects a registry digest
+  title: The container runs from an image digest
   explanation: An image digest names exact content, so the container keeps running the same bytes even
     if a tag is later moved.
   command:
@@ -231,7 +231,7 @@ checks:
     registry. Check docker inspect --format '{{.Config.Image}}' "$BRAINER_CONTAINER". It should look
     like 127.0.0.1:$BRAINER_REGISTRY_PORT/dispatch@sha256:... using the digest printed when you pushed.
 - id: registry-served
-  title: The owned registry serves that exact content digest
+  title: This lab's registry holds that exact image
   explanation: The lab registry must actually hold the digest the container uses, so it could be pulled
     again.
   command:
@@ -248,7 +248,7 @@ checks:
   diagnostic: The lab registry does not serve the digest the container is using. Push the image to 127.0.0.1:$BRAINER_REGISTRY_PORT/dispatch
     and use the digest printed by the push.
 - id: registry-private
-  title: The registry binds only to the assigned loopback port
+  title: Only your computer can reach the registry
   explanation: The practice registry should be reachable only from your own computer, on its assigned
     port.
   command:

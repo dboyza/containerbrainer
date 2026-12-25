@@ -37,8 +37,8 @@ hints:
   plain values start with k8s and a zero byte.
 - An EncryptionConfiguration lists providers in order. Put aescbc with a new key first and identity last.
   Then pass the file with --encryption-provider-config and mount its folder into the API server.
-- Create /etc/kubernetes/enc/encryption-config.yaml on the control plane with a key from head -c 32 /dev/urandom
-  | base64. Add the flag and a hostPath mount to kube-apiserver.yaml, and wait for /readyz. Then run kubectl
+- Create /etc/kubernetes/enc/encryption-config.yaml on the control plane, and swap in a random key with
+  the lesson's sed command, so the key never appears on screen. Add the flag and a hostPath mount to kube-apiserver.yaml, and wait for /readyz. Then run kubectl
   get secrets -A -o json | kubectl replace -f -.
 sources:
 - https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/

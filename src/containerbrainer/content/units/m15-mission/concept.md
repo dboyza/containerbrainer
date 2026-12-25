@@ -2,9 +2,12 @@
 
 Dispatch is Ready, but its reads have become slow.
 At the same time, the monitoring that should have caught it is broken in three places:
-Prometheus is not finding the API Pods, a dashboard query returns nothing, and the latency alert has been replaced with an expression that can never fire.
 
-This mission brings together the module.
+- Prometheus is not finding the API Pods.
+- A dashboard query returns nothing.
+- The latency alert has been replaced with an expression that can never fire.
+
+This mission brings the module together.
 Measure the problem *before* fixing anything, so you have evidence of what users experienced.
 Then repair the monitoring and the service, prove the alert works, and measure again.
 

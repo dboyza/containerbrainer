@@ -7,6 +7,7 @@ Their etcd members kept quorum.
 The application had the faults from the triage lesson: a Service selecting `track: retired` and the worker scaled to zero.
 It also had the decisions lesson's faults: a single API copy and a wide-open Role.
 The release step showed the difference between changing a file and running a new build.
+Editing `VERSION` changed nothing in the cluster until you rebuilt the image and restarted the Pods.
 
 Your order may differ, but the load balancer usually comes first, because nothing else can be changed until kubectl reaches the API.
 

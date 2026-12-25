@@ -20,21 +20,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: 'A worker keeps restarting and describe pod shows Last State: OOMKilled. What does that tell
-    you?'
+  question: A worker keeps restarting. What should you find out first?
   options:
-  - It used more memory than its limit.
-  - Its liveness probe failed.
-  - Its image is missing.
+  - Why its last container stopped.
+  - How to add more workers.
+  - Whether the API still accepts jobs.
   correct: 0
-  explanation: OOMKilled means the kernel stopped the container for exceeding its memory limit. Probe
-    failures and image problems show different reasons.
+  explanation: A container can restart because its process exited, a probe failed, or it used too much
+    memory. Each needs a different fix, and the last state names the reason.
 hints:
-- Inspect the previous termination reason and the worker memory limit before changing restart policy.
-- The worker keeps an 80 MiB working set in memory on top of what Python itself needs. Raising the request
-  does not raise the limit.
-- Keep the worker code and two workers. Set a memory limit between 128 and 256 MiB, wait for the rollout,
-  and check a new job completes.
+- Run kubectl describe pod on a worker and find Last State. Its Reason says why the previous container
+  ended. Compare that with the memory limit in the same output.
+- OOMKilled means the worker used more memory than its limit allows. It keeps 80 MiB of data, on top of
+  what Python itself needs. Raising the request does not raise the limit.
+- Set a memory limit between 128 and 256 MiB, for example with kubectl set resources deployment/worker
+  --limits=memory=160Mi --requests=memory=64Mi. Wait for the rollout, and check a new job completes.
 sources:
 - https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/
 starter: {}
@@ -94,7 +94,7 @@ checks:
   - available
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch.
+    describe pods -l app=dispatch --show-events.
 - id: incident-route
   title: The Service reaches exactly the two API Pods
   explanation: The dispatch Service must still select exactly the two ready API Pods.

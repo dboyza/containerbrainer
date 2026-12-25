@@ -19,7 +19,8 @@ Hints and the reference solution are available, but using them marks this attemp
 
 A Service’s name can resolve perfectly while it has no Pods behind it.
 Its EndpointSlices show which Pods it has actually selected.
-A selector with several labels only matches Pods that have **all** of them: a Service selecting `app: catalog` and `tier: public` ignores a Pod labeled only `app: catalog`.
+The Services lesson explains how a Service chooses its Pods.
 
-The Service was changed directly in the cluster, not through a workspace file.
-You can change it the same way, with `kubectl edit service dispatch`.
+The release changed objects directly in the cluster, not through a workspace file.
+You can make your repair the same way, with `kubectl edit KIND NAME`.
+Replace `KIND` with the type of object, such as `deployment`, and `NAME` with its name.

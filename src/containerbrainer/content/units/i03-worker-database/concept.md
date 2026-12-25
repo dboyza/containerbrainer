@@ -1,7 +1,7 @@
 ## What you’re walking into
 
 Dispatch accepts new jobs, and they appear in the list, but none of them ever finish.
-The API’s `/readyz` check is green, and the database and queue are running normally.
+The API’s `/readyz` check succeeds, and the database and queue are running normally.
 Just before the problem started, someone changed settings that apply only to the workers.
 
 Your job is to find out why the workers are not finishing jobs and fix it, without losing any stored jobs.

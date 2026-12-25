@@ -9,9 +9,9 @@ runtime: linux
 nodes: 2
 minutes: 60
 outcomes:
-- Initialize and join real Linux guests using authenticated kubeadm configuration.
-- Set up the Pod network, cluster DNS, and a working, locked-down Dispatch.
-- Explain bootstrap evidence and remaining availability limits.
+- Build a two-node cluster with kubeadm on your own.
+- Install the Pod network and deploy a working Dispatch.
+- Explain what each check proves, and which failures the cluster would not survive.
 prerequisites:
 - m20-ha
 objectives:
@@ -21,21 +21,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: Which evidence best supports handing over the completed cluster?
+  question: What best shows that the finished cluster is ready to hand over?
   options:
-  - Authenticated control-plane health, fresh node and network state, and a completed application transaction.
-  - Only a successful init exit code.
-  - Only the presence of kubeconfig files.
+  - A healthy control plane, Ready nodes, a working Pod network, and a completed job.
+  - The success message from kubeadm init.
+  - The kubeconfig file that kubeadm wrote.
   correct: 0
-  explanation: An exit code or a file only shows one step ran. Ready nodes, networking, and a real job
+  explanation: A success message or a file only shows that one step ran. Ready nodes, networking, and a real job
     show the cluster works.
 hints:
-- Separate cluster initialization, private client setup, node registration, network readiness, and application
-  deployment.
-- The helpers only print kubeadm and network configuration; you still run kubeadm and kubectl yourself
-  to apply it.
-- Build the control plane first, refresh the host client, join the worker with CA-pinned discovery, install
-  networking, then deploy and verify Dispatch.
+- 'There are five stages: the control plane, your lab terminal’s client, the worker, the Pod network, and
+  Dispatch. After each one, check it before you start the next.'
+- The helpers only write kubeadm and network configuration to a file. You still run kubeadm inside the VMs,
+  and kubectl in your lab terminal, to use it.
+- Use init-config with kubeadm init on the control plane, then refresh-client. Use join-config with kubeadm
+  join on the worker, apply network-manifest, and finish with sh bootstrap.sh.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster/
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/

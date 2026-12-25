@@ -10,7 +10,7 @@ minutes: 30
 outcomes:
 - Compare the settings of two services built from the same image.
 - Use worker logs to find why jobs are not being processed.
-- Fix the setting and confirm a new job completes, without losing stored data.
+- Fix the cause and confirm a new job completes, without losing stored data.
 prerequisites:
 - m05-mission
 objectives:
@@ -28,11 +28,12 @@ prediction:
   explanation: 'The API side works, so the problem is where jobs are processed: the worker. Deleting data
     would lose jobs without explaining anything.'
 hints:
-- The API and worker share an image, but their settings in compose.yaml can differ. Compare them.
-- 'docker compose logs worker shows repeated dependency_retry errors: the workers cannot use their database.
-  Compare every DB_ setting of the worker with the API’s in compose.yaml.'
-- Fix the worker’s DB_NAME to match the API, run docker compose up -d --scale worker=2, and watch a new
-  job complete.
+- The API and workers run the same image, but only the workers fail. Read docker compose logs worker,
+  then look for what differs between the two services in compose.yaml.
+- 'The worker logs repeat dependency_retry with OperationalError: the workers cannot use their database.
+  Compare each DB_ setting of the worker with the API’s in compose.yaml.'
+- In compose.yaml, change the worker’s DB_NAME to dispatch, the value the API uses. Run docker compose
+  up -d --scale worker=2, then submit a new job and watch it complete.
 sources:
 - https://docs.docker.com/compose/intro/compose-application-model/
 - https://docs.docker.com/reference/compose-file/services/
@@ -130,7 +131,7 @@ checks:
     logs are empty, the app may still be starting.
   points: 1
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -157,7 +158,7 @@ checks:
     with -p "127.0.0.1:$BRAINER_PORT:8080".
   points: 1
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -229,7 +230,7 @@ checks:
     settings against the service names db and queue, and confirm all services share one network.
   points: 1
 - id: compose-private
-  title: Only the API publishes a host endpoint
+  title: Only the API has a port on your computer
   explanation: Only the API should be reachable from your computer; the database, queue, and workers talk
     over the internal network.
   command:
@@ -251,7 +252,7 @@ checks:
     look at the PORTS column. Remove the ports: section from every service except api.'
   points: 1
 - id: compose-persistent
-  title: PostgreSQL uses the assigned owned volume
+  title: PostgreSQL keeps its data in this lab's volume
   explanation: PostgreSQL's data must live in the named volume assigned to this lab so it survives container
     replacement.
   command:
@@ -297,7 +298,7 @@ checks:
     the same database and Redis settings as the API, and command: [python, worker.py].'
   points: 1
 - id: compose-durable
-  title: PostgreSQL independently contains the completed result
+  title: The finished result is stored in PostgreSQL
   explanation: ContainerBrainer reads the completed result directly from PostgreSQL, confirming the worker saved
     it rather than only reporting it.
   command:

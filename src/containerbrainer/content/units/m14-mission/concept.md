@@ -9,7 +9,11 @@ This mission uses all three packaging tools from the module at once, each owning
 Keeping each object under one owner matters: if two tools manage the same object, each overwrites the other’s changes.
 
 Right now, all three are broken:
-the development overlay has the wrong replica count and environment, the staging release is on a bad revision, and the WorkerPool controller is stopped.
+
+- The development overlay has the wrong replica count and environment.
+- The staging release is on a bad revision.
+- The WorkerPool controller is stopped.
+
 Fix each at its source, then check the running result, not just the files.
 
 There are no step-by-step commands; everything you need is in the three lessons.

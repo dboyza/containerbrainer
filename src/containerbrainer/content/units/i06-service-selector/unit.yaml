@@ -8,8 +8,8 @@ kind: incident
 runtime: kubernetes
 minutes: 35
 outcomes:
-- Use EndpointSlices and labels to find why a Service selects no Pods.
-- Explain how a selector with several labels matches Pods.
+- Use EndpointSlices and labels to see which Pods a Service has selected.
+- Explain how a Service chooses its Pods.
 - Reconnect the Service without losing data, and confirm with a real job.
 prerequisites:
 - m10-mission
@@ -29,13 +29,15 @@ prediction:
   explanation: Healthy Pods that the Service cannot reach point at how the Service chooses Pods, not at
     the Pods themselves.
 hints:
-- Compare the Service’s selector with the labels on the ready Pods (kubectl get pods --show-labels).
-- A Pod must have every label in the selector. Which one is missing?
-- Remove the stale extra key from the Service selector, or add that label to the Deployment’s Pod template,
-  then submit a job through the Service.
+- Read the Service’s selector with kubectl get service dispatch -o yaml. Then list the Pods’ labels with
+  kubectl get pods --show-labels.
+- A Pod must have every label in the selector, with the same value. Which selector label is missing from
+  the API Pods?
+- Remove the extra label from the Service’s selector with kubectl edit service dispatch, or add it to
+  the Deployment’s Pod template. Then submit a job through the Service.
 sources:
 - https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/
-- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+- https://kubernetes.io/docs/concepts/services-networking/service/
 starter: {}
 reference: {}
 prepare:
@@ -93,7 +95,7 @@ checks:
   - available
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch.
+    describe pods -l app=dispatch --show-events.
 - id: incident-route
   title: The Service reaches exactly the two API Pods
   explanation: The dispatch Service must select exactly the two ready API Pods, and a request through

@@ -10,5 +10,5 @@ Use the commands in Understand as you work through these steps.
 
 You’re ready to check when your container is running and `/healthz` returns `"service": "dispatch"`.
 In your notes, explain why the request failed while the container was stopped even though its image was still there.
-You can use the worked example for this guided lesson.
-Later missions will ask for the same outcomes without a complete command sequence.
+This lesson gives you every command you need.
+The module’s mission will ask for a similar result without listing the commands.

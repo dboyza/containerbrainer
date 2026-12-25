@@ -18,11 +18,12 @@ Hints and the reference solution are available, but using them marks this attemp
 ## Useful reminders
 
 `Pending` tells you something has not finished; it does not tell you why.
-The `standard` class waits until the first Pod that uses a claim is scheduled.
+The `standard` StorageClass waits until the first Pod that uses a claim is scheduled.
 Only then does it create storage.
-So a claim can be Pending simply because its Pod cannot be scheduled.
-A Pod’s `nodeSelector` says which node labels it requires.
-If no node has those labels, the Pod stays Pending, and so does its claim.
 
-Read the events on both the claim and the Pod, and compare the Pod’s requirements with `kubectl get nodes --show-labels`.
-Change a placement rule only to a node that genuinely suits the workload: this lab’s nodes offer a `warm` storage tier that is appropriate for archives.
+Read the events of both the claim and its Pod before you decide which of them to repair:
+
+```sh
+kubectl describe pvc archive
+kubectl describe pod -l app=archiver --show-events
+```

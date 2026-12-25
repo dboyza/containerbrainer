@@ -6,13 +6,14 @@ Logs and error reports are only useful if each Pod can say who it is.
 
 This version of Dispatch has an address for exactly that: `/whereami`.
 It reports a Pod name, namespace, node, memory limit, and labels, but it can only report what it is given.
-A container does not automatically know its own Pod's details.
+A container does not automatically know its own Pod’s details.
 
 ## The Downward API
 
 The **Downward API** lets a Pod pass facts about itself down into its own containers.
 Kubernetes already knows these facts, because they are stored in the Pod object.
-They include its name, namespace, labels, the node it was scheduled to, and each container's resource requests and limits.
+They include its name, namespace, labels, the node it runs on, and each container’s resource **requests** and **limits**.
+Requests are what a container asks to have reserved, and limits are the most it may use.
 The Downward API copies them into the container in one of two ways.
 
 ```figure
@@ -37,8 +38,8 @@ env:
 ```
 
 `fieldRef` reads a field of the Pod, such as `metadata.name`, `metadata.namespace`, or `spec.nodeName`.
-`resourceFieldRef` reads a container's requests or limits.
-Memory is reported in bytes by default; add `divisor: 1Mi` to report mebibytes instead.
+`resourceFieldRef` reads a container’s requests or limits.
+Memory is reported in bytes by default; add `divisor: 1Mi` under `resourceFieldRef` to report mebibytes instead.
 
 The difference from a fixed `value` matters.
 A Deployment stamps out every replica from one template, so `value: dispatch` gives every Pod the same name.
@@ -59,7 +60,8 @@ volumes:
 ```
 
 Mounted at `/etc/podinfo`, this produces `/etc/podinfo/labels`, with one `key="value"` line per label.
-Labels and annotations can change while a Pod runs, and the kubelet updates these files when they do.
+Labels can change while a Pod runs.
+The **kubelet**, the Kubernetes program that runs on each node, updates the file when they do.
 Environment variables never change after the container starts, which is why labels are offered as files.
 
 ## See what Dispatch reports now
@@ -68,10 +70,17 @@ Prepare the lab, then ask one API Pod what it knows about itself:
 
 ```sh
 kubectl get pods -l app=dispatch -o wide
-kubectl exec deploy/dispatch -c api -- python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/whereami').read().decode())"
+kubectl exec deployment/dispatch -c api -- python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/whereami').read().decode())"
 ```
 
 Compare the reported `pod` and `node` with the `NAME` and `NODE` columns.
+At the start, the answer is:
+
+```text
+{"pod": "dispatch", "namespace": "dispatch", "node": null, "memory_limit": null, "labels": null}
+```
+
+`null` means the API was given no value.
 The supplied `platform.yaml` gives every replica the fixed name `dispatch` and leaves the node, memory limit, and labels out entirely.
 
 ## Fix it
@@ -79,15 +88,24 @@ The supplied `platform.yaml` gives every replica the fixed name `dispatch` and l
 Edit the API container in `platform.yaml`:
 
 - Give `DISPATCH_POD_NAME`, `DISPATCH_POD_NAMESPACE`, and `DISPATCH_NODE_NAME` their values from `fieldRef`.
-- Give `DISPATCH_MEMORY_LIMIT` its value from `resourceFieldRef` for the `api` container's `limits.memory`.
+- Give `DISPATCH_MEMORY_LIMIT` its value from `resourceFieldRef` for the `api` container’s `limits.memory`.
 - Add a `downwardAPI` volume with a `labels` item, mounted read-only at `/etc/podinfo`.
 
-Apply it with `sh run.sh`, which also waits for the rollout.
-Ask each Pod again, using its name instead of `deploy/dispatch`, and compare the answers with `kubectl get pods -o wide`.
+Apply it, and wait until the new Pods have replaced the old ones:
+
+```sh
+sh run.sh
+kubectl rollout status deployment/dispatch --timeout=90s
+```
+
+Ask each Pod again, using its name instead of `deployment/dispatch`, and compare the answers with `kubectl get pods -o wide`.
+Leave out any Pod marked `Terminating`; it is an old one.
 Each Pod should now report its own name and node, a memory limit of `201326592` bytes (192 MiB), and a labels file containing `app="dispatch"`.
 
 ## If something goes wrong
 
 - **A Pod reports `null` for a field**: that environment variable or the volume is missing from the container that answers, which is `api`.
-- **The rollout fails with a validation error**: check the indentation; `fieldRef` and `resourceFieldRef` sit under `valueFrom`, and `items` sits under `downwardAPI`.
+- **`The request is invalid`**: some settings are nested wrongly. `fieldRef` and `resourceFieldRef` sit under `valueFrom`, and `items` sits under `downwardAPI`.
+- **`field label not supported`**: that `fieldPath` does not exist. The node’s name is `spec.nodeName`, not `metadata.nodeName`.
+- **`volumeMounts[2].name: Not found`**: the mount and the volume have different names. Use `podinfo` for both.
 - **The memory limit looks small**: a `divisor` of `1Mi` reports `192`; that is accepted, but it means mebibytes, not bytes.

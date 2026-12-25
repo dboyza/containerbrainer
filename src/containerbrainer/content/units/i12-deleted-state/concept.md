@@ -2,6 +2,7 @@
 
 Someone ran a cleanup command that was broader than they meant.
 It deleted the trusted frontend's Deployment in the `frontend` namespace, and the `maintenance-sentinel` ConfigMap in `default`.
+That ConfigMap is a marker this lab uses to recognize the original cluster.
 The database and its data are untouched.
 A snapshot of etcd taken just before the cleanup is on the control-plane node at `/var/lib/etcd/brainer-recovery.db`.
 
@@ -25,11 +26,11 @@ An etcd restore is all-or-nothing: it rolls the *whole* API back to the moment o
 Anything else changed after the snapshot would be undone too.
 Here the snapshot was taken just before the cleanup, so that cost is small, but in real life weigh it before choosing a restore.
 
-Use the procedure from the etcd lesson:
-restore into a new directory with `etcdutl snapshot restore` and `--bump-revision=1000000000 --mark-compacted`, then switch the etcd manifest's data `hostPath` to it.
+Use the procedure from the etcd lesson in module 23.
+It restores into a new directory, then points etcd at that directory.
 Never restore over the directory etcd is currently using.
 
 Right after a restore, objects come back with the status they had when the snapshot was taken.
 So `kubectl rollout status` can report success before the controllers have caught up.
 Give it a minute, and check `kubectl get pods -n frontend` shows fresh, Ready Pods.
-If Check work says the lab changed while it was being checked, wait a little and run it again.
+If Check work says the lab changed while it was being checked, wait a little and choose it again.

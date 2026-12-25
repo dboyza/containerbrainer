@@ -86,6 +86,9 @@ Look at the page you are about to serve:
 cat site/index.html
 ```
 
+The page is written in **HTML**, the text format browsers read.
+Words inside angle brackets, such as `<h1>`, mark its headings and paragraphs.
+
 Now start the web server:
 
 ```sh
@@ -163,8 +166,10 @@ That is the `ro` option doing its job.
 
 ## If something goes wrong
 
-- **`curl` reports “Connection refused”, “Failed to connect”, or “Empty reply from server”**: compare `docker port "$BRAINER_CONTAINER"` with the `-p` option above. The number after the arrow must be your assigned port, and the container side must be `8000`.
-- **You see a list of files instead of your page**: the server started in the wrong folder. Check the `-v` and `-w` options.
+- **`Empty reply from server`** just after starting: the server needs a moment to begin listening. Wait a second and try again.
+- **`curl` keeps reporting `Empty reply from server`, `Failed to connect`, or `Connection refused`**: compare `docker port "$BRAINER_CONTAINER"` with the `-p` option above. The number after the arrow must be your assigned port, and the container side must be `8000`.
+- **You see a list of files instead of your page**: the server started in the wrong folder, so check `-w`. An empty list means the folder name in `-v` is wrong, and Docker created a new, empty folder with that name.
+- **`executable file not found`**: an option came after the image name. Docker treats everything after the image as the command to run.
 - **The container is missing from `docker ps`**: read `docker logs "$BRAINER_CONTAINER"` to see why it stopped.
 
 Ports and mounts are fixed when a container is created.

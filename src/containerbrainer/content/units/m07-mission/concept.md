@@ -9,7 +9,7 @@ A good way to work:
 1. Check your context and namespace.
 2. Look at the Deployment: how many copies does it ask for, and how many are running?
 3. Look at the Service: which labels does it select, and does it have endpoints?
-4. Fix the files, apply them, and confirm with a real request through the Service.
+4. Fix the files, apply them with `sh run.sh`, and confirm with a real request through the Service.
 
 Keep your fixes in the workspace files, not just in the live cluster, so someone else could apply them again.
 

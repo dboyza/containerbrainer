@@ -31,15 +31,16 @@ prediction:
   explanation: “unauthorized” means the registry answered and refused the login, so the image and network
     are fine.
 hints:
-- Read the Events in kubectl describe pod for a new API Pod, and note which Secret the Deployment lists
-  under imagePullSecrets.
-- The registry is reachable and the image exists. The workload Secret contains an expired practice identity.
-- Run kubectl create secret docker-registry with --docker-server set to the address in registry.txt, --docker-username=learner,
-  and --docker-password="$BRAINER_REGISTRY_PASSWORD". Add --dry-run=client -o yaml | kubectl apply -f
-  - to replace the old Secret. Then restart the API.
+- Run kubectl describe pod on a new API Pod and read the pull error under Events. Then note which Secret
+  the Deployment lists under imagePullSecrets.
+- The registry answers and the image exists, so the login itself is refused. The pull Secret in the cluster
+  still holds the password from before it was changed.
+- Run kubectl create secret docker-registry registry-pull with --docker-server set to the address in registry.txt,
+  --docker-username=learner, and --docker-password="$BRAINER_REGISTRY_PASSWORD". Add --dry-run=client
+  -o yaml | kubectl apply -f - to replace the old Secret. Then run kubectl rollout restart deployment/dispatch.
 sources:
-- https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/
-- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+- https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+- https://kubernetes.io/docs/concepts/containers/images/
 starter: {}
 reference: {}
 prepare:

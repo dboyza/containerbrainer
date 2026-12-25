@@ -1,10 +1,12 @@
 ## Replace the process and keep the job
 
-Build the supplied application and run the API with a writable bind mount from `$BRAINER_STORAGE` to `/data`.
-Use your lab-terminal user and group numbers, the assigned container name, lab label, and local port.
+Use the commands in Understand as you work through these steps.
 
-Submit a job and record its identity.
-Replace the container using the same mount, then find that job through `/jobs` again.
-Leave the replacement running for the checker.
+1. Build the supplied application as `$BRAINER_IMAGE`.
+2. Create the folder `$BRAINER_STORAGE`, and run the API with that folder mounted at `/data`.
+   Use your own user and group numbers, and this lab’s container name, label, and port.
+3. Submit a job and write down its `id`.
+4. Replace the container using the same mount, then find that job through `/jobs` again.
+5. Leave the replacement running and choose **Check work**.
 
-Before continuing, explain which data would disappear if you removed the container without a mount.
+In your notes, explain which data would disappear if you removed a container that had no mount.

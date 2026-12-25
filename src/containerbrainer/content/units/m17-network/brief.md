@@ -3,9 +3,9 @@
 Two things are wrong in `network.yaml`:
 
 - `allow-business-reads` has its namespace selector and Pod selector in separate list items, so either one alone lets traffic in.
-- The DNS rule allows only UDP.
+- `allow-dns` allows only UDP.
 
-1. Fix both, keeping the default-deny policy and the other required rules.
+1. Fix both, keeping the `default-deny` policy and the other rules as they are.
 2. Apply it with `python render.py network.yaml | kubectl apply -f -`.
 3. Choose **Check work** and read which connections were allowed and denied.
 

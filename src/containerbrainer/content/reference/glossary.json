@@ -312,7 +312,7 @@
   {
     "id": "endpointslice",
     "term": "EndpointSlice",
-    "definition": "The list of Pod addresses a Service is currently sending traffic to, with whether each is ready.",
+    "definition": "The list of Pod addresses behind a Service, showing whether each one is ready to receive traffic.",
     "watch_for": "Check it when a Service exists but requests fail: an empty list means no Pods were selected or ready.",
     "units": [
       "m10-services",
@@ -344,7 +344,7 @@
   {
     "id": "gateway-api",
     "term": "Gateway API",
-    "definition": "A newer set of Kubernetes routing objects (GatewayClass, Gateway, HTTPRoute) that splits infrastructure from app routing.",
+    "definition": "A newer set of Kubernetes objects for routing web traffic: GatewayClass, Gateway, and HTTPRoute. They let cluster owners manage the entry point while application teams manage their own routes.",
     "watch_for": "An accepted route still needs a real request to confirm it works.",
     "units": [
       "m10-gateway"
@@ -386,8 +386,8 @@
   },
   {
     "id": "rbac",
-    "term": "RBAC",
-    "definition": "Role-based access control: Roles list allowed actions, and RoleBindings give those roles to users or service accounts.",
+    "term": "Role-based access control (RBAC)",
+    "definition": "The Kubernetes permission system. Roles list allowed actions, and RoleBindings give those roles to users, groups, or ServiceAccounts.",
     "watch_for": "A RoleBinding only grants access inside its own namespace; use a ClusterRoleBinding for the whole cluster.",
     "units": [
       "m17-rbac",
@@ -423,11 +423,12 @@
   },
   {
     "id": "seccomp",
-    "term": "Seccomp",
-    "definition": "A Linux feature that limits which low-level system operations a process may request.",
+    "term": "seccomp",
+    "definition": "A Linux feature that limits which system calls, or requests to the kernel, a process may make.",
     "watch_for": "It narrows what a process can do but does not replace running as a non-root user.",
     "units": [
-      "m17-contexts"
+      "m17-contexts",
+      "m27-seccomp"
     ],
     "primer": "linux"
   },
@@ -485,8 +486,8 @@
   },
   {
     "id": "pvc",
-    "term": "PersistentVolumeClaim",
-    "definition": "A PersistentVolumeClaim: a Pod’s request for storage of a certain size and type.",
+    "term": "PersistentVolumeClaim (PVC)",
+    "definition": "A Pod’s request for storage of a certain size and access mode. Kubernetes binds it to one PersistentVolume that fits.",
     "watch_for": "A claim stuck in Pending may be waiting for a Pod to be scheduled, not missing storage.",
     "units": [
       "m11-claims"
@@ -495,8 +496,8 @@
   },
   {
     "id": "pv",
-    "term": "PersistentVolume",
-    "definition": "A PersistentVolume: a piece of storage in the cluster that can be bound to one claim.",
+    "term": "PersistentVolume (PV)",
+    "definition": "A real piece of storage in the cluster, such as a folder or disk on a node, that can be bound to one claim.",
     "watch_for": "Its reclaim policy decides what happens to the data when the claim is deleted; Retain keeps it but is not a backup.",
     "units": [
       "m11-claims",
@@ -516,18 +517,18 @@
   },
   {
     "id": "csi",
-    "term": "CSI",
-    "definition": "The Container Storage Interface: the standard way storage plugins connect to Kubernetes.",
-    "watch_for": "A manually created local volume does not exercise a storage plugin at all.",
+    "term": "Container Storage Interface (CSI)",
+    "definition": "The standard way storage plugins connect to Kubernetes, so that many kinds of storage work the same way.",
+    "watch_for": "A Bound claim shows only that a volume was created. Attaching it to a node and mounting it are separate steps that can still fail.",
     "units": [
-      "m11-claims"
+      "m22-storage"
     ],
     "primer": "linux"
   },
   {
     "id": "cni",
-    "term": "CNI",
-    "definition": "The Container Network Interface: the standard way network plugins give Pods their network connections.",
+    "term": "Container Network Interface (CNI)",
+    "definition": "The standard way network plugins, such as Calico, give Pods their addresses and connect them across nodes.",
     "watch_for": "A node showing Ready does not prove Pods on different nodes can reach each other or resolve names.",
     "units": [
       "m20-join",
@@ -537,8 +538,8 @@
   },
   {
     "id": "cri",
-    "term": "CRI",
-    "definition": "The Container Runtime Interface: how the kubelet asks a runtime such as containerd to run containers.",
+    "term": "Container Runtime Interface (CRI)",
+    "definition": "The standard way the kubelet asks a container runtime, such as containerd, to start and stop containers.",
     "watch_for": "crictl talks to that interface directly; ctr is containerd’s own lower-level tool.",
     "units": [
       "m19-runtime"
@@ -547,7 +548,7 @@
   },
   {
     "id": "kubelet",
-    "term": "Kubelet",
+    "term": "kubelet",
     "definition": "The agent on each node that starts the Pods assigned to it and reports their status.",
     "watch_for": "Containers keep running if the kubelet stops, but nothing on that node is updated or reported.",
     "units": [
@@ -558,7 +559,7 @@
   },
   {
     "id": "kubeadm",
-    "term": "Kubeadm",
+    "term": "kubeadm",
     "definition": "A tool that sets up a Kubernetes cluster’s control plane and joins nodes to it.",
     "watch_for": "It does not install a network plugin or a load balancer for you.",
     "units": [
@@ -574,18 +575,22 @@
     "watch_for": "Deleting it through kubectl does nothing lasting; change or remove the file on the node instead.",
     "units": [
       "m19-control-plane",
-      "m20-ha"
+      "m20-ha",
+      "m21-certificates",
+      "m23-static-pods"
     ],
     "primer": "linux"
   },
   {
     "id": "etcd",
-    "term": "Etcd",
+    "term": "etcd",
     "definition": "The database where Kubernetes stores all of its objects.",
     "watch_for": "An etcd backup does not include the data inside your applications’ volumes.",
     "units": [
       "m19-control-plane",
-      "m20-ha"
+      "m20-ha",
+      "m23-etcd",
+      "m28-encryption"
     ],
     "primer": "linux"
   },
@@ -601,7 +606,7 @@
   },
   {
     "id": "kubeconfig",
-    "term": "Kubeconfig",
+    "term": "kubeconfig",
     "definition": "The file kubectl reads to know which clusters exist, how to log in, and which one to use.",
     "watch_for": "It can contain keys and tokens, so treat it like a password file.",
     "units": [
@@ -614,17 +619,19 @@
   {
     "id": "tls",
     "term": "TLS",
-    "definition": "The encryption used by HTTPS, which also proves the server is who it claims to be using certificates.",
+    "definition": "The encryption used by HTTPS. It also uses certificates to prove that the server is the one it claims to be.",
     "watch_for": "Turning off certificate checks hides the problem instead of fixing it.",
     "units": [
-      "m19-control-plane"
+      "m19-control-plane",
+      "m10-ingress",
+      "m21-certificates"
     ],
     "primer": "http"
   },
   {
     "id": "lease",
     "term": "Lease",
-    "definition": "A small Kubernetes object that is renewed regularly, used for node heartbeats and choosing leaders.",
+    "definition": "A small Kubernetes object that its owner keeps renewing. Each node renews one to show it is still alive, and some programs use one to choose a leader.",
     "watch_for": "A recently renewed lease is better evidence a node is alive than an old Ready status.",
     "units": [
       "m19-kubelet"
@@ -633,9 +640,9 @@
   },
   {
     "id": "hpa",
-    "term": "HorizontalPodAutoscaler",
-    "definition": "The HorizontalPodAutoscaler: it adds or removes Pods automatically based on measurements such as CPU use.",
-    "watch_for": "It needs resource requests on the Pods and a working metrics server to measure against.",
+    "term": "HorizontalPodAutoscaler (HPA)",
+    "definition": "A Kubernetes object that adds or removes copies of a Pod automatically, to keep a measurement such as CPU use near a target.",
+    "watch_for": "It needs resource requests on the Pods, and a working Metrics Server to supply the measurements.",
     "units": [
       "m13-autoscaling"
     ],
@@ -683,8 +690,8 @@
   },
   {
     "id": "slo",
-    "term": "SLO",
-    "definition": "A service level objective: a target for how reliable a service should be, such as 99% of requests succeeding over 30 days.",
+    "term": "Service level objective (SLO)",
+    "definition": "A target for how reliable a service should be, such as 99% of requests succeeding over 30 days.",
     "watch_for": "It needs a clear definition of good requests, total requests, and the time window to be measurable.",
     "units": [
       "m15-slo"
@@ -693,8 +700,8 @@
   },
   {
     "id": "sbom",
-    "term": "SBOM",
-    "definition": "A software bill of materials: a list of the components inside an image.",
+    "term": "Software bill of materials (SBOM)",
+    "definition": "A list of the components inside an image, such as system packages and libraries, with their versions.",
     "watch_for": "Knowing what is inside is not the same as knowing it is free of security problems.",
     "units": [
       "m18-images"
@@ -737,7 +744,7 @@
   {
     "id": "node-affinity",
     "term": "Node affinity",
-    "definition": "Rules in a Pod spec that require or prefer nodes with particular labels, a more expressive form of nodeSelector.",
+    "definition": "Rules in a Pod spec that require or prefer nodes with particular labels. It does the same job as nodeSelector, with more options.",
     "watch_for": "requiredDuringScheduling rules can leave a Pod Pending forever if no node matches; preferred rules never block scheduling.",
     "units": [
       "m13-placement"
@@ -747,7 +754,7 @@
   {
     "id": "priorityclass",
     "term": "PriorityClass",
-    "definition": "A cluster-wide object giving Pods a priority number; when nodes are full, higher-priority Pods are scheduled first and can preempt lower ones.",
+    "definition": "A cluster-wide object that gives Pods a priority number. When nodes are full, higher-priority Pods are placed first and can push lower ones out.",
     "watch_for": "Pods only use a class that names it in priorityClassName; for a Deployment, set it in the Pod template.",
     "units": [
       "m13-priority",
@@ -757,7 +764,7 @@
   },
   {
     "id": "pdb",
-    "term": "PodDisruptionBudget",
+    "term": "PodDisruptionBudget (PDB)",
     "definition": "A rule limiting how many matching Pods voluntary disruptions, such as a node drain, may evict at once.",
     "watch_for": "A budget that allows zero disruptions makes kubectl drain wait forever; it does nothing about crashes or node failures.",
     "units": [
@@ -892,7 +899,7 @@
   {
     "id": "localhost",
     "term": "Localhost",
-    "definition": "The name for 127.0.0.1, which always means the machine or container making the request.",
+    "definition": "The name for 127.0.0.1, which always means the machine or container making the request. It is also called the loopback address.",
     "watch_for": "Inside a container, localhost is that container, not your computer or a neighboring container.",
     "units": [
       "m00-web-server",
@@ -1061,7 +1068,7 @@
     "id": "platform",
     "term": "Image platform",
     "definition": "The operating system and processor type an image is built for, such as linux/arm64 or linux/amd64. One image name can cover several platforms.",
-    "watch_for": "An image built only for another processor type may fail to start or run slowly under emulation.",
+    "watch_for": "An image built only for another processor type may fail to start. If it does start, it runs slowly, because software must imitate that processor (emulation).",
     "units": [
       "m06-artifacts"
     ],
@@ -1292,7 +1299,7 @@
   {
     "id": "admission-policy",
     "term": "ValidatingAdmissionPolicy",
-    "definition": "A rule written as a CEL expression that the API server checks when objects are created or updated. A binding puts it into effect for chosen resources and namespaces.",
+    "definition": "A rule that the API server checks when objects are created or updated, written in a small expression language called CEL. A binding puts it into effect for chosen resources and namespaces.",
     "watch_for": "A policy without a binding refuses nothing, and a binding with Warn or Audit only reports; only Deny refuses the request.",
     "units": [
       "m17-policies",
@@ -1327,7 +1334,8 @@
     "definition": "Network traffic leaving a Pod. A NetworkPolicy with policyTypes Egress limits where the Pods it selects may send traffic.",
     "watch_for": "Once a Pod is selected for egress, DNS must be allowed explicitly too, or Service names stop resolving.",
     "units": [
-      "m25-endpoints"
+      "m25-endpoints",
+      "m17-network"
     ],
     "primer": "yaml"
   },
@@ -1407,7 +1415,7 @@
     "id": "encryption-at-rest",
     "term": "Encryption at rest",
     "definition": "Encrypting data before it is written to storage. For Kubernetes Secrets, the API server encrypts them before storing them in etcd, using providers listed in an EncryptionConfiguration.",
-    "watch_for": "Only writes after it is enabled are encrypted; existing Secrets must be rewritten, and the identity provider must stay last until they are.",
+    "watch_for": "Only Secrets written after you enable it are encrypted, so rewrite the existing ones. Keep the identity provider last in the list until then, so the API server can still read the old ones.",
     "units": [
       "m28-encryption"
     ],
@@ -1446,7 +1454,7 @@
   {
     "id": "runtimeclass",
     "term": "RuntimeClass",
-    "definition": "A Kubernetes object that gives a container runtime handler a name Pods can request with runtimeClassName, optionally with scheduling rules for the nodes that have it.",
+    "definition": "A Kubernetes object that gives one of the node’s container runtimes a name. A Pod asks for it with runtimeClassName, and it can also limit which nodes the Pod may use.",
     "watch_for": "The handler must match a name in the container runtime's configuration on the node, or the Pod cannot start.",
     "units": [
       "m28-sandbox"
@@ -1512,5 +1520,732 @@
       "m29-signing"
     ],
     "primer": "terminal"
+  },
+  {
+    "id": "process",
+    "term": "Process",
+    "definition": "A running program. Each one has a number, its PID, and runs as a particular user.",
+    "watch_for": "A container lasts only as long as its main process; when that process ends, the container stops.",
+    "units": [
+      "m00-first-container",
+      "m01-processes"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "server",
+    "term": "Server and client",
+    "definition": "A server is a program that waits for requests and answers them. A client is a program that sends the requests, such as your browser or curl.",
+    "watch_for": "A running server is not always reachable: the client must use the right address and port.",
+    "units": [
+      "m00-web-server"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "api",
+    "term": "API",
+    "definition": "Application programming interface: the set of requests a program accepts from other programs. Dispatch’s API accepts jobs over HTTP, and Kubernetes’ API accepts every change to the cluster.",
+    "watch_for": "Someone who says “the API” may mean either one, so check which system the text is about.",
+    "units": [
+      "m01-processes",
+      "m07-reconciliation"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "json",
+    "term": "JSON",
+    "definition": "A text format for data, written as names and values inside braces, such as {\"title\": \"hello\"}. Dispatch uses it for requests and replies.",
+    "watch_for": "Names and text need double quotes, and a comma after the last item is an error.",
+    "units": [
+      "m01-processes"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "job-queue",
+    "term": "Queue and worker",
+    "definition": "A queue holds jobs that are waiting. A worker is a program that takes jobs from the queue, one at a time, and does the work.",
+    "watch_for": "If no worker is running, the API can still accept jobs, but they stay queued.",
+    "units": [
+      "m05-services",
+      "m05-scaling"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "detached",
+    "term": "Detached container",
+    "definition": "A container started with docker run -d. It runs in the background, and Docker prints its ID and gives you your prompt back.",
+    "watch_for": "Its output does not appear in your terminal; read it with docker logs.",
+    "units": [
+      "m00-layers",
+      "m00-web-server"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "network-alias",
+    "term": "Network alias",
+    "definition": "An extra name for a container on one Docker network. Other containers on that network can use it as an address.",
+    "watch_for": "It works only on the network where it was set, and not from your own computer.",
+    "units": [
+      "m03-bridges"
+    ],
+    "primer": "dns"
+  },
+  {
+    "id": "recovery-point",
+    "term": "Recovery point and recovery time",
+    "definition": "The recovery point is the moment your restored data comes from; anything newer is lost. The recovery time is how long it takes until the service works again.",
+    "watch_for": "Measure both by rehearsing a restore instead of guessing.",
+    "units": [
+      "m04-recovery",
+      "m18-recovery"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "compose",
+    "term": "Docker Compose",
+    "definition": "A tool that runs several containers together from one file, compose.yaml, with a shared network and named volumes.",
+    "watch_for": "A service that has started is not always ready; use health checks when one service depends on another.",
+    "units": [
+      "m05-services",
+      "m05-scaling"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "interpolation",
+    "term": "Interpolation",
+    "definition": "Replacing ${NAME} in a Compose file with a value from your terminal’s environment, before any container starts.",
+    "watch_for": "The variable itself is not passed to the container unless the service’s environment section names it.",
+    "units": [
+      "m05-services"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "compose-profile",
+    "term": "Compose profile",
+    "definition": "A label on a Compose service that keeps it from starting unless you ask for that profile, for example with --profile.",
+    "watch_for": "A service in a profile that you did not select is not started, and Compose prints no error.",
+    "units": [
+      "m05-scaling"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "replica",
+    "term": "Replica",
+    "definition": "One of several identical running copies of a program. Kubernetes and Compose both let you choose how many to run.",
+    "watch_for": "More copies share the work, but they do not copy data between each other.",
+    "units": [
+      "m05-scaling",
+      "m07-reconciliation"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "capabilities",
+    "term": "Linux capabilities",
+    "definition": "Root’s special powers split into separate permissions, such as changing file owners or network settings. A container can be started without them.",
+    "watch_for": "A process running as root with every capability dropped is still user 0, so also run it as an ordinary user.",
+    "units": [
+      "m06-limits",
+      "m17-contexts"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "build-argument",
+    "term": "Build argument",
+    "definition": "A value passed into a build with --build-arg and received by an ARG line in the Dockerfile.",
+    "watch_for": "Its value can be read in the image’s history, so use a build secret for passwords and tokens.",
+    "units": [
+      "m06-secrets"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "cluster",
+    "term": "Cluster",
+    "definition": "A group of machines that Kubernetes manages as one system.",
+    "watch_for": "A practice cluster on your computer shares your computer’s fate; its nodes do not protect against a hardware failure.",
+    "units": [
+      "m07-reconciliation"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "node",
+    "term": "Node",
+    "definition": "One machine in a Kubernetes cluster, which runs Pods. In the practice clusters, a node is a container or a virtual machine on your computer.",
+    "watch_for": "A node that shows Ready can still have broken networking.",
+    "units": [
+      "m07-reconciliation",
+      "m08-workloads"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "kubectl",
+    "term": "kubectl",
+    "definition": "The command-line program that sends your requests to a Kubernetes cluster’s API server.",
+    "watch_for": "It acts on whichever cluster and namespace its current context names, so check that before you change anything.",
+    "units": [
+      "m07-reconciliation",
+      "m07-inspection"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "controller",
+    "term": "Controller",
+    "definition": "A program that watches Kubernetes objects and keeps changing the cluster until it matches them. Each kind of workload has its own.",
+    "watch_for": "A controller puts back what it manages, so change the object it follows, not the result.",
+    "units": [
+      "m07-reconciliation",
+      "m14-operators"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "scheduler",
+    "term": "Scheduler",
+    "definition": "The part of Kubernetes that chooses a node for each new Pod, from its resource requests and placement rules.",
+    "watch_for": "It decides only once, when the Pod is placed; it does not move running Pods later.",
+    "units": [
+      "m13-placement",
+      "m23-static-pods"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "label",
+    "term": "Label",
+    "definition": "A short key=value tag on a Kubernetes object, such as app=dispatch. Selectors use labels to find objects.",
+    "watch_for": "The labels on a Deployment and on its Pods are set in different places and can differ.",
+    "units": [
+      "m07-inspection"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "context",
+    "term": "Context",
+    "definition": "A saved combination of a cluster, a login, and a default namespace in your kubeconfig. kubectl uses the current one.",
+    "watch_for": "Commands go to the current context without asking, so check it with kubectl config current-context.",
+    "units": [
+      "m07-declarative"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "owner-reference",
+    "term": "Owner reference",
+    "definition": "A record inside a Kubernetes object that names the object which created it, such as a Pod’s ReplicaSet.",
+    "watch_for": "Deleting an owner normally deletes everything it owns too.",
+    "units": [
+      "m07-inspection",
+      "m14-operators"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "empty-dir",
+    "term": "emptyDir",
+    "definition": "An empty folder that Kubernetes creates when a Pod starts. All containers in the Pod can share it.",
+    "watch_for": "It is deleted with the Pod, so never keep data there that you cannot lose.",
+    "units": [
+      "m08-patterns"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "authorization",
+    "term": "Authorization",
+    "definition": "The API server’s decision about whether an identified caller may do what it asks. In these clusters, RBAC rules decide.",
+    "watch_for": "403 Forbidden means you were identified but refused; 401 Unauthorized means you were not identified.",
+    "units": [
+      "m09-identities",
+      "m17-rbac",
+      "m26-anonymous"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "role",
+    "term": "Role and ClusterRole",
+    "definition": "A list of allowed actions, such as reading Pods. A Role belongs to one namespace; a ClusterRole belongs to the whole cluster.",
+    "watch_for": "A role grants nothing until a binding connects it to someone.",
+    "units": [
+      "m09-identities",
+      "m17-rbac",
+      "m26-rbac"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "role-binding",
+    "term": "RoleBinding and ClusterRoleBinding",
+    "definition": "An object that gives a role to users, groups, or ServiceAccounts. A RoleBinding works in one namespace, and a ClusterRoleBinding works everywhere.",
+    "watch_for": "The binding decides how far access reaches: a RoleBinding to a ClusterRole still grants access only in its own namespace.",
+    "units": [
+      "m09-identities",
+      "m17-rbac",
+      "m26-rbac"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "service-account-token",
+    "term": "ServiceAccount token",
+    "definition": "A signed credential that proves a Pod’s identity to the Kubernetes API. Kubernetes places it in the Pod as a file.",
+    "watch_for": "Anyone who can read the file can act as that Pod, so do not mount a token where nothing needs it.",
+    "units": [
+      "m09-identities",
+      "m26-tokens"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "base64",
+    "term": "base64",
+    "definition": "A way of writing any data using only plain letters, digits, and a few symbols. Kubernetes shows Secret values this way.",
+    "watch_for": "It is not encryption: anyone can turn it back into the original with base64 --decode.",
+    "units": [
+      "m09-secrets",
+      "m28-encryption"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "projected-volume",
+    "term": "Projected volume",
+    "definition": "A volume that combines several sources, such as a Secret and a ConfigMap, in one folder.",
+    "watch_for": "Mounted files update some time after their source changes, but the program must read them again to notice.",
+    "units": [
+      "m09-secrets",
+      "m26-tokens"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "load-balancer",
+    "term": "Load balancer",
+    "definition": "Something that accepts connections at one address and spreads them across several servers. A Kubernetes Service of type LoadBalancer asks for one outside the cluster.",
+    "watch_for": "A LoadBalancer Service needs a program that hands out addresses; without one, its EXTERNAL-IP stays pending.",
+    "units": [
+      "m10-services",
+      "m20-ha"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "external-name",
+    "term": "ExternalName Service",
+    "definition": "A Service that is only another name for an address outside the cluster. DNS answers with that outside name.",
+    "watch_for": "It has no Pods and forwards no traffic, so ports and selectors have no effect on it.",
+    "units": [
+      "m10-services"
+    ],
+    "primer": "dns"
+  },
+  {
+    "id": "ingress-controller",
+    "term": "Ingress controller",
+    "definition": "The program that reads Ingress objects and forwards web traffic to match them. The practice clusters use Traefik.",
+    "watch_for": "An Ingress whose class no controller handles is accepted and then ignored.",
+    "units": [
+      "m10-ingress"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "certificate",
+    "term": "Certificate and CA",
+    "definition": "A certificate is a file that proves which names a server may use. A certificate authority (CA) signs it, and clients that trust the CA trust the certificate.",
+    "watch_for": "A correct certificate still fails if the client does not trust its CA, or connects using a name the certificate does not list.",
+    "units": [
+      "m10-ingress",
+      "m19-control-plane",
+      "m21-certificates"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "httproute",
+    "term": "HTTPRoute",
+    "definition": "A Gateway API object that says which web requests go to which Service. It attaches to a Gateway through parentRefs.",
+    "watch_for": "Read the conditions in its status; they show whether the Gateway accepted it and whether its backend exists.",
+    "units": [
+      "m10-gateway"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "access-mode",
+    "term": "Access mode",
+    "definition": "How a volume may be mounted. ReadWriteOnce allows one node to write, ReadOnlyMany allows many to read, and ReadWriteMany allows many to write.",
+    "watch_for": "ReadWriteOnce counts nodes, not Pods. Use ReadWriteOncePod to allow only a single Pod.",
+    "units": [
+      "m11-claims"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "dynamic-provisioning",
+    "term": "Dynamic provisioning",
+    "definition": "Creating a PersistentVolume automatically when a claim needs one. A program called a provisioner, named by the StorageClass, does the work.",
+    "watch_for": "If the class names a provisioner that is not running, the claim stays Pending.",
+    "units": [
+      "m11-claims",
+      "m22-storage"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "reclaim-policy",
+    "term": "Reclaim policy",
+    "definition": "What happens to a PersistentVolume when its claim is deleted. Delete removes the storage, and Retain keeps it.",
+    "watch_for": "With Delete, removing the claim also removes the data.",
+    "units": [
+      "m11-claims",
+      "m11-statefulsets"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "oomkilled",
+    "term": "OOMKilled",
+    "definition": "The reason Kubernetes shows when a container was killed for using more memory than its limit. OOM stands for out of memory.",
+    "watch_for": "Restarting does not fix it; find out why the program needs the memory, or raise the limit.",
+    "units": [
+      "m13-resources"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "throttling",
+    "term": "CPU throttling",
+    "definition": "Slowing a container down because it reached its CPU limit. The container keeps running.",
+    "watch_for": "It causes slow responses rather than errors, so it is easy to miss.",
+    "units": [
+      "m13-resources"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "limit-range",
+    "term": "LimitRange",
+    "definition": "A namespace rule that gives containers default requests and limits when they set none. It can also set a minimum and maximum.",
+    "watch_for": "It applies only to Pods created after it, not to those already running.",
+    "units": [
+      "m13-resources"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "resource-quota",
+    "term": "ResourceQuota",
+    "definition": "A limit on the total that all Pods in a namespace may request, such as CPU, memory, or the number of Pods.",
+    "watch_for": "A Pod that would break the quota is refused at creation, so look at the ReplicaSet’s events when a Pod never appears.",
+    "units": [
+      "m13-resources"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "metrics-server",
+    "term": "Metrics Server",
+    "definition": "An add-on that collects each Pod’s and node’s current CPU and memory use. kubectl top and the HorizontalPodAutoscaler read from it.",
+    "watch_for": "It keeps only recent values; use a system such as Prometheus to look back in time.",
+    "units": [
+      "m13-autoscaling"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "base-overlay",
+    "term": "Base and overlay",
+    "definition": "In Kustomize, the base holds the files every environment shares, and each overlay lists only what one environment changes.",
+    "watch_for": "Apply an overlay, not the base, or the environment’s own changes are left out.",
+    "units": [
+      "m14-kustomize"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "helm-chart",
+    "term": "Helm chart",
+    "definition": "A Helm package: a folder of templates for Kubernetes files, plus a values.yaml file with their default settings.",
+    "watch_for": "Run helm template to see the finished files before you install them.",
+    "units": [
+      "m14-helm"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "helm-release",
+    "term": "Helm release and revision",
+    "definition": "A release is one installation of a chart. Every install, upgrade, or rollback of it adds a numbered revision.",
+    "watch_for": "A rollback changes the running release, not your values file, so correct the file too.",
+    "units": [
+      "m14-helm"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "crd",
+    "term": "CustomResourceDefinition (CRD)",
+    "definition": "An object that adds a new object type to Kubernetes, with a description of its fields. Objects of that type are called custom resources.",
+    "watch_for": "Kubernetes only stores custom resources; nothing happens until a controller acts on them.",
+    "units": [
+      "m14-operators"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "prometheus",
+    "term": "Prometheus",
+    "definition": "A monitoring system that collects numbers from programs on a schedule, called scraping, and stores them so you can query them over time.",
+    "watch_for": "A value of 1 for up means the last scrape worked, not that users are being served well.",
+    "units": [
+      "m15-observation",
+      "m15-alerts"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "gauge",
+    "term": "Gauge",
+    "definition": "A metric that can go up and down, such as the number of jobs waiting.",
+    "watch_for": "It shows only the moment it was read, so a short spike between two readings is missed.",
+    "units": [
+      "m15-observation"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "percentile",
+    "term": "Percentile",
+    "definition": "A value that a given share of measurements stay under. If the 95th percentile is 300 ms, 95% of requests took 300 ms or less.",
+    "watch_for": "Averages hide slow requests, while a high percentile shows them.",
+    "units": [
+      "m15-alerts"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "sli",
+    "term": "Service level indicator (SLI)",
+    "definition": "A measurement of how well a service is doing: the fraction of requests, or other events, that were good.",
+    "watch_for": "Leaving failed or slow requests out of the count makes it look better than it is.",
+    "units": [
+      "m15-slo"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "burn-rate",
+    "term": "Burn rate",
+    "definition": "How fast a service is using up its error budget.",
+    "watch_for": "Watch it over a short and a long window, to catch both a sudden outage and a slow leak.",
+    "units": [
+      "m15-slo"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "flux",
+    "term": "Flux",
+    "definition": "The GitOps controller used in this course. It fetches a Git repository and applies the files in it to the cluster.",
+    "watch_for": "Fetching and applying are separate steps, so check the status of both when a change does not arrive.",
+    "units": [
+      "m16-gitops",
+      "m16-promotion"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "promotion",
+    "term": "Promotion",
+    "definition": "Moving a release that passed its tests to the next environment, such as from development to staging.",
+    "watch_for": "Promote the same image digest; rebuilding makes a new image that nobody tested.",
+    "units": [
+      "m16-promotion"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "admission-control",
+    "term": "Admission control",
+    "definition": "The API server’s last check before it stores a change. It can refuse the object, or adjust it, because of what the object contains.",
+    "watch_for": "It checks only new requests; objects stored earlier are not checked again until someone changes them.",
+    "units": [
+      "m17-policies"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "least-privilege",
+    "term": "Least privilege",
+    "definition": "Giving a person or program only the permissions it needs to do its job.",
+    "watch_for": "Test both sides: the allowed action still works, and the forbidden one is refused.",
+    "units": [
+      "m17-rbac",
+      "m24-decisions",
+      "m26-tokens"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "cve",
+    "term": "CVE and vulnerability scanner",
+    "definition": "A CVE is the public number of a known security flaw, such as CVE-2022-29217. A vulnerability scanner looks for components in an image that have one.",
+    "watch_for": "No findings means no known flaws in that scanner’s database, not that the image is safe.",
+    "units": [
+      "m18-images"
+    ],
+    "primer": "terminal"
+  },
+  {
+    "id": "container-runtime",
+    "term": "Container runtime",
+    "definition": "The program on each node that actually starts and stops containers. These clusters use containerd.",
+    "watch_for": "Containers it already started keep running when the kubelet stops.",
+    "units": [
+      "m19-runtime",
+      "m28-sandbox"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "virtual-machine",
+    "term": "Virtual machine (VM)",
+    "definition": "A complete computer simulated in software, with its own operating system and kernel. The later labs use VMs as cluster nodes.",
+    "watch_for": "Commands you type inside a VM affect only that VM; type exit to return to your own computer.",
+    "units": [
+      "m19-runtime",
+      "m20-init"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "bootstrap-token",
+    "term": "Bootstrap token",
+    "definition": "A short-lived secret that lets a new machine join a kubeadm cluster.",
+    "watch_for": "It expires, after 24 hours by default; kubeadm token create --print-join-command prints a new join command.",
+    "units": [
+      "m20-join"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "vxlan",
+    "term": "VXLAN",
+    "definition": "A way to carry Pod traffic between nodes by wrapping each Pod packet inside an ordinary packet. Calico uses it here, on UDP port 4789.",
+    "watch_for": "Wrapping is not encryption, and a firewall that blocks the port cuts Pod traffic while nodes still show Ready.",
+    "units": [
+      "m20-join",
+      "m22-packets",
+      "m28-wireguard"
+    ],
+    "primer": "dns"
+  },
+  {
+    "id": "iptables",
+    "term": "iptables",
+    "definition": "A Linux tool that lists and changes the kernel’s rules for allowing, dropping, or redirecting network packets.",
+    "watch_for": "Delete only the rule you mean to; clearing them all also breaks Service and Pod networking.",
+    "units": [
+      "m22-packets"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "coredns",
+    "term": "CoreDNS",
+    "definition": "The program that answers DNS lookups inside a Kubernetes cluster. It runs as Pods in the kube-system namespace.",
+    "watch_for": "It can be Running and still give wrong answers if its settings, the Corefile, name the wrong cluster domain.",
+    "units": [
+      "m22-dns"
+    ],
+    "primer": "dns"
+  },
+  {
+    "id": "etcd-snapshot",
+    "term": "etcd snapshot",
+    "definition": "A single file holding everything in etcd at one moment, used to restore the cluster’s objects.",
+    "watch_for": "It contains Secrets, so protect the file; it does not contain the data in your applications’ volumes.",
+    "units": [
+      "m23-etcd"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "mirror-pod",
+    "term": "Mirror Pod",
+    "definition": "The read-only copy of a static Pod that the kubelet shows in the Kubernetes API.",
+    "watch_for": "Deleting it does not stop the real Pod; change the file on the node instead.",
+    "units": [
+      "m23-static-pods",
+      "m21-certificates"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "object-uid",
+    "term": "Object UID",
+    "definition": "The unique ID Kubernetes gives every object when it is created.",
+    "watch_for": "An object that is deleted and created again under the same name has a new UID, because it is a different object.",
+    "units": [
+      "m11-statefulsets",
+      "m23-etcd"
+    ],
+    "primer": "yaml"
+  },
+  {
+    "id": "metadata-service",
+    "term": "Instance metadata service",
+    "definition": "An address, 169.254.169.254, where a cloud machine can ask for facts about itself and for temporary credentials.",
+    "watch_for": "Pods can usually reach it too, so block it with an egress NetworkPolicy.",
+    "units": [
+      "m25-endpoints"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "mutual-tls",
+    "term": "Mutual TLS",
+    "definition": "TLS in which both sides show a certificate, so each one proves who it is.",
+    "watch_for": "Ordinary HTTPS proves only the server’s identity.",
+    "units": [
+      "m28-wireguard"
+    ],
+    "primer": "http"
+  },
+  {
+    "id": "distroless",
+    "term": "Distroless image",
+    "definition": "An image that holds an application’s language runtime and libraries, but no shell and no package manager.",
+    "watch_for": "You cannot open a shell in it with kubectl exec; use an ephemeral container to look around.",
+    "units": [
+      "m29-minimal"
+    ],
+    "primer": "linux"
+  },
+  {
+    "id": "ebpf",
+    "term": "eBPF",
+    "definition": "A way to run small, checked programs inside the Linux kernel. Falco uses one to see system calls as they happen.",
+    "watch_for": "It depends on the node’s kernel, so a tool that uses it can fail to start on an older one.",
+    "units": [
+      "m30-falco"
+    ],
+    "primer": "linux"
   }
 ]

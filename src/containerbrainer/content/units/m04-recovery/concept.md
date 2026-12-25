@@ -1,13 +1,17 @@
 ## Restore a backup into separate storage
 
-A backup is useful only if you can recover the intended data from it.
-This lab gives you two named volumes: a source containing a known job and an empty target used by the API.
-You will copy the source into an archive, restore into the target, and find the original job through the API.
+A backup is useful only if you can get your data back from it.
+This lab gives you two named volumes:
 
-The source database has already been committed and closed, with no process writing to it.
-That matters: copying a database file while it changes can produce an inconsistent backup.
-For this small SQLite database, stopping writes before copying is sufficient.
-Later, PostgreSQL uses its own backup tool instead of copying its live files.
+- `$BRAINER_VOLUME-source`, the **source**, holds a database with one known job.
+- `$BRAINER_VOLUME`, the **target**, is empty. The API uses this one.
+
+You will copy the source into a backup file, restore that file into the target, and find the original job through the API.
+
+No program is using the source database, and that matters.
+Copying a database file while a program writes to it can produce a broken backup, with only half of a change in it.
+For a small SQLite database, it is enough to stop the program before copying.
+A database that must stay online needs its own backup tool; you will use PostgreSQL’s in the next module.
 
 Step through the whole recovery before running it.
 
@@ -25,16 +29,23 @@ docker run --rm --label "io.brainer.lab=$BRAINER_LAB" \
 tar -tf backup.tar
 ```
 
-`tar` bundles files into an archive.
-Here `-c` creates it, `-f` names it, and `-C /data` changes the directory before adding `jobs.db`.
-The result contains `jobs.db` at its root, rather than a full filesystem path.
-`-t` lists the contents without extracting them.
-The source mount is read-only; the output is written into your workspace through the second mount.
+This temporary container has two mounts.
+The first gives it the source volume at `/data`, and the second gives it your workspace at `/backup`.
+That lets one command read from the volume and write to a file on your computer.
+
+The source is mounted read-only, with `:ro`, so this command cannot damage the original.
+
+`tar` bundles files into one file, called an **archive**.
+Here `-c` creates it, `-f` names it, and `-C /data` moves into that directory before adding `jobs.db`.
+That way the archive holds just `jobs.db`, not the path `/data/jobs.db`.
+
+The last command runs on your computer.
+`tar -t` lists what an archive contains without unpacking it, and it should print exactly `jobs.db`.
 
 ## Restore and test the target
 
-Stop the target API so it cannot write while you replace its database.
-Extract into the assigned target volume and set the restored file’s owner:
+Stop the API, so that it cannot write while you replace its database.
+Then unpack the archive into the target volume and set the restored file’s owner:
 
 ```sh
 docker stop "$BRAINER_CONTAINER"
@@ -45,32 +56,65 @@ docker run --rm --label "io.brainer.lab=$BRAINER_LAB" \
 docker start "$BRAINER_CONTAINER"
 ```
 
-`-x` extracts the archive.
-The command changes ownership of only the target directory and restored database.
-Once the API has started, request `/jobs` and look for `recovery-$BRAINER_LAB`.
-Submit another job to check that the restored database is writable too.
-Keep the source volume intact so a failed restoration does not destroy the original.
+`sh -c` runs the quoted text as commands inside the container.
+There, `tar -x` unpacks the archive.
+`&&` runs the next command only if that worked.
+Then `chown` gives the directory and the restored file to user 10001, as in the previous lesson.
+
+An archive also records who owned each file, and restoring as root brings that owner back.
+This archive already records user 10001, but one made on your own computer records your user instead.
+Setting the owner every time works in both cases.
+
+Once the API has started, look for the original job and submit another one:
+
+```sh
+curl "http://127.0.0.1:$BRAINER_PORT/jobs"
+curl -H 'Content-Type: application/json' -d '{"title":"after the restore"}' \
+  "http://127.0.0.1:$BRAINER_PORT/jobs"
+```
+
+The first reply should include `recovery-` followed by your lab’s ID, which `echo "$BRAINER_LAB"` prints.
+The second should return the new job, which shows that Dispatch can write to the restored database too.
+Keep the source volume, so a failed restore never costs you the original.
 
 ## If the data is inside a container
 
-The next mission starts with the database in a container’s writable layer instead of a separate source volume.
-After stopping that API, you can copy the closed file out before removing the container:
+The mission after this lesson starts with the database in a container’s writable layer, not in a volume.
+You can copy a file out of a container, as long as you do it before removing the container.
+Stop the API first, so that nothing is writing to the file:
 
 ```sh
 docker cp "$BRAINER_CONTAINER:/data/jobs.db" ./jobs.db
 ```
 
 `docker cp` works with stopped containers.
-It copies the file, not the whole application; you still need to archive it and restore it into the new volume.
-Keep the original container until you have inspected your backup.
+It copies one file to your workspace, where you can archive it and check the result.
+Keep the original container until you have done that.
+
+In this lesson the target volume already existed.
+When you need a new one, create it with a label, just like a container or a network:
+
+```sh
+docker volume create --label "io.brainer.lab=$BRAINER_LAB" "$BRAINER_VOLUME"
+```
 
 ## Measure what you recovered
 
-The **recovery point** is the time represented by the recovered data.
-Changes made after that point will be missing.
-The **recovery time** is how long it takes to make useful service available again.
-For this exercise, identify both from your actual steps rather than from the archive’s filename.
+Two questions describe how good a recovery was.
+
+The **recovery point** is the moment your backup was made.
+Changes made after that moment are missing from the recovered data.
+The **recovery time** is how long it takes until people can use the service again.
+In this lab, that is the time from `docker stop` until your two requests succeeded.
 
 ```figure
 recovery-point-time
 ```
+
+## If something goes wrong
+
+- **`tar: jobs.db: No such file or directory`**: you mounted the target instead of the source. The first volume’s name must end in `-source`. This mistake still creates a `backup.tar`, but it is empty, so create the archive again.
+- **The list shows `data/jobs.db`**: the archive holds the folder too. Use `-C /data jobs.db` rather than `/data/jobs.db`, and create it again.
+- **`attempt to write a readonly database`**: the restored file belongs to another user, usually because the archive was made on your own computer. Run the restore command again, including its `chown` part.
+- **`Failed to connect`**: the API is still stopped. Start it with `docker start "$BRAINER_CONTAINER"`.
+- **The original job is missing**: you may have archived the target instead of the source. Once the API has answered a request for `/jobs`, the target holds an empty database, so `tar` reports no error. Make the archive again from the volume ending in `-source`, stop the API, and restore again.

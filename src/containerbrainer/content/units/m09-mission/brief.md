@@ -9,7 +9,7 @@ Fix the `dispatch` manifests and the supplied `preview.yaml` so both environment
 - The `dispatch` inventory identity can list Pods in `dispatch`, but not Secrets, and not Pods in `kube-system`.
 - The API Pods do not have a ServiceAccount token mounted.
 
-Write `ENVIRONMENTS.md` explaining when configuration changes reach running Pods and what the ephemeral database still means for each environment.
+Write `ENVIRONMENTS.md` explaining when configuration changes reach running Pods and what each environment would lose if its database Pod were replaced.
 
 The preview password is the lab’s practice password with `-preview` on the end, already set up in a Secret template.
 Do not print it or copy it into your notes.

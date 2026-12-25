@@ -2,6 +2,7 @@
 
 ContainerBrainer has created Dispatch’s container but has not started it.
 The application and its port mapping are already set up.
+Use the commands in Understand as you work through these steps.
 
 1. Use `docker ps -a` and `docker inspect` to find the container’s state, ID, command, and port mapping.
 2. Start the existing container. Do not use `docker run`; the container already exists.

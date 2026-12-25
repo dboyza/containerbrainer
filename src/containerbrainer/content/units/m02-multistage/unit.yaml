@@ -99,12 +99,12 @@ checks:
   expected: dispatch
   diagnostic: No valid Dispatch response came back from http://127.0.0.1:$BRAINER_PORT/healthz. Run that
     curl request yourself, then compare docker port "$BRAINER_CONTAINER" with the listening address in
-    docker logs. The app listens on 8080 inside the container; your host port is $BRAINER_PORT. If the
-    logs are empty, the app may still be starting.
+    docker logs. The app listens on 8080 inside the container, and your assigned port on this computer
+    is $BRAINER_PORT. If the logs are empty, the app may still be starting.
 - id: published-port
-  title: The assigned endpoint belongs to this container
-  explanation: The answer must come from this container, so its port 8080 must be published on your assigned
-    host port.
+  title: Your assigned port leads to this container
+  explanation: The answer must come from this container, so its port 8080 must be published on your
+    assigned port.
   command:
     args:
     - docker
@@ -123,7 +123,7 @@ checks:
     to see what it publishes. Port mappings are fixed when a container is created, so replace the container
     with -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:
@@ -140,8 +140,9 @@ checks:
   - 8080/tcp
   - '0'
   - HostIp
-  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port "$BRAINER_CONTAINER";
-    if it shows 0.0.0.0 or ::, the host address was left out of -p. Replace the container using -p "127.0.0.1:$BRAINER_PORT:8080".
+  diagnostic: The port is published on an address other than 127.0.0.1. Run docker port
+    "$BRAINER_CONTAINER"; if it shows 0.0.0.0 or ::, the address was left out of -p. Replace the
+    container using -p "127.0.0.1:$BRAINER_PORT:8080".
 - id: self-contained
   title: The application runs without workspace mounts
   explanation: The image must carry its own application files, so the container should work without mounting
@@ -185,7 +186,7 @@ checks:
     "http://127.0.0.1:$BRAINER_PORT/healthz" with the task. If you changed files, remember that a container
     keeps running the image it started from: rebuild the image, then replace the container.'
 - id: non-root-process
-  title: The application actually runs without root identity
+  title: The application does not run as root
   explanation: Running as an ordinary user limits what a compromised application can change inside the
     container.
   command:
@@ -203,9 +204,9 @@ checks:
     confirm. Add a USER instruction with a non-root number, such as USER 10001:10001, near the end of
     the final stage, rebuild, and replace the container.
 - id: no-build-tree
-  title: The final image excludes the verification source directory
+  title: The final image does not contain /source
   explanation: The final image should contain only what the application needs to run, not the directory
-    used for build-time verification.
+    where the first stage checked the code.
   command:
     args:
     - docker

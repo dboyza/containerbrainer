@@ -56,8 +56,11 @@ rules:
 ```
 
 - `group: ""` is the core API group, where Secrets and events live; Deployments are in `apps`.
-- `omitStages: [RequestReceived]` writes each request once, when the response starts, rather than also when it arrives.
+- `omitStages` leaves out stages of a request. The API server can record a request when it arrives and again when it answers; this skips the first, `RequestReceived`.
 - The final rule, with no conditions, catches everything else.
+
+A rule can also match by web path instead of by resource.
+`nonResourceURLs: ["/healthz*", "/readyz*", "/livez*"]` with level `None` skips health checks, which arrive every few seconds.
 
 The draft in your workspace, `audit-policy.yaml`, has a single rule logging everything at `RequestResponse`.
 It would fill the log with Secret contents.
@@ -74,17 +77,39 @@ The API server needs the policy file and somewhere to write, and both must be mo
 - --audit-log-maxsize=50
 ```
 
-The last three rotate the log: keep files for 7 days, at most 3 old files, each up to 50 megabytes.
-Without them, the log grows until the disk is full.
-Mount the policy file read-only with `type: File`, and the log folder writable with `type: DirectoryOrCreate`.
+The last three **rotate** the log, which means starting a new file when one is full and deleting old ones.
+Here the API server keeps files for 7 days, at most 3 old ones, each up to 50 megabytes.
+Without these flags, the log grows until the disk is full.
+
+You need two volumes and two matching `volumeMounts`:
+
+- the policy file, read-only, with `type: File`;
+- the folder `/var/log/kubernetes/audit`, writable, with `type: DirectoryOrCreate`, which creates it if it is missing.
+
+A mount is writable unless you add `readOnly: true`.
 
 ## Reading the log
 
-Each line is a JSON object, so filter it with `grep` and a small Python one-liner on the control plane:
+Each line is a JSON object.
+The fields that answer most questions are:
+
+- `user.username`: who made the request;
+- `verb`: what they did, such as `get` or `delete`;
+- `objectRef`: which object, with its `resource`, `namespace`, and `name`;
+- `level`: how much was recorded.
+
+Open a shell on the control plane with `limactl shell --workdir=/tmp "$BRAINER_CONTROL_PLANE"`.
+This picks the last five entries about Secrets and prints those fields:
 
 ```sh
 sudo grep '"resource":"secrets"' /var/log/kubernetes/audit/audit.log | tail -5 | python3 -c 'import json,sys; [print(e["user"]["username"], e["verb"], e["objectRef"].get("namespace"), e["objectRef"].get("name"), e["level"]) for e in map(json.loads, sys.stdin)]'
 ```
+
+`grep` keeps the lines that contain its text, and the Python program prints the chosen fields of each one.
+Change the text after `grep` to ask a different question, such as an object's name.
+Several identities may appear, because Kubernetes' own components read Secrets too.
+Names that start with `system:node:` or `system:kube-` are the kubelets and the control plane, and they mostly `watch`.
+Look for something else that keeps using `get`.
 
 ## Fix it
 

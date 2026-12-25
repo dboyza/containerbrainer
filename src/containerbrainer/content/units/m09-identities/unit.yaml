@@ -31,8 +31,7 @@ prediction:
 hints:
 - Find the inventory Pod’s serviceAccountName, then read the RoleBinding’s subjects.
 - The subject must be the ServiceAccount dispatch-reader in namespace dispatch.
-- Change the RoleBinding subject name from wrong-reader to dispatch-reader in identity.yaml and apply
-  it.
+- Change the RoleBinding subject name from wrong-reader to dispatch-reader in identity.yaml, then run sh run.sh.
 sources:
 - https://kubernetes.io/docs/concepts/configuration/configmap/
 - https://kubernetes.io/docs/concepts/configuration/secret/
@@ -114,8 +113,7 @@ checks:
   json_path:
   - processing
   expected: 'true'
-  diagnostic: A new job was not completed. Check kubectl get pods for workers that are not ready, then
-    kubectl logs deployment/worker for database or Redis errors.
+  diagnostic: A new job was not completed. Check kubectl get pods for workers that are not ready, then kubectl logs -l app=worker for database or Redis errors.
 - id: configuration-identity
   title: The inventory Pod can list Pods, and nothing more
   explanation: Using its own token, the inventory Pod must list Pods in dispatch, be refused Secrets and

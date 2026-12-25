@@ -62,7 +62,7 @@ checks:
 - id: recovery-preserved
   title: The original cluster, sentinel, and database row are still there
   explanation: The namespace, Node objects, and maintenance-sentinel ConfigMap must have their original
-    UIDs, and the database row stored before the fault must still exist.
+    UIDs. That ConfigMap is a marker this lab made. The database row stored before the fault must still exist.
   command:
     args:
     - python

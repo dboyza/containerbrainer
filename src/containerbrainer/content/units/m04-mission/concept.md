@@ -5,9 +5,9 @@ Removing that container now would lose the job.
 Your task is to move the database into a named volume and prove that the replacement API can use it.
 
 Use the backup and restore steps from the previous lesson.
-Plan the order before you begin: stop writes, copy and inspect the database backup, restore into separate storage, then replace the API.
-Keep the old container until the backup is usable.
-A newly created empty database would make the API appear healthy while losing the user’s work.
+Plan the order before you begin: stop the API, copy and inspect the database, restore it into separate storage, then replace the container.
+Keep the old container until you have a backup you can use.
+With a new, empty database the API would look healthy, but the user’s work would be gone.
 
-The original job is named `recovery-$BRAINER_LAB`.
-Use that identity to distinguish successful recovery from a fresh installation.
+The original job’s `id` is `recovery-` followed by your lab’s ID, which `echo "$BRAINER_LAB"` prints.
+Finding that `id` is how you tell a real recovery from a fresh, empty start.

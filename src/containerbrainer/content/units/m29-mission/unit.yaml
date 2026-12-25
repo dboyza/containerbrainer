@@ -36,7 +36,7 @@ prediction:
 hints:
 - The checkpoint Dockerfile already runs as user 10001 with an exec-form command; production.yaml still
   needs hardening, a release image, and a policy for its namespace.
-- docker build -t REGISTRY/dispatch:2.0 ., docker push it, read its digest with docker inspect --format
+- docker build --build-arg "BASE_IMAGE=$BRAINER_PYTHON_IMAGE" -t REGISTRY/dispatch:2.0 ., docker push it, read its digest with docker inspect --format
   '{{index .RepoDigests 0}}', then sign and verify that reference with cosign.
 - Add the minimal-image RUN step before USER in the Dockerfile. Publish and sign the image, and write
   the release policy for production. Set production.yaml's image to the digest reference with the hardened

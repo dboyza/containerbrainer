@@ -31,7 +31,7 @@ hints:
 - Compare the command in the CronJob with the files in your workspace, and look at its suspend setting.
 - 'It needs schedule ''*/5 * * * *'', suspend: false, concurrencyPolicy: Forbid, and a backoffLimit of
   3 or less.'
-- Use python maintenance.py as the command, apply, then kubectl create job maintenance-proof --from=cronjob/dispatch-maintenance.
+- Use python maintenance.py as the command and run sh run.sh. Then run kubectl create job maintenance-proof --from=cronjob/dispatch-maintenance.
 sources:
 - https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
 - https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
@@ -84,7 +84,7 @@ checks:
   - api
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch, and read the Events for the reason.
+    describe pods -l app=dispatch --show-events, and read the Events for the reason.
 - id: workload-workers
   title: Two workers are available
   explanation: The worker Deployment must ask for two copies and have both running.
@@ -99,8 +99,7 @@ checks:
   json_path:
   - workers
   expected: 'true'
-  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml,
-    apply it, and run kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
+  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml, run sh run.sh, then kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
     on one of them shows why.'
 - id: workload-processing
   title: A new job is completed by a worker
@@ -117,7 +116,7 @@ checks:
   - processing
   expected: 'true'
   diagnostic: A new job was not completed. Check the workers are running with kubectl get pods -l app=worker,
-    then read kubectl logs deployment/worker for database or Redis connection errors.
+    then read kubectl logs -l app=worker for database or Redis connection errors.
 - id: workload-schedule
   title: The CronJob schedule and retry settings are right
   explanation: dispatch-maintenance must run every five minutes, not be suspended, forbid overlapping

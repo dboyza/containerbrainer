@@ -4,7 +4,7 @@
     "title": "Container engineering",
     "unit_id": "m06-mission",
     "start_unit": "m01-processes",
-    "summary": "Run, network, store, and ship the Docker version of Dispatch, including a hardened image.",
+    "summary": "Run, connect, store, and ship the Docker version of Dispatch. The mission repairs a release, locks it down, and restores its database.",
     "reason": "A real Docker mission rather than a quiz: if you pass it on your own, you can skip ahead to Kubernetes."
   },
   {
@@ -12,23 +12,23 @@
     "title": "Kubernetes application development",
     "unit_id": "m12-mission",
     "start_unit": "m07-reconciliation",
-    "summary": "Run Dispatch on Kubernetes with configuration, storage, routing, safe rollouts, and health probes.",
-    "reason": "Knowing Docker well does not mean you know Kubernetes yet; this mission checks the CKAD-style skills."
+    "summary": "Run Dispatch on Kubernetes with configuration, storage, routing, and safe updates. The mission fixes a release and previews a new one beside it.",
+    "reason": "Knowing Docker well does not mean you know Kubernetes yet. This mission checks skills that the CKAD exam also covers."
   },
   {
     "id": "platform",
     "title": "Platform engineering and security",
     "unit_id": "m18-mission",
     "start_unit": "m13-resources",
-    "summary": "Add delivery, monitoring, capacity limits, and least-privilege security around Dispatch.",
-    "reason": "Dispatch must keep working while the security and operating rules hold."
+    "summary": "Add delivery, monitoring, capacity limits, and security around Dispatch. The mission fixes a database, a password, a vulnerable image, and a network rule.",
+    "reason": "This mission breaks several things at once. You repair them while Dispatch keeps its data and its security rules."
   },
   {
     "id": "operations",
     "title": "Cluster administration",
     "unit_id": "m24-mission",
     "start_unit": "m19-runtime",
-    "summary": "Keep a real multi-node kubeadm cluster running through an outage, then hand it over.",
-    "reason": "An advanced mission on four VMs. Try it when you want to test the CKA-style administration skills."
+    "summary": "Build, maintain, and repair clusters on real Linux machines. The mission keeps one running through an outage, then hands it over.",
+    "reason": "An advanced mission on four VMs. Try it to test skills that the CKA exam also covers."
   }
 ]

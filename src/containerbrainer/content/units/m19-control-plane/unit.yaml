@@ -22,19 +22,22 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: A guest client gets connection refused, while the host client lists nodes. What should you
-    compare first?
+  question: kubectl inside a VM reports connection refused, while kubectl in your lab terminal lists the
+    nodes. What should you compare first?
   options:
-  - The failing client endpoint and the actual API listener.
+  - The server address the failing client uses, and the address the API server really listens on.
   - The database schema.
   - The image build cache.
   correct: 0
-  explanation: A working independent client narrows the problem to the failing access path before suggesting
-    control-plane replacement.
+  explanation: The other client proves the API server is running, so the problem is in how the failing
+    client tries to reach it.
 hints:
-- Read the exact error from the operator client, and see which server address it uses.
-- Compare that address with the server in /etc/kubernetes/admin.conf.
-- Correct the server address in operator.conf, keep certificate checks on, and run chmod 600 on it.
+- The error is about connecting, not about certificates or permission. Look at the host and the port in
+  the address it tried.
+- Compare that address with the working one. Run sudo grep server /etc/kubernetes/admin.conf inside the
+  VM.
+- Only the port differs. Use kubectl config set-cluster on operator.conf with the cluster name kubernetes
+  and the address from admin.conf.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/container-runtimes/
 - https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/
@@ -76,9 +79,9 @@ checks:
   json_path:
   - operator
   expected: 'true'
-  diagnostic: The operator client still fails or is not private. Read its error category, compare its
-    server address with the one in /etc/kubernetes/admin.conf, keep certificate checks on, and set chmod
-    600 on the file.
+  diagnostic: The operator client still fails or is not private. Read which stage its error comes from,
+    compare its server address with the one in /etc/kubernetes/admin.conf, and keep certificate checks on.
+    If the file is not mode 600, run chmod 600 on it.
 - id: native-workflow
   title: A job from the frontend completes on the native cluster
   explanation: A real job submitted from the frontend must be completed by a worker and saved in the database.

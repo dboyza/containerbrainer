@@ -8,8 +8,8 @@ kind: incident
 runtime: docker
 minutes: 30
 outcomes:
-- Work out which folder a build actually reads its files from.
-- Explain why the build cache is not the cause.
+- Work out which files a build actually reads.
+- Use evidence to decide whether the build cache is to blame.
 - Ship an image with the current release and confirm it with a fresh request.
 prerequisites:
 - m02-mission
@@ -19,21 +19,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: The build finished quickly and reused cached steps. What is the most likely reason the old
-    release survived?
+  question: The build succeeded, but a brand-new container still reports the old release. What should
+    you do first?
   options:
-  - The build read its files from a different folder than the one you edited.
-  - Docker’s cache is corrupted and must be cleared.
-  - The container needs a restart to pick up the new VERSION.
+  - Find out which VERSION file went into the image, and where it came from.
+  - Clear Docker’s build cache and build again.
+  - Restart the container.
   correct: 0
-  explanation: The cache is only reused when the input files are unchanged. If the edited file never reached
-    the build, the cache is behaving correctly and the input folder is the problem.
+  explanation: Find out what the image contains before you change anything. Clearing the cache or restarting
+    changes the setup without showing where the old release came from.
 hints:
-- Compare the folder named at the end of the docker build command in release.sh with the folder where
-  you edited VERSION.
-- release.sh builds from staged-context. Run cat staged-context/VERSION and compare it with cat VERSION.
-- Change the build context in release.sh to the workspace folder (.), run it, then replace the container
-  from the new image with the same name, label, and port.
+- Read the docker build command in release.sh one part at a time. What does its last argument mean?
+- The last argument is the folder the build copies files from. release.sh uses staged-context, not the
+  folder you edited. Compare cat staged-context/VERSION with cat VERSION.
+- In release.sh, change staged-context at the end of the build command to a single dot, which means the
+  workspace folder. Run sh release.sh, then replace the container, keeping the same name, label, and port.
 sources:
 - https://docs.docker.com/build/cache/invalidation/
 - https://docs.docker.com/build/cache/optimize/
@@ -137,7 +137,7 @@ checks:
     logs are empty, the app may still be starting.
   points: 1
 - id: published-port
-  title: The assigned endpoint belongs to this container
+  title: Your assigned port leads to this container
   explanation: The answer must come from this container, so its port 8080 must be published on your assigned
     host port.
   command:
@@ -164,7 +164,7 @@ checks:
     with -p "127.0.0.1:$BRAINER_PORT:8080".
   points: 1
 - id: loopback-binding
-  title: Only the local host computer can reach the published port
+  title: Only your computer can reach the published port
   explanation: Publishing on 127.0.0.1 keeps the practice API reachable from your own computer only, not
     from other machines on your network.
   command:

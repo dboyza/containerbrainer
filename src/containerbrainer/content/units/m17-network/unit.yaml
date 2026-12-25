@@ -33,8 +33,8 @@ prediction:
 hints:
 - In allow-business-reads, look at how many - markers begin items under from.
 - The namespaceSelector and podSelector must be in the same item; DNS needs both UDP and TCP on port 53.
-- Move podSelector into the namespaceSelector item, add a TCP 53 port, and apply network.yaml through
-  render.py.
+- Move podSelector into the item that names frontend, delete the empty namespaceSelector, add a TCP 53
+  port, and apply network.yaml through render.py.
 sources:
 - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 - https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -81,7 +81,7 @@ checks:
   json_path:
   - network
   expected: 'true'
-  diagnostic: At least one connection is allowed or blocked wrongly. Use --json with Check work to see
+  diagnostic: At least one connection is allowed or blocked wrongly. Open Measured state in the result to see
     which. If the wrong-namespace client gets through, check that the namespaceSelector and podSelector
     are in the same from item. If an allowed path fails, check the matching egress and ingress rules and
     their exact ports.

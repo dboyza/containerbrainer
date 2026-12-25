@@ -7,5 +7,6 @@ ContainerBrainer has started a working Dispatch container for this exercise.
 3. Check its final state and exit code with `docker ps -a` or `docker inspect`.
 4. Leave the stopped container in place and choose **Check work**.
 
-Use `docker stop` in your terminal, not ContainerBrainer’s Stop lab button: that button pauses the whole practice lab, and Check work cannot run while the lab is paused.
+Use `docker stop` in your terminal, not **Stop lab** in the terminal’s menu.
+That menu item pauses the whole practice lab, and Check work cannot run while the lab is paused.
 Do not remove the container, because its state and logs are what Check work reads.

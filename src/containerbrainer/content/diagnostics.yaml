@@ -24,8 +24,8 @@ docker:
     Docker accepted the connection on 127.0.0.1:$BRAINER_PORT, but no HTTP answer came back from inside the container.
     The program may still be starting, may listen on a different port or only on the container's own 127.0.0.1,
     or may have failed while handling the request.
-    Read docker logs "$BRAINER_CONTAINER" and look for a traceback,
-    then compare the address it listens on with the right-hand side of docker port "$BRAINER_CONTAINER".
+    Read docker logs "$BRAINER_CONTAINER" and look for an error, such as the Python traceback that a crash prints.
+    Then compare the address it listens on with the right-hand side of docker port "$BRAINER_CONTAINER".
 - observed: 'The requested URL returned error: \d+'
   diagnostic: >-
     A web server answered on 127.0.0.1:$BRAINER_PORT, but with an HTTP error instead of the expected page.

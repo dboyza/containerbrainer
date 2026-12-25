@@ -36,7 +36,7 @@ prediction:
     needs something like WireGuard or mutual TLS.'
 hints:
 - Calico's settings live in the FelixConfiguration named default; list interfaces on the worker with limactl
-  shell "$BRAINER_WORKER" ip link.
+  shell --workdir=/tmp "$BRAINER_WORKER" ip link.
 - Set spec.wireguardEnabled to true in the default FelixConfiguration with kubectl patch.
 - Run kubectl patch felixconfigurations.crd.projectcalico.org default --type=merge -p '{"spec":{"wireguardEnabled":true}}',
   then check the node annotations and ip -s link show wireguard.cali on each node.

@@ -1,9 +1,14 @@
 ## Make the startup wait meaningful
 
-Add working health checks for PostgreSQL, Redis, and the API’s `/readyz` endpoint.
-Make both API and worker depend on healthy database and queue services.
-Validate the Compose file, apply it, and wait with a 90-second deadline.
+Use the settings in Understand as you work through these steps.
 
-Check that the three health checks are healthy and a newly submitted job finishes.
-An unconditional success command does not demonstrate readiness.
-Explain why the API’s `/healthz` is not enough for this task.
+1. Add a health check to `db`, `queue`, and `api`.
+   The API’s check must use `/readyz`.
+2. Make both `api` and `worker` wait until `db` and `queue` are healthy.
+3. Check the file with `docker compose config --quiet`.
+4. Apply it with `docker compose up --wait --wait-timeout 90`.
+5. Confirm that `docker compose ps` shows `(healthy)` beside all three services.
+6. Submit a job, wait until it is `done`, and choose **Check work**.
+
+A check that always succeeds, such as `echo ok`, would not show that a service is ready.
+In your notes, explain why the API’s `/healthz` is not enough here.

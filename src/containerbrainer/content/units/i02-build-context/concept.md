@@ -4,8 +4,7 @@ The team edited `VERSION` in the workspace to `incident-release-v2` and ran the 
 The build succeeded.
 But a brand-new container from that image still reports `incident-release-v1`.
 
-Something between the edit and the running container is using old files.
-Your job is to find where, fix it properly, and ship the new release.
+Your job is to find out where the old release comes from, fix the cause, and ship the new one.
 
 ## How to approach an incident
 
@@ -20,6 +19,9 @@ Hints and the reference solution are available, but using them marks this attemp
 
 ## Useful reminders
 
-The last argument of `docker build` is the **build context**, the folder whose files Docker may copy.
-`COPY VERSION ./` copies `VERSION` from that folder, whichever folder it is.
-Read `release.sh` and list the workspace with `ls -R` before you rebuild anything.
+A release passes through several places: your files, the build, the image, and the container.
+Check what each one holds before you rebuild anything.
+
+- `ls -R` lists the workspace, including the files inside its folders.
+- `cat release.sh` shows the commands the release script runs.
+- The Dockerfile lesson explains each part of a `docker build` command.

@@ -15,6 +15,9 @@ You can list the layers of the prepared image:
 docker history "$BRAINER_PYTHON_IMAGE"
 ```
 
+Each row is one step in making the image.
+CREATED BY shows the start of the instruction, and SIZE shows how much it added.
+A row with `0B` added no files; it only recorded a setting.
 Read the output from the bottom up.
 The bottom layer adds the basic files of Alpine Linux, a small Linux distribution.
 Layers above it install some system packages and then Python itself.
@@ -85,8 +88,18 @@ See which processes are running inside it:
 docker exec "$BRAINER_CONTAINER" ps
 ```
 
-Process number 1 is `sleep infinity`, the main process.
+You should see two processes:
+
+```text
+PID   USER     TIME  COMMAND
+    1 root      0:00 sleep infinity
+    7 root      0:00 ps
+```
+
+PID is short for **process ID**, the number that identifies each process.
+Process 1 is `sleep infinity`, the main process.
 The other line is `ps` itself, the extra process that `docker exec` just started.
+Its number may be different on your computer.
 
 Now write a file inside the container, then read it back:
 
@@ -143,6 +156,7 @@ Leaving the shell ends only that extra process; the container keeps running.
 
 ## If something goes wrong
 
-- **The container is not in `docker ps`**: its main process finished. Check that `sleep infinity` came after the image name, then remove it with `docker rm "$BRAINER_CONTAINER"` and run it again.
-- **The terminal seems stuck after `docker run`**: you probably left out `-d`. Press Control-C, remove the container, and run it again with `-d`.
-- **“The container name is already in use”**: run `docker ps -a`. If the existing container is running, you can keep using it. If it has exited, remove it and run it again.
+- **The container is not in `docker ps`**, or `docker exec` says it **`is not running`**: its main process finished. Remove it with `docker rm "$BRAINER_CONTAINER"`. Then run it again with `sleep infinity` after the image name.
+- **The terminal seems stuck after `docker run`**: you probably left out `-d`. Press Control-C until your prompt returns, which can take three presses. The container is still running, so you can carry on.
+- **`is already in use by container`**: run `docker ps -a`. If the existing container is running, you can keep using it. If it has exited, remove it and run it again.
+- **`docker diff` does not list `/tmp/note.txt`**: the note was not written inside this container. Type the `docker exec` command again, including `sh -c` and both kinds of quotes.

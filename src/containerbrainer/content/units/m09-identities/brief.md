@@ -4,8 +4,9 @@ The `inventory` Deployment runs as the `dispatch-reader` ServiceAccount, but the
 
 1. Find which ServiceAccount the inventory Pod uses and which one the RoleBinding names.
 2. Fix the RoleBinding in `identity.yaml` so `dispatch-reader` gets the existing `dispatch-pod-reader` Role.
-3. Apply it and test with `kubectl auth can-i` and with the request from the Pod itself.
+3. Apply it with `sh run.sh`, then test with `kubectl auth can-i` and with the request from the Pod itself.
 4. Choose **Check work**.
 
-Do not widen access: keep the narrow Role, and do not bind `cluster-admin` or a wildcard role.
+Do not widen access.
+Keep the narrow Role, and do not use `cluster-admin`, the built-in role that allows everything, or a `*` in a rule.
 Keep token mounting turned off for the `dispatch-app` account used by the API and workers.

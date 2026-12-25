@@ -8,3 +8,4 @@ Check both namespaces’ `/config` responses and that the operator’s workers p
 Keep staging’s release history and database storage, and do not apply the Kustomize staging overlay over Helm’s objects.
 
 Write a handoff note naming each environment’s source of truth, the Helm revision you recovered, and the chain from WorkerPool to worker Pods.
+Then choose **Check work**.

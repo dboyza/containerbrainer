@@ -113,7 +113,7 @@ checks:
   json_path:
   - workers
   expected: 'true'
-  diagnostic: The job was not completed by an operator-owned worker. Check kubectl get pods -l app=worker,
+  diagnostic: The job was not completed by an operator-owned worker. Check kubectl get pods -l app=managed-worker,
     and that the ordinary worker Deployment is still at zero replicas while dispatch-workers has two.
 capabilities:
 - docker

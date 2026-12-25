@@ -143,8 +143,8 @@ checks:
     job could not be read. Get db-0 running on its original volume, and repair in place instead of rebuilding.
 - id: exam-agents
   title: node-observer runs one ready Pod on each node
-  explanation: DaemonSet node-observer must have one ready Pod on each of the two nodes, running Python
-    as its main process.
+  explanation: DaemonSet node-observer must have one ready Pod on each of the two nodes, with a process
+    started as python as its main process.
   command:
     args:
     - python
@@ -189,7 +189,8 @@ checks:
   diagnostic: Review helm install with --set or a values file, and helm status.
 - id: exam-transport
   title: Traffic crosses from the control plane to the worker
-  explanation: net.ipv4.ip_forward must be 1 on the worker, and the frontend must reach the dispatch Service.
+  explanation: net.ipv4.ip_forward must be 1 on the worker, the frontend must reach the dispatch Service
+    by name, and a new job must complete.
   command:
     args:
     - python
@@ -200,7 +201,8 @@ checks:
   json_path:
   - transport
   expected: 'true'
-  diagnostic: Review sysctl net.ipv4.ip_forward on the worker.
+  diagnostic: Review sysctl net.ipv4.ip_forward on the worker. If that is already 1, check the DNS and
+    database tasks, which this one also needs.
 - id: exam-workflow
   title: A new job completes and is saved
   explanation: A job sent through Dispatch must be processed by a worker and saved in PostgreSQL.
@@ -214,7 +216,7 @@ checks:
   json_path:
   - workflow
   expected: 'true'
-  diagnostic: Review the database placement and cross-node traffic tasks first; the job needs both.
+  diagnostic: Review the database, DNS, and cross-node traffic tasks first; the job needs all three.
 capabilities:
 - docker
 - limactl

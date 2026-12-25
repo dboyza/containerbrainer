@@ -34,7 +34,7 @@ hints:
 - Look at the namespace labels in admission.yaml and the api container’s securityContext in platform.yaml.
 - enforce should be restricted; the API needs allowPrivilegeEscalation false, capabilities drop ALL, and
   readOnlyRootFilesystem true.
-- Apply both files through render.py, then kubectl rollout restart deployment/dispatch and wait for it.
+- Apply both files through render.py, then wait with kubectl rollout status deployment/dispatch.
 sources:
 - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 - https://kubernetes.io/docs/concepts/services-networking/network-policies/

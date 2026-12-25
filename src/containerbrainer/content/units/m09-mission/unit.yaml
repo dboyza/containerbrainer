@@ -115,8 +115,7 @@ checks:
   json_path:
   - processing
   expected: 'true'
-  diagnostic: A new job was not completed. Check kubectl get pods for workers that are not ready, then
-    kubectl logs deployment/worker for database or Redis errors.
+  diagnostic: A new job was not completed. Check kubectl get pods for workers that are not ready, then kubectl logs -l app=worker for database or Redis errors.
 - id: configuration-identity
   title: The inventory Pod can list Pods, and nothing more
   explanation: Using its own token, the inventory Pod must list Pods in dispatch, be refused Secrets and

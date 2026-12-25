@@ -3,7 +3,7 @@ revision: 2
 module: 8
 order: 4
 title: 'Mission: every workload doing its job'
-summary: Fix the API, workers, node agent, and maintenance schedule, and prove each one works.
+summary: Get the API, workers, node agent, and maintenance schedule all working, and prove each one does its job.
 kind: mission
 runtime: kubernetes
 minutes: 50
@@ -84,7 +84,7 @@ checks:
   - api
   expected: 'true'
   diagnostic: The API does not have two available copies. Run kubectl get deployment dispatch and kubectl
-    describe pods -l app=dispatch, and read the Events for the reason.
+    describe pods -l app=dispatch --show-events, and read the Events for the reason.
 - id: workload-workers
   title: Two workers are available
   explanation: The worker Deployment must ask for two copies and have both running.
@@ -99,8 +99,7 @@ checks:
   json_path:
   - workers
   expected: 'true'
-  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml,
-    apply it, and run kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
+  diagnostic: 'The worker Deployment does not have exactly two available copies. Check replicas: in worker.yaml, run sh run.sh, then kubectl rollout status deployment/worker. If Pods are stuck, kubectl describe pod
     on one of them shows why.'
 - id: workload-processing
   title: A new job is completed by a worker
@@ -117,7 +116,7 @@ checks:
   - processing
   expected: 'true'
   diagnostic: A new job was not completed. Check the workers are running with kubectl get pods -l app=worker,
-    then read kubectl logs deployment/worker for database or Redis connection errors.
+    then read kubectl logs -l app=worker for database or Redis connection errors.
 - id: workload-agents
   title: The node agent runs on every allowed node
   explanation: A DaemonSet should have one ready Pod on each node it is allowed to run on, and at least

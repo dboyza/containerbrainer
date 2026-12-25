@@ -5,4 +5,5 @@ The conditions told you each link was accepted, and the two requests showed traf
 
 Check your understanding:
 Follow a request for `gateway.dispatch.test` from the listener, through the route, to a Dispatch Pod.
-Which condition would have shown the wrong Service port, and which the missing Gateway?
+Which condition shows a wrong Service port?
+What do you see instead when the Gateway’s name is wrong?

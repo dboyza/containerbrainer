@@ -7,4 +7,4 @@ The `resizer` manifest went to production without review.
 3. Deploy it with `sh run.sh`, confirm the resizer still makes thumbnails, and choose **Check work**.
 
 Dispatch must keep processing jobs.
-In your notes, list one piece of analyser advice you chose not to follow, if any, and explain why.
+In your notes, list one piece of analyzer advice you chose not to follow, if any, and explain why.

@@ -21,19 +21,21 @@ concept: concept.md
 brief: brief.md
 debrief: debrief.md
 prediction:
-  question: A worker still answers one existing HTTP request after kubelet stops. What does that prove?
+  question: After the kubelet on a worker stops, Dispatch still answers a request. What does that prove?
   options:
-  - That request reached a surviving workload, but node supervision still needs verification.
-  - Kubelet is running.
+  - Only that the container still runs; the node itself still needs checking.
+  - The kubelet is running.
   - The scheduler has replaced the node.
   correct: 0
-  explanation: Containerd can preserve an existing process while kubelet heartbeats and reconciliation
-    are unavailable.
+  explanation: containerd keeps existing containers running without the kubelet. The request says nothing
+    about whether the node is still being supervised.
 hints:
-- Inside the worker, systemctl status kubelet shows whether it is stopped or failing.
-- Read sudo journalctl -u kubelet -n 30 to see if it is simply stopped or failing because of its configuration.
-- Fix anything the journal points to, then sudo systemctl enable --now kubelet, and check kubectl get
-  nodes and leases.
+- Inside the worker, run systemctl status kubelet --no-pager and compare its Active line with the table
+  in the lesson.
+- An Active line of inactive (dead), with no failure in the log, means the service was stopped on purpose.
+  Its settings are fine.
+- Run sudo systemctl start kubelet inside the worker, then exit and wait for kubectl get nodes to show
+  both nodes Ready.
 sources:
 - https://v1-35.docs.kubernetes.io/docs/setup/production-environment/container-runtimes/
 - https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/
@@ -76,7 +78,7 @@ checks:
   expected: 'true'
   diagnostic: A kubelet is not active or its node is not reporting. Inside that VM, run systemctl status
     kubelet and sudo journalctl -u kubelet -n 30 to see why; fix any configuration error before starting
-    it. Then check kubectl get leases -n kube-node-lease -o wide.
+    it. Then run kubectl get nodes, and give the node a few seconds to report Ready.
 - id: native-workflow
   title: A job from the frontend completes on the native cluster
   explanation: A real job submitted from the frontend must be completed by a worker and saved in the database.

@@ -15,21 +15,25 @@ anonymous-requests
 ```
 
 Try it from your terminal, where `$BRAINER_API_PORT` is this lab's API server port.
-`-k` skips certificate checking because no credentials or CA are given:
+`-k` skips checking the server's certificate, because this quick test does not tell `curl` which CA to trust.
+You send no credentials:
 
 ```sh
 curl -sk "https://127.0.0.1:$BRAINER_API_PORT/api/v1/namespaces/dispatch/configmaps" | head -20
 ```
 
-The ConfigMaps list comes back, with no credentials at all.
-To find out why, list the bindings and look for anonymous subjects:
+The list of ConfigMaps comes back anyway.
+To find out why, list the bindings and look for anonymous subjects.
+`grep -E 'system:(anonymous|unauthenticated)'` keeps the lines that contain either name:
 
 ```sh
 kubectl get clusterrolebindings -o wide | grep -E 'system:(anonymous|unauthenticated)'
 ```
 
+The first column is the binding's name, and the `ROLE` column is the role it grants.
 Bindings named `system:...` or `kubeadm:...` are defaults that Kubernetes and kubeadm create.
 Anything else deserves a question.
+A RoleBinding can name the same subjects, so check `kubectl get rolebindings -A -o wide` as well.
 
 ## Two layers of defense
 
@@ -38,7 +42,8 @@ But anonymous requests still reach RBAC, so the next careless binding would reop
 The stronger fix also limits which requests may be anonymous in the first place.
 
 The API server reads an **authentication configuration** file, passed with `--authentication-config`.
-Its `anonymous` section can keep anonymous access only for the health endpoints that load balancers and monitoring call without credentials:
+Its `anonymous` section can limit anonymous access to a list of paths.
+Load balancers and monitoring check the API server's health without credentials, so keep these three:
 
 ```yaml
 apiVersion: apiserver.config.k8s.io/v1
@@ -51,17 +56,24 @@ anonymous:
   - path: /healthz
 ```
 
-Any other request without credentials is now rejected during authentication with **401 Unauthorized**, before RBAC is even consulted.
+With this in place, any other request without credentials is rejected during authentication with **401 Unauthorized**, before RBAC is even consulted.
 A **403 Forbidden** would mean the opposite: the caller was identified, as anonymous or otherwise, and RBAC said no.
 
 The older `--anonymous-auth=false` flag turns anonymous access off completely, which also breaks health checks that run without credentials.
 You cannot use both the flag and the `anonymous` section at once.
+
+One thing stops working: `kubeadm join` reads some public cluster information anonymously when it adds a node.
+Plan for that before you add nodes to a cluster hardened this way.
 
 ## Giving a static Pod a new file
 
 The API server runs as a static Pod from `/etc/kubernetes/manifests/kube-apiserver.yaml`, inside its own container.
 A file you create on the node is not visible inside that container until the manifest mounts it.
 That takes three edits:
+
+1. a flag that names the file;
+2. a **volume** of type `hostPath`, which picks the file on the node;
+3. a **volume mount**, which makes that volume appear inside the container.
 
 ```figure
 static-pod-mounts
@@ -98,8 +110,15 @@ Keep every existing flag, mount, and volume, and add these alongside them.
 
 ## If something goes wrong
 
-- **kubectl stops answering for more than a couple of minutes**: the API server is not starting.
-  On the control plane, `sudo crictl ps -a --name kube-apiserver` and `sudo crictl logs` on the newest container show why.
-  The usual cause is a YAML mistake or a file path that does not match the mount.
-- **The ConfigMaps request returns 403 instead of 401**: the binding is gone, but anonymous requests are still accepted. The authentication configuration is not in effect yet.
-- **`/readyz` returns 401 too**: the `conditions` list is missing the health paths, or the old `--anonymous-auth=false` flag is set.
+If `kubectl` stops answering for more than two minutes, the API server is not starting.
+On the control plane, run `sudo crictl ps -a --name kube-apiserver`, then `sudo crictl logs` with the newest container's ID.
+The last line says why:
+
+- **`failed to load authentication configuration` and `no such file or directory`**: the container cannot see the file. The path in the flag and the `mountPath` must be the same.
+- **`--anonymous-auth flag cannot be set when anonymous field is configured`**: remove the old `--anonymous-auth` flag.
+- **`crictl` lists no container at all**: the kubelet refused to start the Pod. Check that `/etc/kubernetes/auth-config.yaml` exists on the node, then look for a YAML mistake with `sudo journalctl -u kubelet -n 60`.
+
+If the API server runs but the answers are wrong:
+
+- **The ConfigMaps request returns 403 and `configmaps is forbidden`**: the binding is gone, but anonymous requests are still accepted. The authentication configuration is not in effect yet.
+- **`/readyz` returns 401 too**: the `conditions` list is missing the health paths, or you set `--anonymous-auth=false` instead of using the file.

@@ -42,7 +42,8 @@ kubectl get pods -l app=dispatch --show-labels
 kubectl get endpointslices -l kubernetes.io/service-name=dispatch
 ```
 
-Compare the Service's selector with the Pods' labels.
+The second command prints the labels the Service looks for.
+Compare them with the `LABELS` column of the Pod list.
 If no running Pod has every label in the selector, the Service has no endpoints and sends requests nowhere, however healthy the Pods are.
 The Pods' `track` label tells you which release they belong to; the working one is `stable`.
 
@@ -50,30 +51,37 @@ You can also try the route the way a user would.
 `$BRAINER_PORT` is the lab's own port for the Dispatch page, which goes through this Service:
 
 ```sh
-curl -s http://127.0.0.1:$BRAINER_PORT/readyz
+curl http://127.0.0.1:$BRAINER_PORT/readyz
 ```
 
-An empty reply or an error means requests are not reaching the API.
+At first it fails with `Empty reply from server`: the lab’s port is open, but no API Pod answers behind it.
+Once the route works, it returns `"ready": true`.
 You can also open `http://127.0.0.1:PORT` in a browser, using the number `echo $BRAINER_PORT` prints.
 
 Fixing one fault can reveal another that the first one hid.
-Once requests reach the API, submit a job and watch its status:
+Once requests reach the API, submit a job, then list all jobs to watch its status:
 
 ```sh
 curl -s -X POST -H 'Content-Type: application/json' -d '{"title":"triage-test"}' http://127.0.0.1:$BRAINER_PORT/jobs
 curl -s http://127.0.0.1:$BRAINER_PORT/jobs
 ```
 
-If the job stays `queued`, the API is fine and the problem is further along, so look at the workers:
+The first command sends the job’s title as JSON, and the reply shows the new job’s `id`.
+`-s` hides curl’s progress display.
+Run the second command again after a few seconds: the job’s `status` should change from `queued` to `done`.
+
+If it stays `queued`, the API is fine and the problem is further along, so look at the workers:
 
 ```sh
 kubectl get deployment worker
 kubectl logs deployment/worker --tail=20
 ```
 
-A Deployment with `0/0` ready has been scaled to zero on purpose, which is different from Pods that crash.
+`READY` shows running copies, then wanted copies.
+`0/0` means the Deployment was told to run none, which is different from Pods that crash.
 
-Make the smallest change that fixes each step, for example `kubectl patch` for a selector or `kubectl scale` for replicas.
+Make the smallest change that fixes each step.
+`kubectl edit service dispatch` opens the Service so you can correct one label, and `kubectl scale deployment/worker --replicas=N` sets how many workers run.
 Re-running every setup script would also "work", but in a real incident it could overwrite other people's changes.
 Leave the database and the queue alone; nothing is wrong with them.
 
@@ -84,3 +92,10 @@ Check work sends real jobs through both the private browser path and the trusted
 
 The same habits help in the exams: read the whole task, check your context and namespace, fix only what is asked, and check the result before moving on.
 The exam technique guide in the reference section has more.
+
+## If something goes wrong
+
+- **The Service still has no endpoints after your change**: print its selector again. Every label in it must be on the Pods, spelled the same way.
+- **Endpoints are listed, but requests fail**: wait a few seconds and try again. Then check that the API Pods are ready with `kubectl get pods -l app=dispatch`.
+- **A job stays `queued` after you add a worker**: wait for `kubectl rollout status deployment/worker`, then read the worker’s logs.
+- **`kubectl logs deployment/worker` waits, then says `timed out waiting for the condition`**: that is evidence too. It was waiting for a worker Pod, and none exists.

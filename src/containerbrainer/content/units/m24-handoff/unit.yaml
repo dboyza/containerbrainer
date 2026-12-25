@@ -64,7 +64,7 @@ checks:
 - id: handoff-preserved
   title: The original cluster and its data are still there
   explanation: The namespace, Node objects, and maintenance-sentinel ConfigMap must have their original
-    UIDs, and the database row stored before the incident must still exist.
+    UIDs. That ConfigMap is a marker this lab made. The database row stored before the incident must still exist.
   command:
     args:
     - python

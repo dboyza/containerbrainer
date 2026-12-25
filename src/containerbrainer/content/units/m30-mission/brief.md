@@ -8,6 +8,7 @@ Requirements:
 - **Preserve**: the original Pod keeps running, for examination; do not delete or restart it.
 
 Falco is installed on the worker, ready to be started.
+Audit logging is not turned on in this cluster.
 Dispatch must keep processing jobs, and the original namespace, nodes, marker object, and stored data must remain.
 
 Write `incident-report.md` covering how you detected it, what it could do and why, how you contained it, and what should happen next.

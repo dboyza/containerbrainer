@@ -157,8 +157,8 @@ checks:
   diagnostic: Review the port in the egress rule for the queue.
 - id: exam-budget
   title: The disruption budget allows exactly one eviction
-  explanation: PDB dispatch-maintenance must select both API Pods and, with two healthy replicas, allow
-    exactly one disruption.
+  explanation: PodDisruptionBudget dispatch-maintenance must select both API Pods with matchLabels and,
+    with two healthy replicas, allow exactly one disruption.
   command:
     args:
     - python

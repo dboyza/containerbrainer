@@ -10,7 +10,8 @@ A Pod that can reach it can often borrow those permissions, which is how many re
 This lab has no cloud, so ContainerBrainer runs a practice stand-in at the same address on each node, serving a harmless fake credential.
 
 The second is the **kubelet API** on port 10250 of every node, which you secured in the previous lesson.
-Even with authentication on, there is no reason for an ordinary application Pod to connect to it, and an unreachable endpoint cannot be attacked at all.
+Even with authentication on, an ordinary application Pod has no reason to connect to it.
+An endpoint that Pods cannot reach is one they cannot attack.
 
 ```figure
 node-endpoints
@@ -25,15 +26,26 @@ Ask one of them to fetch the practice credential:
 kubectl exec -n frontend deploy/untrusted-client -- python -c "import urllib.request; print(urllib.request.urlopen('http://169.254.169.254/latest/meta-data/iam/security-credentials/node-role', timeout=3).read().decode())"
 ```
 
-The fake credential prints.
-Find the nodes' addresses with `kubectl get nodes -o wide`; the `INTERNAL-IP` column lists the addresses where each kubelet listens on port 10250.
+`python -c` runs the short program in quotes, which here opens the address and prints the reply.
+The fake credential prints, including `BRAINER-PRACTICE-ONLY`.
+
+Next, try the kubelets.
+`kubectl get nodes -o wide` lists each node's address in its `INTERNAL-IP` column.
+Run this once for each node, replacing `NODE_IP` with its address:
+
+```sh
+kubectl exec -n frontend deploy/untrusted-client -- python -c "import socket; socket.create_connection(('NODE_IP', 10250), timeout=3); print('connected')"
+```
+
+This only opens a connection and sends nothing, but `connected` shows that the port is within reach.
 
 ## Egress policies are allowlists
 
-A **NetworkPolicy** selects Pods and lists the traffic they may send or receive.
-You used ingress rules earlier in the course; this lesson uses **egress** rules, which control traffic leaving the selected Pods.
-
+You wrote NetworkPolicies in module 17.
+An **egress** rule controls traffic leaving the selected Pods.
 Once a policy with `policyTypes: [Egress]` selects a Pod, that Pod may send only what some rule allows.
+A list like that, of what is allowed with everything else refused, is an **allowlist**.
+
 The supplied `frontend-egress.yaml` has a single rule, `- {}`, which allows everything, so it protects nothing.
 Replace it with rules for exactly what the clients need:
 
@@ -44,22 +56,35 @@ Replace it with rules for exactly what the clients need:
 egress-allowlist
 ```
 
-Within one rule, `namespaceSelector` and `podSelector` written in the same list item must both match, which means "these Pods in that namespace".
-Written as two separate list items, they would mean "any Pod in that namespace, or these Pods in any namespace", a common and much wider mistake.
-Rules talk to the Pod port, 8080, not a Service port, because policies are checked after Service addresses are translated.
+Each egress rule has two parts: `to` says where, and `ports` says which ports.
+The entries under `to` work like the `from` entries you met in module 17.
+Selectors in the same list item must both match: "these Pods in that namespace".
+Written as two list items, either is enough: "any Pod in that namespace, or these Pods in the policy's own namespace".
+That is a common mistake, and it allows more than you meant.
+
+Use the port the Pod listens on, 8080.
+Policies are checked after a Service's address has been replaced by a Pod's.
 
 Traffic to the metadata address and to the nodes matches no rule, so it is dropped.
-You could instead allow everything except certain addresses with an `ipBlock` rule using `except`, but an allowlist also stops destinations you have not thought of.
+You could instead use an `ipBlock` rule, which allows a range of addresses except the ones you list under `except`.
+An allowlist is safer, because it also stops destinations you have not thought of.
 
 ## Fix it
 
 1. Edit `frontend-egress.yaml` so it allows only DNS and the Dispatch API, as described above.
 2. Apply it with `kubectl apply -f frontend-egress.yaml`.
-3. Repeat the metadata request from both clients; it should now time out.
-4. Confirm the trusted client still reaches Dispatch: `kubectl exec -n frontend deploy/trusted-client -- python -c "import urllib.request; print(urllib.request.urlopen('http://dispatch.dispatch.svc.cluster.local:8080/healthz', timeout=3).read().decode())"`.
+3. Repeat the metadata request and the port 10250 connections from both clients, `untrusted-client` and `trusted-client`. Each should now end with `timed out`.
+4. Confirm that the trusted client still reaches Dispatch:
+
+```sh
+kubectl exec -n frontend deploy/trusted-client -- python -c "import urllib.request; print(urllib.request.urlopen('http://dispatch.dispatch.svc.cluster.local:8080/healthz', timeout=3).read().decode())"
+```
+
+It should print a reply containing `"status": "ok"`.
 
 ## If something goes wrong
 
-- **The trusted client cannot reach Dispatch**: check the DNS rule first; without it, the name `dispatch.dispatch.svc.cluster.local` cannot be looked up at all. Then check the Dispatch rule uses port 8080 and both selectors sit in one list item.
-- **The metadata request still succeeds**: an `egress` rule with an empty `to`, or a `- {}`, still allows everything. `kubectl describe networkpolicy -n frontend frontend-egress` shows how Kubernetes read your rules.
+- **The trusted client's request to Dispatch ends with `Try again`**: the name could not be looked up, so the DNS rule is missing or does not match. Check its port, both protocols, and both labels.
+- **The trusted client's request to Dispatch ends with `timed out`**: the name was found, but the Dispatch rule does not match. Check that it uses port 8080 and that both selectors sit in one list item.
+- **The metadata request still succeeds**: some rule still allows every destination. Run `kubectl describe networkpolicy -n frontend frontend-egress` and look for `To: <any>`; it comes from `- {}` or from a rule with no `to`.
 - **Only one client is blocked**: the policy's `podSelector` must be `{}` to select every Pod in the namespace.

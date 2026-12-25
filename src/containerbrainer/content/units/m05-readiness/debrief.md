@@ -1,7 +1,7 @@
 ## Separate starting from being ready
 
-Your dependency conditions now wait for real health checks.
-Your completed job tests the application after those checks succeed.
+The API and worker now start only after the database and queue pass a real test.
+Your finished job shows that the whole application works once they do.
 
-Predict what happens if PostgreSQL becomes unavailable five minutes after startup.
-Which part can Compose’s startup ordering handle, and which part must the application handle?
+Predict what `/healthz` and `/readyz` would each report if PostgreSQL stopped five minutes after startup.
+Which part of that problem can `depends_on` handle, and which part must the application handle?

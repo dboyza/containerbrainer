@@ -12,6 +12,7 @@ Dispatch's database is still safe on its volume on the worker.
 
 Your job is to recover this cluster, not to build a new one.
 Everything you need was taught in the three lessons of this module.
+The workspace has `wait-control-plane.py` again, for when you think the control plane is back.
 
 ## Plan before you act
 
