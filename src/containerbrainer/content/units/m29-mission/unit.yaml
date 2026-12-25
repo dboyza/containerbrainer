@@ -1,5 +1,5 @@
 id: m29-mission
-revision: 1
+revision: 2
 module: 29
 order: 4
 title: 'Mission: ship a signed, minimal, policy-compliant release'

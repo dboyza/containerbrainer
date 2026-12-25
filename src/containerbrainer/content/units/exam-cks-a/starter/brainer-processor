@@ -12,6 +12,8 @@ profile brainer-processor flags=(attach_disconnected,mediate_deleted) {
   /tmp/** rw,
   # Never write configuration, even as root.
   deny /etc/** w,
+  # Let the container runtime stop the container.
+  signal (receive) peer=runc,
   network inet stream,
   network inet6 stream,
 }

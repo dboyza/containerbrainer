@@ -211,6 +211,10 @@ class Exam(Contract):
     minutes: int = 120
     tasks: list[ExamTask] = Field(min_length=1)
     reference_policy: str
+    # Taken from the exam unit: read before starting, beside the tasks, and after a score.
+    concept: str
+    introduction: str
+    debrief: str
 
     @model_validator(mode="after")
     def complete_weights(self) -> Exam:

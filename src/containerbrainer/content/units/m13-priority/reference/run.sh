@@ -6,7 +6,11 @@ node=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
 kubectl patch node "$node" --subresource=status --type=json \
   -p '[{"op":"add","path":"/status/capacity/brainer.io~1slots","value":"4"}]' >/dev/null
 python render.py batch.yaml | kubectl apply -f -
-kubectl rollout status deployment/report-batch --timeout=90s
+# The first time, let the batch work fill the node before Dispatch arrives. Later runs
+# must not wait for it, because a batch Pod may already have made way for the API.
+if ! kubectl get deployment dispatch >/dev/null 2>&1; then
+  kubectl rollout status deployment/report-batch --timeout=90s
+fi
 if [ -f priority.yaml ]; then
   kubectl apply -f priority.yaml
 fi

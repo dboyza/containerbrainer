@@ -12,7 +12,9 @@ COPY --chown=10001:10001 --chmod=0644 app.py database.py worker.py maintenance.p
 # Strip what the runtime never needs. Every shell here links to BusyBox, and the shell
 # running this step keeps working until it ends.
 RUN find / -xdev -type f -perm /6000 -exec chmod a-s {} + \
- && rm -rf /sbin/apk /etc/apk /lib/apk /usr/local/bin/pip* \
+ && rm -rf /sbin/apk /etc/apk /lib/apk \
+ && rm -rf /usr/local/bin/pip* /usr/local/lib/python3*/site-packages/pip* \
+ && rm -rf /usr/local/lib/python3*/ensurepip \
  && rm /bin/busybox
 USER 10001:10001
 EXPOSE 8080

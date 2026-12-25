@@ -447,6 +447,8 @@ SHELLS = {
     for name in ("sh", "ash", "bash", "dash", "busybox")
 }
 INSTALLERS = ("sbin/apk", "usr/bin/apk", "usr/bin/apt", "usr/bin/dpkg", "usr/local/bin/pip")
+# Python can also run pip as a module, and ensurepip can install it again.
+INSTALLER_MODULE = re.compile(r"(^|/)(pip|ensurepip)/__main__\.py$")
 
 
 def runnable(members: dict[str, tarfile.TarInfo], name: str) -> bool:
@@ -490,7 +492,9 @@ def filesystem_findings(container: str) -> dict[str, list[str]]:
     present = [name for name in members if runnable(members, name)]
     return {
         "shells": sorted(name for name in present if name in SHELLS),
-        "installers": sorted(name for name in present if name.startswith(INSTALLERS)),
+        "installers": sorted(
+            name for name in present if name.startswith(INSTALLERS) or INSTALLER_MODULE.search(name)
+        ),
         "setuid": sorted(setuid),
     }
 

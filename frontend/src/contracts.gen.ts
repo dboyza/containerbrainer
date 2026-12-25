@@ -63,6 +63,9 @@ export type Exam = {
   "minutes": number;
   "tasks": Array<ExamTask>;
   "reference_policy": string;
+  "concept": string;
+  "introduction": string;
+  "debrief": string;
 };
 
 export type ExamAttempt = {

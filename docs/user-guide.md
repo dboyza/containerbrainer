@@ -119,8 +119,9 @@ Once its check passes, select **Next incident** at the foot of the page to open 
 Open **Practice → Exam practice** for two original task sets each for CKAD, CKA, and CKS.
 Prepare the exam's lab first, then start its 120-minute timer.
 The exam page shows each task's points, which reference material you may use, and the time left.
+Read **Before any task** first, because its rules apply to the whole exam.
 You can flag a task to return to it later.
-Afterwards, a saved report links to the lessons worth revisiting.
+Afterwards, a saved report lists common gaps and links to the lessons worth revisiting.
 While an attempt is running, the remaining time also appears in the top bar on every other page.
 The tasks are worth 100 points together, and a task with several parts can earn part of its points.
 

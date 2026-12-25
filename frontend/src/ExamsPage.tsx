@@ -357,6 +357,11 @@ export function ExamsPage({ model }: { model: Workbench }) {
           </p>
         </section>
       )}
+      {!active && attempt?.state === "finished" && (
+        <section className="panel" aria-label="Exam review">
+          <Markdown>{exam.debrief}</Markdown>
+        </section>
+      )}
       {reference && !active && (
         <section className="panel">
           <h2>Reference solution</h2>
@@ -370,6 +375,11 @@ export function ExamsPage({ model }: { model: Workbench }) {
               <pre>{contents}</pre>
             </details>
           ))}
+        </section>
+      )}
+      {!attempt && (
+        <section className="panel" aria-label="About this exam">
+          <Markdown>{exam.concept}</Markdown>
         </section>
       )}
       <details className="panel exam-policy">
@@ -388,6 +398,10 @@ export function ExamsPage({ model }: { model: Workbench }) {
           prepare the environment and start the timer before reading the tasks.
         </p>
       )}
+      <section className="panel" aria-label="Exam introduction">
+        <h2>Before any task</h2>
+        <Markdown>{exam.introduction}</Markdown>
+      </section>
       <div className="exam-layout">
         <nav className="panel exam-tasks" aria-label="Exam tasks">
           {exam.tasks.map((task, index) => (

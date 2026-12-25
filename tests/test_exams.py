@@ -36,6 +36,9 @@ def prepared(tmp_path):
             ),
         ],
         reference_policy="Official documentation only during the timed attempt.",
+        concept="What to know first.",
+        introduction="Keep the existing nodes.",
+        debrief="What to review.",
     )
     service.catalog.exams[exam.id] = exam
     lab = Lab(
@@ -196,6 +199,10 @@ def test_exam_task_text_comes_from_numbered_brief_sections():
         for number, task in enumerate(exam.tasks, start=1):
             assert f"## {number}. {task.title} ({task.weight}%)" in brief
             assert task.brief and task.brief in brief
+        assert exam.introduction.startswith("Eight tasks")
+        assert exam.introduction in brief and "## " not in exam.introduction
+        unit = catalog.units[exam.unit_id]
+        assert (exam.concept, exam.debrief) == (unit.concept, unit.debrief)
     exam = {"id": "x", "tasks": [{"weight": 60}, {"weight": 40}]}
     with pytest.raises(ValueError, match="one numbered section per task"):
         attach_task_briefs(exam, "## 1. Only task (60%)\n\nDo it.\n")

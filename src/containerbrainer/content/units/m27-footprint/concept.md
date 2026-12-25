@@ -66,11 +66,16 @@ Find who can use it with:
 ```sh
 sudo ls /etc/sudoers.d
 sudo sudo -l -U backup
+getent passwd backup
 ```
 
 The second command has `sudo` twice.
 The first runs the command as root; `sudo -l -U backup` then lists what the user `backup` may run.
 `NOPASSWD: ALL` in its answer means anything, without a password.
+
+`getent passwd backup` prints the account's entry, which ends with its login shell.
+Ubuntu creates `backup` for its own use, with a shell that refuses logins.
+Here the entry ends in `/bin/bash`, so someone has turned it into an account that can log in.
 
 To retire an account without deleting files that may still matter, remove its sudo rule, set its shell to `/usr/sbin/nologin`, and lock its password:
 
@@ -81,6 +86,7 @@ sudo usermod --shell /usr/sbin/nologin --lock backup
 
 `usermod` changes an existing account.
 `nologin` is a program that refuses the login and exits, so nobody gets a shell.
+Run the two checks again: `backup` should have no `sudo` rights, and its entry should end in `/usr/sbin/nologin`.
 
 ## Fix it
 

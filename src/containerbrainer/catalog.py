@@ -29,7 +29,7 @@ def figure_references(markdown: str) -> list[str]:
 
 
 def attach_task_briefs(exam: dict[str, Any], brief: str) -> None:
-    """Take each exam task's title and text from its numbered section of the exam brief."""
+    """Take the introduction and each task's title and text from the exam brief."""
     headings = list(TASK_HEADING.finditer(brief))
     tasks = exam["tasks"]
     if len(headings) != len(tasks):
@@ -40,6 +40,8 @@ def attach_task_briefs(exam: dict[str, Any], brief: str) -> None:
             raise ValueError(f"Exam {exam['id']} brief section {index + 1} does not match.")
         task["title"] = heading[2]
         task["brief"] = brief[heading.end() : end].strip()
+    # The brief opens with the exam's title, which the page already shows.
+    exam["introduction"] = brief[: headings[0].start()].partition("\n")[2].strip()
 
 
 class Catalog:
@@ -103,7 +105,9 @@ class Catalog:
             for item in json.loads(exam_path.read_text()):
                 if item["unit_id"] not in self.units:
                     raise ValueError(f"Exam {item['id']} points to an unknown unit.")
-                attach_task_briefs(item, self.units[item["unit_id"]].brief)
+                unit = self.units[item["unit_id"]]
+                attach_task_briefs(item, unit.brief)
+                item.update(concept=unit.concept, debrief=unit.debrief)
                 exam = Exam.model_validate(item)
                 if exam.id in self.exams:
                     raise ValueError("Duplicate exam identity.")

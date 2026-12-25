@@ -1,5 +1,5 @@
 id: m29-minimal
-revision: 1
+revision: 2
 module: 29
 order: 1
 title: Minimize an image's footprint
@@ -144,6 +144,7 @@ checks:
 - id: minimal-installers
   title: The image contains no package managers
   explanation: apk, pip, and Debian's apt and dpkg must not be in the running container's filesystem.
+    Python's pip and ensurepip modules count too.
   command:
     args:
     - python
@@ -155,8 +156,8 @@ checks:
   json_path:
   - no_installers
   expected: 'true'
-  diagnostic: A package manager is still in the image. Remove /sbin/apk and /usr/local/bin/pip* in the
-    final RUN step.
+  diagnostic: A package manager is still in the image. Remove /sbin/apk, the pip commands, and Python's
+    pip and ensurepip modules in the final RUN step. Measured state lists what was found.
 - id: minimal-setuid
   title: No file carries setuid or setgid
   explanation: No regular file in the running container may have the setuid or setgid bit.

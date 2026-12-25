@@ -28,6 +28,7 @@ profile brainer-processor flags=(attach_disconnected,mediate_deleted) {
   /data/** rw,
   /tmp/** rw,
   deny /etc/** w,
+  signal (receive) peer=runc,
   network inet stream,
   network inet6 stream,
 }
@@ -40,6 +41,7 @@ profile brainer-processor flags=(attach_disconnected,mediate_deleted) {
 - `/data/** rw` and `/tmp/** rw` allow writing in the processor's work area; `**` matches any depth of subfolders.
 - Anything not allowed is refused, and the refusal is recorded in the kernel's log.
 - `deny /etc/** w` refuses writes to `/etc` even if another rule would allow them. Refusals from a `deny` rule are not logged.
+- `signal (receive) peer=runc,` lets `runc`, the program that starts and stops containers, send this one a stop signal. Without it, a Pod you delete stays `Terminating`.
 - The two `network` lines allow ordinary TCP connections, over IPv4 and IPv6.
 
 ## Loading a profile on the nodes
@@ -105,5 +107,4 @@ Afterward it should print `brainer-processor (enforce)`.
 
 - **The new Pod shows `CreateContainerError`, and `kubectl describe pod` says `apparmor profile not found brainer-processor`**: the profile is not loaded on the node it was scheduled to. Load it there; the Pod starts by itself within a minute.
 - **`AppArmor parser error`**: the file on the node is damaged or incomplete, and the message names the line. Send your workspace copy again with the `sudo tee` command.
-- **An old processor Pod stays `Terminating`**: this happens if you restart or replace a Pod that already runs under `brainer-processor`. The supplied profile does not let the container runtime stop it. Add the line `signal (receive) peer=runc,` above the `network` lines, and load the profile on both nodes again.
 - **The processor stops logging**: the profile refuses something it needs. Look for `apparmor="DENIED"` lines with `sudo journalctl -k | grep DENIED` on the node.

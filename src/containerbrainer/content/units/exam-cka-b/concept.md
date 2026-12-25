@@ -1,4 +1,4 @@
-# A timed CKA practice exam
+## A timed CKA practice exam
 
 This is a two-hour, hands-on practice exam in the style of the CKA.
 You work in your own terminal on a real practice environment, completing several weighted tasks, and ContainerBrainer scores the result when time runs out or you submit.
@@ -12,7 +12,7 @@ It covers working in the right place, generating YAML, looking things up quickly
 - You may use command help (`--help`, `kubectl explain`, and man pages).
   You may also use the Kubernetes documentation and blog, the Helm documentation, the Gateway API documentation, and any official page that a task links to.
 - Use the lab terminal, which is already connected to the exam’s own cluster.
-- The two-hour timer starts once the environment is ready. Closing the browser does not pause it.
+- The two-hour timer starts when you choose **Start 120-minute attempt**. Closing the browser does not pause it.
 - Keep the ContainerBrainer launcher running, so it can record the final state when time is up.
 - If the environment breaks or changes underneath you, the attempt is marked invalid rather than scored.
 

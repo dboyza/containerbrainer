@@ -44,6 +44,9 @@ test('installed timed practice persists flags and deadline and reports actual ru
     await page.getByRole('button', { name: 'Start 120-minute attempt' }).click();
   }
   await expect(page.getByRole('button', { name: 'Submit attempt' })).toBeVisible();
+  // The rules that cover every task stay beside the tasks; the review waits for a score.
+  await expect(page.getByRole('region', { name: 'Exam introduction' })).toContainText('Keep the existing application code');
+  await expect(page.getByRole('region', { name: 'Exam review' })).toHaveCount(0);
   if (await page.getByRole('button', { name: 'Flag for review', exact: true }).isVisible()) await page.getByRole('button', { name: 'Flag for review', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Flagged for review' })).toHaveAttribute('aria-pressed','true');
   const before = await page.request.get(new URL('/api/state', page.url()).toString()).then(r => r.json());
@@ -67,6 +70,7 @@ test('installed timed practice persists flags and deadline and reports actual ru
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   const report = page.getByRole('region', { name: 'Exam report' });
   await expect(report.getByRole('heading', { name: '100 / 100', exact: true })).toBeVisible({ timeout: 90000 });
+  await expect(page.getByRole('region', { name: 'Exam review' })).toContainText('Reviewing your attempt');
   await expect(page.getByRole('button', { name: 'Start 120-minute attempt' })).toBeDisabled();
   await page.getByRole('navigation', { name: 'Exam tasks' }).getByRole('button').nth(3).click();
   await expect(page.getByRole('heading', { name: 'Observed evidence', exact: true })).toBeVisible();
@@ -93,6 +97,7 @@ test('saved exam reports remain readable after environment cleanup', async ({ pa
   expect(invalidated).toBeTruthy();
   await history.selectOption(invalidated!);
   await expect(report.getByRole('heading', { name: 'No score assigned', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Exam review' })).toHaveCount(0);
   await history.selectOption({ index: 0 });
   await expect(report.getByRole('heading', { name: '100 / 100', exact: true })).toBeVisible();
   if (await page.getByRole('button', { name: 'Use light theme' }).isVisible()) await page.getByRole('button', { name: 'Use light theme' }).click();
@@ -110,4 +115,13 @@ test('saved exam reports remain readable after environment cleanup', async ({ pa
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: path.join(root, `.artifacts/exam-saved-report-${width}.png`), fullPage: true, animations: 'disabled' });
   }
+});
+
+test('an exam explains itself before the first attempt', async ({ page }) => {
+  await page.goto(url);
+  await navigateTo(page, 'Exam practice');
+  await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Native cluster maintenance assessment', exact: true }) }).getByRole('button', { name: 'Open practice' }).click();
+  await expect(page.getByRole('region', { name: 'About this exam' })).toContainText('The two-hour timer starts when you choose Start 120-minute attempt.');
+  await expect(page.getByRole('region', { name: 'Exam introduction' })).toContainText('Do task 3, the scheduler, first');
+  await expect(page.getByRole('region', { name: 'Exam review' })).toHaveCount(0);
 });

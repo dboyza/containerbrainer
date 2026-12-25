@@ -301,7 +301,9 @@ LEFTOVERS = (
     "printf 'node inventory for the old reporting server\\n' > /srv/report-share/inventory.txt && "
     "cat > /usr/lib/systemd/system/report-share.service && "
     "systemctl daemon-reload && systemctl enable --now report-share && "
-    "(id backup >/dev/null 2>&1 || useradd --create-home --shell /bin/bash backup) && "
+    # Ubuntu ships a backup account whose shell refuses logins, so set the shell either way.
+    "(id backup >/dev/null 2>&1 || useradd --create-home backup) && "
+    "usermod --shell /bin/bash backup && "
     "printf 'backup ALL=(ALL) NOPASSWD:ALL\\n' > /etc/sudoers.d/backup && "
     "chmod 440 /etc/sudoers.d/backup"
 )

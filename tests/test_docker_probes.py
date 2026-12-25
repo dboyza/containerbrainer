@@ -63,6 +63,26 @@ def test_a_shell_counts_only_while_its_link_leads_to_a_program():
     assert not docker.runnable(alpine, "bin/sh") and not docker.runnable(alpine, "bin/ash")
 
 
+def test_python_installer_modules_count_as_installers(monkeypatch):
+    site = "usr/local/lib/python3.13/site-packages"
+    files = {
+        f"{site}/pip/__main__.py": True,
+        "usr/local/lib/python3.13/ensurepip/__main__.py": True,
+        f"{site}/pipeline/__main__.py": False,
+        "app/app.py": False,
+    }
+
+    def export(args, **kwargs):
+        with tarfile.open(args[args.index("--output") + 1], "w") as archive:
+            for name in files:
+                archive.addfile(tarfile.TarInfo(name))
+        return ProcessResult(tuple(args), 0, "", "", 0)
+
+    monkeypatch.setattr(docker, "run", export)
+    expected = sorted(name for name, installer in files.items() if installer)
+    assert docker.filesystem_findings("api")["installers"] == expected
+
+
 def test_link_resolution_follows_relative_chains_and_stops_on_loops():
     chain = filesystem("usr/bin/dash", ("bin/dash", "../usr/bin/dash"), ("bin/sh", "dash"))
     assert docker.runnable(chain, "bin/sh")

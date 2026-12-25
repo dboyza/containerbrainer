@@ -3172,6 +3172,9 @@ button.return-to-figure {
   min-width: 0;
   padding: 30px;
 }
+.panel > .prose > :first-child {
+  margin-top: 0;
+}
 .reference-article .prose > h2:first-child {
   margin-top: 16px;
 }

@@ -931,6 +931,8 @@ class Service:
             "# ContainerBrainer lab shell; global dotfiles are not modified.\n"
             'autoload -Uz compinit add-zsh-hook vcs_info && compinit -d "$ZDOTDIR/.zcompdump"\n'
             'HISTFILE="$ZDOTDIR/.zsh_history" HISTSIZE=5000 SAVEHIST=5000\n'
+            # Lessons show commands with a trailing comment; Bash already accepts them.
+            "setopt INTERACTIVE_COMMENTS\n"
             "if [[ $BRAINER_TERMINAL == embedded ]]; then\n"
             "  setopt PROMPT_SUBST\n"
             "  zstyle ':vcs_info:git:*' formats ' %F{magenta}\ue725  %b%f'\n"

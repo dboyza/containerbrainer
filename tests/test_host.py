@@ -129,13 +129,16 @@ def test_wsl_terminal_keeps_distribution_paths_and_arguments(monkeypatch, tmp_pa
     assert service.environment(lab)["BRAINER_ARCH"] == host.architecture()
 
 
-def test_private_bash_startup_runs_in_a_real_pty(tmp_path):
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+def test_private_shell_startup_runs_in_a_real_pty(tmp_path, shell):
     import pty
     import select
     import shutil
     import signal
     import time
 
+    if not shutil.which(shell):
+        pytest.skip(f"{shell} is not installed")
     service = Service(tmp_path)
     workspace = tmp_path / "workspace with spaces"
     workspace.mkdir()
@@ -153,12 +156,12 @@ def test_private_bash_startup_runs_in_a_real_pty(tmp_path):
     pid, fd = pty.fork()
     if pid == 0:
         os.chdir(workspace)
-        os.execv(
-            shutil.which("bash"), ["bash", "--noprofile", "--rcfile", str(rc / ".bashrc"), "-i"]
-        )
+        os.environ["ZDOTDIR"] = str(rc)
+        options = ["--noprofile", "--rcfile", str(rc / ".bashrc")] if shell == "bash" else []
+        os.execv(shutil.which(shell), [shell, *options, "-i"])
     output = b""
     try:
-        os.write(fd, b"printf 'PWD=%s\\n' \"$PWD\"; exit\n")
+        os.write(fd, b"printf 'PWD=%s\\n' \"$PWD\" # a typed comment\nexit\n")
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             if select.select([fd], [], [], 0.1)[0]:
@@ -169,8 +172,10 @@ def test_private_bash_startup_runs_in_a_real_pty(tmp_path):
                 if not data:
                     break
                 output += data
-        assert b"containerbrainer m01-processes ffffffff" in output
+        assert b"containerbrainer" in output and b"m01-processes" in output
         assert ("PWD=" + str(workspace)).encode() in output
+        # Without comment support, Zsh passes "# a typed comment" to printf as arguments.
+        assert b"PWD=#" not in output
     finally:
         os.close(fd)
         with suppress(ProcessLookupError):
