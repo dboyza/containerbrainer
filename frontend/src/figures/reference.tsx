@@ -1544,8 +1544,8 @@ export const reference = {
 
   "exam-task-loop": () => {
     const top: [string, string][] = [
-      ["1. Read the task", "context, namespace, names"],
-      ["2. Switch", "context and namespace"],
+      ["1. Read the task", "host, namespace, names"],
+      ["2. Go there", "host and namespace"],
       ["3. Generate YAML", "--dry-run=client -o yaml"],
     ];
     const bottom: [string, string][] = [

@@ -1326,7 +1326,7 @@ export const security = {
             w={270}
             h={54}
             title={print}
-            sub={same ? "matches the others" : "differs: files changed"}
+            sub={same ? "same as another replica" : "differs: files changed"}
             tone={same ? "good" : "bad"}
             mono
           />

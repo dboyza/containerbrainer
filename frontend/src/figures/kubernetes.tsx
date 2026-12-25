@@ -703,7 +703,7 @@ export const kubernetes = {
           y={150}
           w={150}
           h={70}
-          title="scratch"
+          title="other"
           sub="emptyDir: empty"
           tone="muted"
         />
@@ -809,12 +809,21 @@ export const kubernetes = {
       <Box
         x={220}
         y={100}
-        w={250}
+        w={170}
         h={40}
-        title="Job, still running"
+        title="Job, running long"
         tone="warn"
       />
-      <Box x={360} y={54} w={110} h={36} title="skipped" tone="muted" dashed />
+      <Box x={394} y={100} w={90} h={40} title="late Job ✓" tone="good" />
+      <Box
+        x={300}
+        y={54}
+        w={120}
+        h={36}
+        title="due, must wait"
+        tone="muted"
+        dashed
+      />
       <Line
         points={[
           [360, 90],
@@ -1503,15 +1512,13 @@ export const kubernetes = {
         ? [
             ["Accepted", "True", "good"],
             ["ResolvedRefs", "True", "good"],
-            ["Programmed", "True", "good"],
           ]
         : [
             ["Accepted", "True", "good"],
             ["ResolvedRefs", "False: no port 9090", "bad"],
-            ["Programmed", "True", "good"],
           ];
     return (
-      <Diagram height={298} step={step}>
+      <Diagram height={264} step={step}>
         <Box
           x={10}
           y={30}
@@ -1528,6 +1535,9 @@ export const kubernetes = {
           title="Gateway"
           sub="listener :8080: platform"
         />
+        <Label x={320} y={110} anchor="middle" size="small" tone="good" mono>
+          Programmed: True
+        </Label>
         <Box
           x={460}
           y={30}
@@ -1576,7 +1586,7 @@ export const kubernetes = {
           x={10}
           y={130}
           w={410}
-          h={150}
+          h={116}
           label="HTTPRoute status, under Parents"
         />
         {step === 1 ? (

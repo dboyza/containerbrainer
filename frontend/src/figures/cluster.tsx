@@ -407,8 +407,8 @@ export const cluster = {
       />
       {(
         [
-          [30, "control-plane VM", "", "10.244.0.0/24"],
-          [330, "worker VM", "", "10.244.1.0/24"],
+          [30, "control-plane VM", "", "10.244.83.7"],
+          [330, "worker VM", "", "10.244.186.4"],
         ] as [number, string, string, string][]
       ).map(([x, name, ip, pods]) => (
         <g key={name}>
@@ -426,7 +426,7 @@ export const cluster = {
             w={240}
             h={74}
             title="its Pods"
-            sub={`addresses from ${pods}`}
+            sub={`for example ${pods}`}
             tone="good"
           />
         </g>
@@ -510,7 +510,7 @@ export const cluster = {
         w={220}
         h={56}
         title="frontend Pod"
-        sub="10.244.0.12"
+        sub="10.244.83.7"
         tone="focus"
       />
       <Box
@@ -519,7 +519,7 @@ export const cluster = {
         w={220}
         h={56}
         title="API Pod"
-        sub="10.244.1.7"
+        sub="10.244.186.4"
         tone="good"
       />
       <Box x={40} y={128} w={220} h={40} title="calico-node" mono />
@@ -772,10 +772,9 @@ export const cluster = {
 
   "cert-renewal": ({ step = 0 }) => {
     const file = step === 0 ? "A" : "B";
-    const served = step === 2 ? "B" : "A";
     return (
-      <Diagram height={250} step={step}>
-        <Region x={10} y={14} w={620} h={190} label="control-plane VM" />
+      <Diagram height={270} step={step}>
+        <Region x={10} y={14} w={620} h={210} label="control-plane VM" />
         <File
           x={50}
           y={50}
@@ -794,27 +793,33 @@ export const cluster = {
           w={250}
           h={64}
           title="kube-apiserver"
-          sub={`serving serial ${served}`}
+          sub={
+            step === 0
+              ? "sends serial A"
+              : step === 1
+                ? "noticed the file: sends serial B"
+                : "restarted: sends serial B"
+          }
+          tone={step >= 1 ? "good" : "default"}
+        />
+        <Box
+          x={360}
+          y={136}
+          w={250}
+          h={64}
+          title="a program that reads once"
+          sub={
+            step === 0
+              ? "has the old certificate"
+              : step === 1
+                ? "still has the old one in memory"
+                : "restarted: has the new one"
+          }
           tone={step === 1 ? "warn" : step === 2 ? "good" : "default"}
         />
-        <Reveal from={1} until={1}>
-          <Label x={485} y={136} anchor="middle" size="small" tone="warn">
-            still holds the old certificate in memory
-          </Label>
-        </Reveal>
-        <Reveal from={2}>
-          <Arrow
-            points={[
-              [485, 170],
-              [485, 112],
-            ]}
-            tone="good"
-            label="crictl stop; the kubelet starts it again"
-            labelAt={[400, 186]}
-          />
-        </Reveal>
-        <Label x={320} y={236} anchor="middle" size="small" tone="muted">
-          Deleting its mirror Pod with kubectl would not reload anything.
+        <Label x={320} y={256} anchor="middle" size="small" tone="muted">
+          Deleting the API server's mirror Pod with kubectl would not restart
+          it.
         </Label>
       </Diagram>
     );
@@ -1539,14 +1544,23 @@ export const cluster = {
             </Label>
           </g>
         ))}
-        <Region x={10} y={80} w={300} h={130} label="previous ReplicaSet" />
+        <Region
+          x={10}
+          y={80}
+          w={300}
+          h={130}
+          label={
+            fixed ? "original ReplicaSet, current again" : "previous ReplicaSet"
+          }
+          tone={fixed ? "good" : "default"}
+        />
         <Region
           x={330}
           y={80}
           w={300}
           h={130}
-          label="newest ReplicaSet"
-          tone={fixed ? "good" : "bad"}
+          label={fixed ? "bad image's ReplicaSet" : "newest ReplicaSet"}
+          tone={fixed ? "muted" : "bad"}
         />
         {[0, 1].map((index) => (
           <Box
@@ -1556,35 +1570,20 @@ export const cluster = {
             w={120}
             h={50}
             title="Pod"
-            sub={fixed ? "scaled away" : "ready, serving"}
-            tone={fixed ? "muted" : "good"}
-            dashed={fixed}
+            sub="ready, serving"
+            tone="good"
           />
         ))}
-        {fixed ? (
-          [0, 1].map((index) => (
-            <Box
-              key={index}
-              x={350 + index * 140}
-              y={124}
-              w={120}
-              h={50}
-              title="Pod"
-              sub="ready, serving"
-              tone="good"
-            />
-          ))
-        ) : (
-          <Box
-            x={350}
-            y={124}
-            w={260}
-            h={50}
-            title="Pod"
-            sub="ErrImageNeverPull"
-            tone="bad"
-          />
-        )}
+        <Box
+          x={350}
+          y={124}
+          w={260}
+          h={50}
+          title={fixed ? "No Pods" : "Pod"}
+          sub={fixed ? "scaled to 0" : "ErrImageNeverPull"}
+          tone={fixed ? "muted" : "bad"}
+          dashed={fixed}
+        />
         <Label
           x={320}
           y={246}

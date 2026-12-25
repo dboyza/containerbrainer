@@ -502,9 +502,9 @@ export const platform = {
     <Diagram height={268}>
       <Region x={10} y={20} w={190} h={226} label="base" />
       {[
-        "deployment.yaml",
-        "service.yaml",
-        "configmap.yaml",
+        "platform.yaml",
+        "worker.yaml",
+        "settings.yaml",
         "kustomization.yaml",
       ].map((name, index) => (
         <Tag key={name} x={105} y={66 + index * 40} text={name} />
@@ -525,11 +525,13 @@ export const platform = {
         ),
       )}
       <Region x={250} y={142} w={200} h={104} label="overlays/staging" />
-      {["namespace: staging", "environment: staging"].map((line, index) => (
-        <Label key={line} x={266} y={180 + index * 22} size="small" mono>
-          {line}
-        </Label>
-      ))}
+      {["namespace: staging", "replicas: 3", "environment: staging"].map(
+        (line, index) => (
+          <Label key={line} x={266} y={180 + index * 22} size="small" mono>
+            {line}
+          </Label>
+        ),
+      )}
       <Arrow
         points={[
           [200, 110],
@@ -1776,7 +1778,7 @@ export const platform = {
           tone={step === 2 ? "focus" : "default"}
         />
         <Label x={320} y={146} anchor="middle" size="small" tone="muted">
-          consumers read it only at start
+          mounted copies update late
         </Label>
         <Cylinder
           x={460}
@@ -1808,7 +1810,7 @@ export const platform = {
         mono
       />
       <Cylinder x={10} y={100} w={170} h={60} title="data-db-0" tone="muted" />
-      <File x={248} y={34} name="backup.enc" tone="focus" />
+      <File x={248} y={34} name="backup.json" tone="focus" />
       <Box
         x={220}
         y={110}
@@ -1869,8 +1871,9 @@ export const platform = {
         <Arrow
           points={[
             [420, 242],
-            [540, 242],
-            [540, 164],
+            [430, 242],
+            [430, 76],
+            [446, 76],
           ]}
           tone="good"
         />

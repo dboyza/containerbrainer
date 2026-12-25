@@ -27,7 +27,7 @@
       },
       {
         "label": "docker run creates a container",
-        "text": "Docker makes a container from the image: the image’s files, shared and read-only, plus a thin, empty writable layer of its own."
+        "text": "Docker makes a container from the image: the image’s files, shared and read-only, plus an empty writable layer, a place of its own for any files it changes."
       },
       {
         "label": "The main process starts",
@@ -219,7 +219,7 @@
     "id": "dispatch-journey",
     "title": "How Dispatch grows through the course",
     "caption": "Each stage adds the parts, and the skills, the next one depends on.",
-    "description": "A timeline in four stages. In module 1, Dispatch is only its API, running in one container. In modules 2 to 6, all four parts, the API, Redis, the worker, and PostgreSQL, run together with Docker Compose. In modules 7 to 12, Kubernetes runs two copies each of the API and worker alongside Redis and PostgreSQL. In modules 13 to 30, three copies run on a cluster you build yourself, with monitoring and security added, and then hardened in depth.",
+    "description": "A timeline in four stages. In module 1, Dispatch is only its API, running in one container. In modules 2 to 6, all four parts, the API, Redis, the worker, and PostgreSQL, run together with Docker Compose. In modules 7 to 12, Kubernetes runs two copies each of the API and worker alongside Redis and PostgreSQL. In modules 13 to 30, three copies run on a cluster that you later build yourself, with monitoring and security added, and then hardened in depth.",
     "terms": [
       "dispatch",
       "compose-service",
@@ -258,7 +258,7 @@
   {
     "id": "container-states",
     "title": "A container’s states and the commands that move it",
-    "caption": "Stopping a container keeps it. Only docker rm removes it.",
+    "caption": "Stopping a container keeps it. It stays until docker rm removes it.",
     "description": "A state diagram. docker create makes a Created container from an image. docker start moves it to Running. docker stop, or the process ending, moves it to Exited. docker start runs an exited container again. docker rm moves an exited container to Removed. A dashed shortcut shows docker run as create plus start. Notes say docker ps lists running containers and docker ps -a lists created and exited ones too.",
     "terms": [
       "container",
@@ -415,7 +415,7 @@
       },
       {
         "label": "Edit requirements.txt",
-        "text": "The second COPY now sees a changed file, so it and every later step run again, including the installation."
+        "text": "COPY requirements.txt now sees a changed file, so it and every later step run again, including the installation."
       }
     ]
   },
@@ -433,7 +433,7 @@
     "id": "port-mapping-mismatch",
     "title": "A running container behind the wrong mapping",
     "caption": "The host side of a mapping can be right while the container side points where nothing listens.",
-    "description": "A sequence in two steps. At first, a curl request to 127.0.0.1 port 49152 is forwarded to port 8081 in the container. Dispatch listens on 8080, so nothing answers and the request fails. After the container is replaced with a mapping to 8080, the same request reaches Dispatch and returns status ok.",
+    "description": "A sequence in two steps. At first, a curl request to 127.0.0.1 port 49152 is forwarded to port 8081 in the container. Dispatch listens on 8080, so nothing answers and the connection is reset. After the container is replaced with a mapping to 8080, the same request reaches Dispatch and returns status ok.",
     "terms": [
       "published-port",
       "port"
@@ -619,7 +619,7 @@
     "id": "compose-interpolation",
     "title": "Interpolation versus a container’s environment",
     "caption": "${…} is filled in from your terminal when Compose reads the file; only environment entries reach the container.",
-    "description": "Three stacked panels. Your lab terminal has variables such as BRAINER_DB_PASSWORD, BRAINER_PORT, and HOME. In compose.yaml, the environment section sets DB_HOST to db and DB_PASSWORD to ${BRAINER_DB_PASSWORD}, which Compose fills in while reading the file. Inside the api container, only DB_HOST and DB_PASSWORD exist; HOME and BRAINER_PORT are not passed in.",
+    "description": "Three stacked panels. Your lab terminal has variables such as BRAINER_DB_PASSWORD, BRAINER_PORT, and HOME. In compose.yaml, the environment section sets DB_HOST to db and DB_PASSWORD to ${BRAINER_DB_PASSWORD}, which Compose fills in while reading the file. Of these variables, only DB_HOST and DB_PASSWORD reach the api container; your HOME and BRAINER_PORT are not passed in.",
     "terms": [
       "environment-variable",
       "compose-service"
@@ -761,7 +761,7 @@
     "id": "apply-to-running",
     "title": "From kubectl apply to running Pods",
     "caption": "apply records what you want; controllers and the node do the work afterwards.",
-    "description": "A sequence in four steps. kubectl apply sends the manifest to the API server, which stores the desired state and replies that the deployment is configured, though nothing is running yet. The Deployment controller notices it wants 2 Pods but sees 0. It creates two Pods, which start on the node. Finally both Pods are 1/1 ready and kubectl rollout status reports a successful rollout.",
+    "description": "A sequence in four steps. kubectl apply sends the manifest to the API server, which stores the desired state and replies that the deployment is configured, though nothing is running yet. The Deployment controller notices it wants 2 Pods but sees 0. Through a ReplicaSet, it gets two Pods created, which start on the node. Finally both Pods are 1/1 ready and kubectl rollout status reports a successful rollout.",
     "terms": [
       "manifest",
       "api-server",
@@ -778,7 +778,7 @@
       },
       {
         "label": "Pods are created",
-        "text": "The controller creates Pods, and the node starts their containers. Until they pass their checks, they are only starting."
+        "text": "The Deployment works through a ReplicaSet, which creates the Pods. The node then starts their containers. Until they pass their checks, they are only starting."
       },
       {
         "label": "The rollout finishes",
@@ -830,7 +830,7 @@
     "id": "change-workflow",
     "title": "A careful change, step by step",
     "caption": "The first three steps cost nothing and catch most mistakes before they reach the cluster.",
-    "description": "Five steps in a row. Render fills in the image. Diff shows what would change. A server dry run checks the object. Apply saves it in the cluster. Rollout status confirms the Pods are ready. The first three change nothing; the last two change the cluster. A note says to check which context you are using before any of these steps.",
+    "description": "Five steps in a row. Render fills in the image. Diff shows what would change. A server dry run checks the object. Apply saves it in the cluster. Rollout status confirms the Pods are ready. The first three change nothing. Apply is the step that changes the cluster, and rollout status only watches the result. A note says to check which context you are using before any of these steps.",
     "terms": [
       "manifest",
       "kubeconfig"
@@ -882,7 +882,7 @@
     "id": "pod-patterns",
     "title": "Init containers, sidecars, and a shared folder",
     "caption": "Init containers finish first; main containers and sidecars share files only through the same volume.",
-    "description": "A sequence in three steps inside one worker Pod with the containers configure, worker, and observer and an emptyDir volume named shared. First the init container configure runs and writes worker.conf into shared while the others wait. Then configure has completed, and worker and the observer sidecar both read worker.conf from shared. In the broken version, the observer mounts a different emptyDir named scratch, which is empty, so it cannot see the file.",
+    "description": "A sequence in three steps inside one worker Pod with the containers configure, worker, and observer and an emptyDir volume named shared. First the init container configure runs and writes worker.conf into shared while the others wait. Then configure has completed, and worker and the observer sidecar both read worker.conf from shared. In the broken version, the observer mounts a different emptyDir named other, which is empty, so it cannot see the file.",
     "terms": [
       "init-container",
       "sidecar",
@@ -916,7 +916,7 @@
     "id": "cron-runs",
     "title": "A schedule meeting a slow run",
     "caption": "concurrencyPolicy decides what happens when a run is still going at the next scheduled time.",
-    "description": "A timeline for the schedule */5 * * * * with concurrencyPolicy Forbid. At 02:00 a Job runs and succeeds. At 02:05 a Job starts and is still running at 02:10, so the 02:10 run is skipped. At 02:15 a new Job runs and succeeds. A note says kubectl create job --from=cronjob starts a run immediately without waiting.",
+    "description": "A timeline for the schedule */5 * * * * with concurrencyPolicy Forbid. At 02:00 a Job runs and succeeds. At 02:05 a Job starts and is still running at 02:10, so the run due at 02:10 must wait. It starts late, as soon as the slow Job ends. At 02:15 the next Job runs on time. A note says kubectl create job --from=cronjob starts a run immediately without waiting.",
     "terms": [
       "cronjob",
       "job"
@@ -1074,14 +1074,14 @@
     "id": "gateway-api",
     "title": "Gateway API’s links and what breaks them",
     "caption": "parentRefs attaches a route to a Gateway; backendRefs sends it to a Service. Status shows which link failed.",
-    "description": "A sequence in three steps. A GatewayClass named traefik is owned by admins, a Gateway with a listener on 8080 by the platform team, and an HTTPRoute by the app team. The HTTPRoute attaches to the Gateway through parentRefs and sends traffic to the Service dispatch on port 8080 through backendRefs. When everything links, the route's status shows Accepted, ResolvedRefs, and Programmed all True. When parentRefs names a Gateway that does not exist, there is no entry under Parents at all. When backendRefs uses a port the Service does not have, ResolvedRefs is False.",
+    "description": "A sequence in three steps. A GatewayClass named traefik is owned by admins, a Gateway with a listener on 8080 by the platform team, and an HTTPRoute by the app team. The HTTPRoute attaches to the Gateway through parentRefs and sends traffic to the Service dispatch on port 8080 through backendRefs. When everything links, the route reports Accepted and ResolvedRefs as True, and the Gateway reports Programmed as True. When parentRefs names a Gateway that does not exist, there is no entry under Parents at all. When backendRefs uses a port the Service does not have, ResolvedRefs is False.",
     "terms": [
       "gateway-api"
     ],
     "steps": [
       {
         "label": "Everything links",
-        "text": "The route is attached to the Gateway and its backend exists, so Accepted, ResolvedRefs, and Programmed are all True."
+        "text": "The route is attached to the Gateway and its backend exists, so Accepted and ResolvedRefs are True. Programmed, which the Gateway reports, is True as well."
       },
       {
         "label": "A missing parent",
@@ -1171,7 +1171,7 @@
   {
     "id": "probe-roles",
     "title": "What each probe does, and when",
-    "caption": "Readiness controls traffic; liveness controls restarts. Only liveness should ignore dependencies.",
+    "caption": "Readiness controls traffic; liveness controls restarts. Liveness should not depend on the database or queue.",
     "description": "A sequence in four steps. It shows the startup probe on /startupz, the liveness probe on /healthz, and the readiness probe on /readyz. Beside them are the Pod's place in the Service endpoints and its restart count. While warming up, only the startup probe checks, and the Pod is not yet in the endpoints. Once started, liveness and readiness pass and the Pod is included. When the database is down, readiness fails and the Pod is removed from the endpoints, but liveness still passes, so nothing restarts. If liveness wrongly uses /readyz, the database outage makes liveness fail too, and restarts keep climbing.",
     "terms": [
       "startup-probe",
@@ -1380,7 +1380,7 @@
     "id": "kustomize-overlays",
     "title": "One base, one overlay per environment",
     "caption": "Each overlay starts from the shared base and records only what differs.",
-    "description": "The base folder holds deployment.yaml, service.yaml, configmap.yaml, and kustomization.yaml. The development overlay uses the base and sets namespace dispatch, replicas 2, and environment development, producing the development manifests that are deployed in this lab. The staging overlay uses the same base and sets namespace staging and environment staging, producing manifests that are only rendered here.",
+    "description": "The base folder holds kustomization.yaml and Dispatch’s manifests, such as platform.yaml, worker.yaml, and settings.yaml. The development overlay uses the base and sets namespace dispatch, replicas 2, and environment development, producing the development manifests that are deployed in this lab. The staging overlay uses the same base and sets namespace staging, replicas 3, and environment staging, producing manifests that are only rendered here.",
     "terms": [
       "kustomize",
       "manifest"
@@ -1660,7 +1660,7 @@
     "id": "rotation-steps",
     "title": "Rotating a password in the right order",
     "caption": "The server, the Secret, and every consumer must all change; restarting the consumers completes it.",
-    "description": "A sequence in four steps with the API and worker, the Secret, and PostgreSQL. At first PostgreSQL accepts password A, the Secret holds A, and both consumers use A, so logins work. After PostgreSQL is changed to accept B, the consumers still use A and their logins fail. After the Secret is updated to B, the consumers still use A, because they read it only at start. After the consumers restart, they use B, logins work, and the old password A is rejected.",
+    "description": "A sequence in four steps with the API and worker, the Secret, and PostgreSQL. At first PostgreSQL accepts password A, the Secret holds A, and both consumers use A, so logins work. After PostgreSQL is changed to accept B, the consumers still use A and their logins fail. After the Secret is updated to B, the consumers still have their old copy of A, because a mounted Secret is updated only after a delay. After the consumers restart, they use B, logins work, and the old password A is rejected.",
     "terms": [
       "credential-rotation",
       "secret"
@@ -1676,7 +1676,7 @@
       },
       {
         "label": "Update the Secret",
-        "text": "The Secret now holds B, but the running consumers read it only when they started, so they still fail."
+        "text": "The Secret now holds B, but a mounted copy is updated only after a delay, so the running consumers still use A."
       },
       {
         "label": "Restart the consumers",
@@ -1688,7 +1688,7 @@
     "id": "encrypted-restore",
     "title": "Restoring onto new storage, then switching",
     "caption": "Restore beside the original, verify the data, and only then move traffic.",
-    "description": "A sequence in three steps. The original database db-0 is stopped, with its storage data-db-0 kept. The encrypted backup backup.enc is in one place and its key is in separate private lab data. The Service db has no ready database. Restoring decrypts the backup in memory with the key and loads it into db-recovery, which has its own new claim, and the known record is found. Finally the Service db selects recovery: restored, so traffic goes to db-recovery, while the original storage is kept to switch back if needed.",
+    "description": "A sequence in three steps. The original database db-0 is stopped, with its storage data-db-0 kept. The encrypted backup backup.json is in one place and its key is in separate private lab data. The Service db has no ready database. Restoring decrypts the backup in memory with the key and loads it into db-recovery, which has its own new claim, and the known record is found. Finally the Service db selects recovery: restored, so traffic goes to db-recovery, while the original storage is kept to switch back if needed.",
     "terms": [
       "restore-test",
       "pvc"
@@ -1810,7 +1810,7 @@
     "id": "cidr-separation",
     "title": "Two address ranges that must not overlap",
     "caption": "Machines get addresses from one range, Pods from another.",
-    "description": "Both VMs have addresses on the VM network, 192.168.104.0/24. Each VM's Pods get addresses from its own part of the Pod network, 10.244.0.0/24 on the control plane and 10.244.1.0/24 on the worker. The Pod network 10.244.0.0/16 does not overlap the VM network.",
+    "description": "Both VMs have addresses on the VM network, 192.168.104.0/24. Each VM's Pods get addresses from the Pod network, for example 10.244.83.7 on the control plane and 10.244.186.4 on the worker. The Pod network 10.244.0.0/16 does not overlap the VM network.",
     "terms": [
       "cidr",
       "cni"
@@ -1848,7 +1848,7 @@
     "id": "cni-vxlan",
     "title": "A request between Pods on different machines",
     "caption": "Calico wraps Pod traffic in ordinary packets between the VMs.",
-    "description": "The frontend Pod, for example at 10.244.0.12 on the control-plane VM, sends a request to the API Pod, for example at 10.244.1.7 on the worker VM. calico-node on each VM wraps the Pod-to-Pod packet with VXLAN inside an ordinary packet between the two VMs' own addresses. A note says Ready nodes do not prove this path works; a real cross-node request does.",
+    "description": "The frontend Pod, for example at 10.244.83.7 on the control-plane VM, sends a request to the API Pod, for example at 10.244.186.4 on the worker VM. calico-node on each VM wraps the Pod-to-Pod packet with VXLAN inside an ordinary packet between the two VMs' own addresses. A note says Ready nodes do not prove this path works; a real cross-node request does.",
     "terms": [
       "cni"
     ]
@@ -1905,9 +1905,9 @@
   },
   {
     "id": "cert-renewal",
-    "title": "A renewed file is not a renewed server",
-    "caption": "Renewing writes a new certificate; restarting the API server makes it serve it.",
-    "description": "A sequence in three steps on the control-plane VM. At first apiserver.crt has serial A and kube-apiserver serves serial A. After kubeadm certs renew, the file has serial B, signed by the same cluster CA, but the running API server still serves serial A from memory. After its container is stopped with crictl and the kubelet starts it again, it serves serial B. A note says deleting its mirror Pod with kubectl would not reload anything.",
+    "title": "Which programs notice a renewed file?",
+    "caption": "Renewing writes a new file. Some programs notice it; others keep the old one until they restart.",
+    "description": "A sequence in three steps on the control-plane VM. At first apiserver.crt has serial A, and kube-apiserver sends serial A to its clients. After kubeadm certs renew, the file has serial B, signed by the same cluster CA. The API server notices the new file and sends serial B, but a program that reads its certificate only once still has the old one in memory. After a restart, both have the new one. A note says deleting the API server's mirror Pod with kubectl would not restart it.",
     "terms": [
       "tls",
       "static-pod"
@@ -1915,15 +1915,15 @@
     "steps": [
       {
         "label": "Before renewal",
-        "text": "The certificate file and the running API server both have serial A."
+        "text": "The certificate file has serial A, and the API server sends serial A to its clients."
       },
       {
         "label": "Renew the file",
-        "text": "kubeadm writes a new certificate, serial B, from the same CA. The running server still uses A."
+        "text": "kubeadm writes serial B, from the same CA. The API server notices and sends B. A program that reads its certificate only once still has the old one."
       },
       {
-        "label": "Restart the container",
-        "text": "Stopping the container makes the kubelet start a fresh one, which loads and serves serial B."
+        "label": "Restart",
+        "text": "A restart makes any program read its certificate again, so restarting after a renewal is the safe habit."
       }
     ]
   },
@@ -2047,7 +2047,7 @@
   {
     "id": "apiserver-etcd",
     "title": "An API server that cannot reach etcd",
-    "caption": "etcd is healthy; the API server is simply looking in the wrong place.",
+    "caption": "etcd is healthy; the API server is looking in the wrong place.",
     "description": "A sequence in two steps on the control-plane VM. etcd listens on 127.0.0.1:2379. With --etcd-servers set to a wrong port, the API server cannot reach etcd and exits and restarts again and again, while kubectl cannot connect. With --etcd-servers set to port 2379, the API server connects and becomes ready, and /readyz reports ok.",
     "terms": [
       "api-server",
@@ -2112,7 +2112,7 @@
     "id": "rollout-columns",
     "title": "Still answering, but not finished",
     "caption": "Compare all four counts; available Pods alone do not mean the release succeeded.",
-    "description": "A sequence in two steps. With the bad image, the Deployment shows desired 2, up-to-date 1, available 2, and total 3. The previous ReplicaSet's two Pods are ready and serving. The newest ReplicaSet's Pod is stuck in ErrImageNeverPull, so the rollout is stuck. After rolling back, all four counts are 2: the newest ReplicaSet's two Pods are ready and serving, the old Pods are scaled away, and the rollout has finished.",
+    "description": "A sequence in two steps. With the bad image, the Deployment shows desired 2, up-to-date 1, available 2, and total 3. The previous ReplicaSet's two Pods are ready and serving. The newest ReplicaSet's Pod is stuck in ErrImageNeverPull, so the rollout is stuck. After rolling back, all four counts are 2. The original ReplicaSet is the current one again and its two Pods are still serving. The bad image's ReplicaSet has no Pods, and the rollout has finished.",
     "terms": [
       "rolling-update",
       "replicaset"
@@ -2415,7 +2415,7 @@
     "id": "exam-task-loop",
     "title": "The routine for every task",
     "caption": "Set the place first and check the result last; flag a task that runs long.",
-    "description": "Six steps in a loop. Read the whole task and note its context, namespace, and names. Switch to its context and namespace. Generate a starting YAML file with a client dry run. Edit and apply it. Check the working result. Then move on to the next task. A side path flags a task that is taking much longer than its share of the time, so you can return to it at the end.",
+    "description": "Six steps in a loop. Read the whole task and note its host, namespace, and names. Connect to that host and set the namespace. Generate a starting YAML file with a client dry run. Edit and apply it. Check the working result. Then move on to the next task. A side path flags a task that is taking much longer than its share of the time, so you can return to it at the end.",
     "terms": [
       "kubeconfig",
       "namespace",
@@ -2448,7 +2448,7 @@
     "id": "priority-preemption",
     "title": "A higher-priority Pod takes a slot",
     "caption": "Preempted Pods are recreated and wait; nothing is scaled down.",
-    "description": "A sequence in three steps on a node with four slots. First, three batch Pods with priority 1000 and one API Pod fill the node, and a second API Pod waits outside as Pending. Second, the waiting API Pod has priority 100000, so the scheduler preempts one batch Pod. Third, the node holds two batch Pods and two API Pods, and the batch Deployment's replacement Pod waits as Pending.",
+    "description": "A sequence in three steps on a node with four slots. First, three batch Pods with priority 1000 and one API Pod fill the node, and a second API Pod waits outside as Pending. Second, the API Pods get a PriorityClass worth 100000, so the scheduler preempts one batch Pod for the waiting API Pod. Third, the node holds two batch Pods and two API Pods, and the batch Deployment's replacement Pod waits as Pending.",
     "terms": [
       "priorityclass",
       "preemption",
@@ -2461,7 +2461,7 @@
       },
       {
         "label": "Priority decides",
-        "text": "The waiting API Pod has priority 100000, above the batch Pods' 1000, so the scheduler preempts one batch Pod."
+        "text": "You give the API Pods priority 100000, above the batch Pods' 1000. The scheduler then preempts one batch Pod."
       },
       {
         "label": "Who waits now",
@@ -2854,7 +2854,7 @@
     "id": "audit-pipeline",
     "title": "How an audit entry is made",
     "caption": "The API server matches each request against the policy's rules in order and writes one JSON line at the chosen level.",
-    "description": "A request to get the Secret dispatch-database reaches the API server. The API server checks its audit policy rules in order, and the first match wins. The rules are None for events, Metadata for secrets, and Metadata for everything else. It writes one JSON line to audit.log recording the user, verb, object, and time.",
+    "description": "A request to get the Secret dispatch-database reaches the API server. The API server checks its audit policy rules in order, and the first match wins. In this short example, the rules are None for events, Metadata for secrets, and Metadata for everything else. It writes one JSON line to audit.log recording the user, verb, object, and time.",
     "terms": [
       "audit-log",
       "authentication"
@@ -2971,7 +2971,7 @@
   {
     "id": "image-signing",
     "title": "Signing an image by digest",
-    "caption": "The release team signs a digest with a private key; anyone with the public key can verify it.",
+    "caption": "The release team signs a digest with a private key; anyone with the public key can check the signature.",
     "description": "The release team signs the digest of dispatch in the registry with cosign.key, its private key. The signature is stored beside the image in the registry. Anyone with cosign.pub can verify it. A note says a signature belongs to one digest; moving a tag does not move it.",
     "terms": [
       "image-signature",
@@ -2992,7 +2992,7 @@
     "id": "kubelet-api-access",
     "title": "Who can use the kubelet API",
     "caption": "Two kubelet settings decide whether a request without credentials can run commands in Pods.",
-    "description": "A sequence in two steps. First, with anonymous access on and AlwaysAllow authorization, any Pod sending a request without credentials to port 10250 is allowed to run exec and read logs. Second, with anonymous access off and Webhook authorization, the same request is refused with 401 Unauthorized. The API server, using its client certificate, is allowed when RBAC permits.",
+    "description": "A sequence in two steps. First, with anonymous access on and AlwaysAllow authorization, any Pod sending a request without credentials to port 10250 is allowed to run exec and read logs. The API server is allowed too. Second, with anonymous access off and Webhook authorization, the same request is refused with 401 Unauthorized. The API server, using its client certificate, is allowed when RBAC permits.",
     "terms": [
       "kubelet",
       "authentication"
