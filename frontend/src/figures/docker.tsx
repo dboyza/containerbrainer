@@ -284,7 +284,7 @@ export const docker = {
           labelAt={[198, 146]}
         />
         <Label x={198} y={166} anchor="middle" size="small" tone="muted">
-          after about 10 seconds
+          within about 10 seconds
         </Label>
         <Arrow
           points={[

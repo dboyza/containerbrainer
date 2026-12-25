@@ -307,7 +307,7 @@
     "id": "stop-signals",
     "title": "What docker stop actually does",
     "caption": "SIGTERM asks the process to finish. SIGKILL ends it without asking.",
-    "description": "A sequence in three steps. docker stop sends SIGTERM to process 1. A well-behaved process closes its connections and exits, leaving Exited (0). A process that ignores SIGTERM is sent SIGKILL after about ten seconds and is killed with no clean-up, leaving Exited (137).",
+    "description": "A sequence in three steps. docker stop sends SIGTERM to process 1. A well-behaved process closes its connections and exits, leaving Exited (0). A process that ignores SIGTERM is sent SIGKILL after a short wait, normally no more than ten seconds, and is killed with no clean-up, leaving Exited (137).",
     "terms": [
       "signal",
       "pid-one",
@@ -324,7 +324,7 @@
       },
       {
         "label": "A process that ignores it",
-        "text": "If the process does not exit, Docker waits about ten seconds, then sends SIGKILL. The process ends immediately with no clean-up, and the container shows Exited (137)."
+        "text": "If the process does not exit, Docker waits a short time, normally no more than ten seconds, then sends SIGKILL. The process ends immediately with no clean-up, and the container shows Exited (137)."
       }
     ]
   },
